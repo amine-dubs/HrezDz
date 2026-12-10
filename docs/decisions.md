@@ -1,0 +1,12 @@
+- 2026-12-10: Intruder alert email is sent straight from the phone through Gmail SMTP (smtp.gmail.com:465, TLS, host name verified) with a user-created app password for a separate sender Gmail account, stored encrypted by the Android Keystore. Reason: the Supabase `send-alert` path needs accounts the owner has not created yet; this works now with no backend. The password never ships in the APK. Trade-off: the app password gives full access to the sender account, so the sender must be a throwaway account. Retry on no-network uses WorkManager (runs only when connected). Replace with `send-alert` once the backend exists.
+- 2026-12-10: First usable build is a single `app` module (no Hilt/Room/Supabase); `core/` and `admin/` come with accounts and payments.
+
+## 2026-12 — Local entitlement, ads, Supabase email relay (supersedes Gmail SMTP)
+- No user data on any server. Trial/ads/premium state lives encrypted on the phone (`ent.enc`).
+- 3 rewarded ads = 7 days premium (no stacking). Reward is granted client-side (no server-side verification, because there is no backend data by design). Trade-off: a rooted user can fake it; accepted.
+- Paid ad-free: owner-signed activation codes (ECDSA P-256, bound to a 10-char install ID, single use). Private key in `owner-keys/` (gitignored, back it up). Reinstall = new ID = new code needed.
+- Clock rollback guard: premium locks if the clock moves back more than 10 min behind the last time seen.
+- Flavours: `direct` has contact-to-pay (WhatsApp/Telegram/email from build properties); `play` has none and no payment wording (Play payments policy).
+- Email alerts: Supabase edge functions `verify-email` + `send-alert` relay via Brevo, store nothing. Proof of verified email is a stateless HMAC token. Best-effort in-memory rate limits only (instances are ephemeral).
+- Old payments/entitlement backend moved to `supabase/_archive-payments/`.
+- Brevo (email provider) is a third-party processor: our relay stores/logs nothing, but Brevo may keep delivery records. Disclosed in privacy policy; list it in Play Data Safety (photos/location shared with a service provider, optional feature). Users who skip email keep photos on the phone only.

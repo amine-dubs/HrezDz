@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">Envie de la version sans publicité ?</string>
+    <string name="contact_body">Écrivez-moi pour payer et recevoir votre code d\'activation. Joignez votre identifiant d\'installation.</string>
+    <string name="contact_whatsapp">WhatsApp</string>
+    <string name="contact_telegram">Telegram</string>
+    <string name="contact_email">E-mail</string>
+    <string name="contact_message">Bonjour, je veux la version sans publicité de Hrez. Mon identifiant d\'installation : %1$s</string>
+</resources>

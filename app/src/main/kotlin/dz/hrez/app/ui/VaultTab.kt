@@ -1,0 +1,368 @@
+package dz.hrez.app.ui
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.net.Uri
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import dz.hrez.app.R
+import dz.hrez.app.data.Images
+import dz.hrez.app.data.Imei
+import dz.hrez.app.data.Phone
+import dz.hrez.app.data.Proof
+import dz.hrez.app.data.ProofStore
+import dz.hrez.app.data.VaultStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.UUID
+
+private sealed interface V {
+    data object List : V
+    data class Form(val phone: Phone?) : V
+    data class Detail(val id: String) : V
+    data class Decl(val id: String) : V
+}
+
+@Composable
+fun VaultTab() {
+    val ctx = LocalContext.current
+    val store = remember { VaultStore(ctx) }
+    var rev by remember { mutableIntStateOf(0) }
+    val phones = remember(rev) { store.load() }
+    var screen by remember { mutableStateOf<V>(V.List) }
+    val scroll = rememberScrollState()
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        when (val s = screen) {
+            V.List -> VaultList(phones, onAdd = { screen = V.Form(null) }, onOpen = { screen = V.Detail(it) })
+            is V.Form -> PhoneForm(
+                s.phone,
+                onSave = { store.upsert(it); rev++; screen = V.Detail(it.id) },
+                onCancel = { screen = if (s.phone != null) V.Detail(s.phone.id) else V.List },
+            )
+            is V.Detail -> {
+                val p = phones.firstOrNull { it.id == s.id }
+                if (p == null) screen = V.List else PhoneDetail(
+                    p, onBack = { screen = V.List }, onEdit = { screen = V.Form(p) },
+                    onDelete = { store.delete(p.id); rev++; screen = V.List }, onDecl = { screen = V.Decl(p.id) },
+                )
+            }
+            is V.Decl -> {
+                val p = phones.firstOrNull { it.id == s.id }
+                if (p == null) screen = V.List else Declaration(p, onBack = { screen = V.Detail(p.id) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun VaultList(phones: List<Phone>, onAdd: () -> Unit, onOpen: (String) -> Unit) {
+    val ctx = LocalContext.current
+    Title(stringResource(R.string.vault_title))
+    Muted(stringResource(R.string.vault_sub))
+    Button(onClick = onAdd, Modifier.fillMaxWidth()) {
+        Icon(Icons.Filled.Add, null); Text("  " + stringResource(R.string.add_phone))
+    }
+    if (phones.isEmpty()) {
+        HrezCard { Muted(stringResource(R.string.empty_vault)) }
+    }
+    phones.forEach { p ->
+        HrezCard(Modifier.clickable { onOpen(p.id) }) {
+            Text(p.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(Imei.format(p.imei1), style = MaterialTheme.typography.bodyLarge)
+            if (Imei.state(p.imei1) == Imei.State.OK) Text("✓ " + stringResource(R.string.imei_ok), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+        }
+    }
+    HrezCard {
+        Text(stringResource(R.string.imei_help))
+        OutlinedButton(onClick = { ctx.dial("*#06#") }) {
+            Icon(Icons.Filled.Phone, null); Text("  " + stringResource(R.string.dial_now))
+        }
+    }
+}
+
+@Composable
+private fun PhoneForm(existing: Phone?, onSave: (Phone) -> Unit, onCancel: () -> Unit) {
+    val ctx = LocalContext.current
+    var name by remember { mutableStateOf(existing?.name ?: "") }
+    var imei1 by remember { mutableStateOf(existing?.imei1 ?: "") }
+    var imei2 by remember { mutableStateOf(existing?.imei2 ?: "") }
+    var serial by remember { mutableStateOf(existing?.serial ?: "") }
+    var purchase by remember { mutableStateOf(existing?.purchase ?: "") }
+    var note by remember { mutableStateOf(existing?.note ?: "") }
+
+    Title(stringResource(if (existing == null) R.string.add_phone else R.string.edit))
+    HrezCard {
+        OutlinedTextField(name, { name = it.take(60) }, label = { Text(stringResource(R.string.f_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        ImeiField(imei1, { imei1 = it }, stringResource(R.string.f_imei1))
+        ImeiField(imei2, { imei2 = it }, stringResource(R.string.f_imei2))
+        OutlinedTextField(serial, { serial = it.take(40) }, label = { Text(stringResource(R.string.f_serial)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(purchase, { purchase = it.take(10) }, label = { Text(stringResource(R.string.f_purchase) + " (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(note, { note = it.take(120) }, label = { Text(stringResource(R.string.f_note)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedButton(onClick = { ctx.dial("*#06#") }) { Icon(Icons.Filled.Phone, null); Text("  " + stringResource(R.string.dial_now)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(
+                onClick = {
+                    when {
+                        name.isBlank() -> Toast.makeText(ctx, R.string.need_name, Toast.LENGTH_SHORT).show()
+                        Imei.state(imei1) != Imei.State.OK || (imei2.isNotEmpty() && Imei.state(imei2) != Imei.State.OK) ->
+                            Toast.makeText(ctx, R.string.need_imei, Toast.LENGTH_SHORT).show()
+                        else -> onSave(
+                            Phone(existing?.id ?: UUID.randomUUID().toString(), name.trim(), imei1, imei2, serial.trim(), purchase.trim(), note.trim(), existing?.created ?: System.currentTimeMillis()),
+                        )
+                    }
+                },
+                Modifier.weight(1f),
+            ) { Text(stringResource(R.string.save)) }
+            OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+        }
+    }
+}
+
+@Composable
+private fun ImeiField(value: String, onChange: (String) -> Unit, label: String) {
+    val st = Imei.state(value)
+    OutlinedTextField(
+        value = value, onValueChange = { onChange(Imei.digits(it).take(15)) },
+        label = { Text(label) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+        isError = st == Imei.State.BAD,
+        supportingText = {
+            when (st) {
+                Imei.State.OK -> Text("✓ " + stringResource(R.string.imei_ok), color = MaterialTheme.colorScheme.primary)
+                Imei.State.BAD -> Text(stringResource(R.string.imei_bad))
+                Imei.State.LENGTH -> Text(stringResource(R.string.imei_len))
+                Imei.State.EMPTY -> {}
+            }
+        },
+    )
+}
+
+@Composable
+private fun PhoneDetail(p: Phone, onBack: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit, onDecl: () -> Unit) {
+    val ctx = LocalContext.current
+    var confirmDelete by remember { mutableStateOf(false) }
+    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
+    HrezCard {
+        Title(p.name)
+        Field(stringResource(R.string.f_imei1), Imei.format(p.imei1))
+        if (p.imei2.isNotEmpty()) Field(stringResource(R.string.f_imei2), Imei.format(p.imei2))
+        if (p.serial.isNotEmpty()) Field(stringResource(R.string.f_serial), p.serial)
+        if (p.purchase.isNotEmpty()) Field(stringResource(R.string.f_purchase), p.purchase)
+        if (p.note.isNotEmpty()) Field(stringResource(R.string.f_note), p.note)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { ctx.copyText(listOf(p.imei1, p.imei2).filter { it.isNotEmpty() }.joinToString("\n")) }) { Text(stringResource(R.string.copy_all)) }
+            TextButton(onClick = onEdit) { Text(stringResource(R.string.edit)) }
+            TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.del), color = MaterialTheme.colorScheme.error) }
+        }
+    }
+    ProofSection(p.id)
+    OutlinedButton(onClick = onDecl, Modifier.fillMaxWidth()) { Text(stringResource(R.string.declaration)) }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            text = { Text(stringResource(R.string.del_confirm)) },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) { Text(stringResource(R.string.del), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun Field(label: String, value: String) {
+    Column {
+        Muted(label)
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun ProofSection(phoneId: String) {
+    val ctx = LocalContext.current
+    val store = remember { ProofStore(ctx) }
+    val scope = rememberCoroutineScope()
+    var rev by remember { mutableIntStateOf(0) }
+    val proofs = remember(rev) { store.list(phoneId) }
+    var kind by remember { mutableStateOf("box") }
+    var shot by remember { mutableStateOf<File?>(null) }
+    val kinds = listOf("box" to R.string.k_box, "invoice" to R.string.k_invoice, "serial" to R.string.k_serial, "other" to R.string.k_other)
+
+    fun ingest(uri: Uri) {
+        scope.launch {
+            val bytes = withContext(Dispatchers.IO) { runCatching { Images.compress(ctx, uri) }.getOrNull() }
+            if (bytes == null) Toast.makeText(ctx, R.string.photo_fail, Toast.LENGTH_SHORT).show()
+            else { withContext(Dispatchers.IO) { store.add(phoneId, kind, bytes) }; rev++ }
+            shot?.delete(); shot = null
+        }
+    }
+
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        shot?.let { f -> if (ok) ingest(FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)) else { f.delete(); shot = null } }
+    }
+    fun launchCamera() {
+        val f = File(File(ctx.cacheDir, "shots").apply { mkdirs() }, "p_${System.currentTimeMillis()}.jpg")
+        shot = f
+        camera.launch(FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f))
+    }
+    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) launchCamera() }
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri -> uri?.let { ingest(it) } }
+
+    HrezCard {
+        Text(stringResource(R.string.proof), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Muted(stringResource(R.string.proof_sub))
+        proofs.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { pr -> ProofThumb(pr, Modifier.weight(1f), onDelete = { store.delete(pr); rev++ }) }
+                repeat(3 - row.size) { Box(Modifier.weight(1f)) }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            kinds.forEach { (k, label) -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(label)) }) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = {
+                    if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) launchCamera()
+                    else perm.launch(Manifest.permission.CAMERA)
+                },
+                Modifier.weight(1f),
+            ) { Text(stringResource(R.string.take_photo)) }
+            OutlinedButton(onClick = { gallery.launch("image/*") }, Modifier.weight(1f)) { Text(stringResource(R.string.from_gallery)) }
+        }
+    }
+}
+
+@Composable
+private fun ProofThumb(p: Proof, modifier: Modifier, onDelete: () -> Unit) {
+    val ctx = LocalContext.current
+    val bmp by produceState<Bitmap?>(null, p.file) {
+        value = withContext(Dispatchers.IO) { runCatching { Images.decode(ProofStore(ctx).read(p), sample = 4) }.getOrNull() }
+    }
+    Box(modifier.aspectRatio(1f).clip(RoundedCornerShape(10.dp)).then(Modifier)) {
+        bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        IconButton(onClick = onDelete, Modifier.align(Alignment.TopEnd)) {
+            Icon(Icons.Filled.Close, stringResource(R.string.del), tint = androidx.compose.ui.graphics.Color.White)
+        }
+    }
+}
+
+/* ------------------------------------------------------------------ declaration (print or save as PDF) */
+
+private var printHolder: WebView? = null
+
+private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+
+private fun printHtml(ctx: Context, html: String) {
+    val wv = WebView(ctx)
+    printHolder = wv
+    wv.webViewClient = object : WebViewClient() {
+        override fun onPageFinished(view: WebView, url: String?) {
+            val pm = ctx.getSystemService(Context.PRINT_SERVICE) as PrintManager
+            pm.print("Hrez-declaration", view.createPrintDocumentAdapter("Hrez-declaration"), PrintAttributes.Builder().build())
+        }
+    }
+    wv.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+}
+
+@Composable
+private fun Declaration(p: Phone, onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    var owner by remember { mutableStateOf("") }
+    var idNo by remember { mutableStateOf("") }
+    var whenT by remember { mutableStateOf("") }
+    var whereT by remember { mutableStateOf("") }
+    var what by remember { mutableStateOf("") }
+
+    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
+    Title(stringResource(R.string.decl_title))
+    Muted(stringResource(R.string.decl_sub))
+    HrezCard {
+        OutlinedTextField(owner, { owner = it.take(80) }, label = { Text(stringResource(R.string.d_owner)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(idNo, { idNo = it.take(30) }, label = { Text(stringResource(R.string.d_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(whenT, { whenT = it.take(40) }, label = { Text(stringResource(R.string.d_when) + " (YYYY-MM-DD HH:mm)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(whereT, { whereT = it.take(120) }, label = { Text(stringResource(R.string.d_where)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(what, { what = it.take(400) }, label = { Text(stringResource(R.string.d_what)) }, modifier = Modifier.fillMaxWidth())
+        Button(
+            onClick = {
+                if (owner.isBlank() || whenT.isBlank() || whereT.isBlank()) { Toast.makeText(ctx, R.string.need_decl, Toast.LENGTH_SHORT).show(); return@Button }
+                val rtl = ctx.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
+                val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(java.util.Date())
+                fun row(k: Int, v: String) = if (v.isBlank()) "" else "<tr><th>${esc(ctx.getString(k))}</th><td>${esc(v)}</td></tr>"
+                val html = """<html dir="${if (rtl) "rtl" else "ltr"}"><head><meta charset="utf-8"><style>
+                    body{font:14pt/1.6 serif;padding:8mm} h1{text-align:center;font-size:20pt} table{width:100%;border-collapse:collapse}
+                    th{text-align:start;width:35%;vertical-align:top;padding:2mm 0} td{padding:2mm 0} .sign{margin-top:18mm;display:flex;justify-content:space-between}
+                    .note{margin-top:10mm;font-size:10pt;color:#444}</style></head><body>
+                    <h1>${esc(ctx.getString(R.string.sheet_title))}</h1><table>
+                    ${row(R.string.sheet_owner, owner)}${row(R.string.sheet_id, idNo)}${row(R.string.sheet_phone, p.name)}
+                    ${row(R.string.sheet_imei1, Imei.format(p.imei1))}${row(R.string.sheet_imei2, Imei.format(p.imei2))}${row(R.string.sheet_serial, p.serial)}
+                    ${row(R.string.sheet_bought, p.purchase)}${row(R.string.sheet_when, whenT)}${row(R.string.sheet_where, whereT)}${row(R.string.sheet_what, what)}
+                    </table><p style="margin-top:8mm">${esc(ctx.getString(R.string.sheet_body))}</p>
+                    <div class="sign"><span>${esc(ctx.getString(R.string.sheet_signed))} $today</span><span>${esc(ctx.getString(R.string.sheet_sig))} : ____________</span></div>
+                    <p class="note">${esc(ctx.getString(R.string.sheet_note))}</p></body></html>"""
+                printHtml(ctx, html)
+            },
+            Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.print)) }
+    }
+}

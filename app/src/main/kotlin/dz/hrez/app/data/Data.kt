@@ -1,0 +1,295 @@
+package dz.hrez.app.data
+
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.net.Uri
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import androidx.exifinterface.media.ExifInterface
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.security.KeyStore
+import java.util.Locale
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+
+/** AES-256-GCM with a non-exportable Android Keystore key. Needs no unlock, so capture works on a locked phone. */
+object Crypto {
+    private const val ALIAS = "hrez_vault_key"
+
+    private fun key(): SecretKey {
+        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (ks.getKey(ALIAS, null) as? SecretKey)?.let { return it }
+        val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        gen.init(
+            KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build(),
+        )
+        return gen.generateKey()
+    }
+
+    fun encrypt(plain: ByteArray): ByteArray {
+        val c = Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(Cipher.ENCRYPT_MODE, key())
+        return c.iv + c.doFinal(plain)
+    }
+
+    fun decrypt(data: ByteArray): ByteArray {
+        val c = Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, data, 0, 12))
+        return c.doFinal(data, 12, data.size - 12)
+    }
+
+    fun deleteKey() {
+        runCatching { KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(ALIAS) }
+    }
+}
+
+object Imei {
+    fun digits(s: String) = s.filter { it.isDigit() }
+
+    fun luhn(s: String): Boolean {
+        var sum = 0
+        for ((i, ch) in s.reversed().withIndex()) {
+            var d = ch - '0'
+            if (i % 2 == 1) { d *= 2; if (d > 9) d -= 9 }
+            sum += d
+        }
+        return sum % 10 == 0
+    }
+
+    enum class State { EMPTY, LENGTH, BAD, OK }
+
+    fun state(raw: String): State {
+        val d = digits(raw)
+        return when {
+            d.isEmpty() -> State.EMPTY
+            d.length != 15 -> State.LENGTH
+            luhn(d) -> State.OK
+            else -> State.BAD
+        }
+    }
+
+    fun format(raw: String): String {
+        val d = digits(raw)
+        return if (d.length == 15) "${d.substring(0, 2)} ${d.substring(2, 8)} ${d.substring(8, 14)} ${d.substring(14)}" else d
+    }
+}
+
+data class Phone(
+    val id: String,
+    val name: String,
+    val imei1: String,
+    val imei2: String = "",
+    val serial: String = "",
+    val purchase: String = "",
+    val note: String = "",
+    val created: Long = System.currentTimeMillis(),
+)
+
+class VaultStore(private val ctx: Context) {
+    private val file get() = File(ctx.filesDir, "vault.enc")
+
+    fun load(): List<Phone> = runCatching {
+        if (!file.exists()) return emptyList()
+        val arr = JSONArray(String(Crypto.decrypt(file.readBytes())))
+        (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            Phone(
+                o.getString("id"), o.getString("name"), o.getString("imei1"), o.optString("imei2"),
+                o.optString("serial"), o.optString("purchase"), o.optString("note"), o.optLong("created"),
+            )
+        }.sortedBy { it.created }
+    }.getOrDefault(emptyList())
+
+    private fun write(list: List<Phone>) {
+        val arr = JSONArray()
+        list.forEach {
+            arr.put(
+                JSONObject().put("id", it.id).put("name", it.name).put("imei1", it.imei1).put("imei2", it.imei2)
+                    .put("serial", it.serial).put("purchase", it.purchase).put("note", it.note).put("created", it.created),
+            )
+        }
+        file.writeBytes(Crypto.encrypt(arr.toString().toByteArray()))
+    }
+
+    fun upsert(p: Phone) = write(load().filter { it.id != p.id } + p)
+
+    fun delete(id: String) {
+        write(load().filter { it.id != id })
+        ProofStore(ctx).deleteAllFor(id)
+    }
+}
+
+data class Proof(val file: File, val kind: String)
+
+/** Ownership-proof photos: compressed to about 300 KB, encrypted, never uploaded. */
+class ProofStore(private val ctx: Context) {
+    private val dir get() = File(ctx.filesDir, "proof").apply { mkdirs() }
+
+    fun list(phoneId: String): List<Proof> =
+        dir.listFiles { f -> f.name.startsWith("$phoneId.") }.orEmpty().sortedBy { it.name }
+            .map { Proof(it, it.name.split(".").getOrElse(1) { "other" }) }
+
+    fun add(phoneId: String, kind: String, jpeg: ByteArray) {
+        File(dir, "$phoneId.$kind.${System.currentTimeMillis()}.enc").writeBytes(Crypto.encrypt(jpeg))
+    }
+
+    fun read(p: Proof): ByteArray = Crypto.decrypt(p.file.readBytes())
+    fun delete(p: Proof) { p.file.delete() }
+    fun deleteAllFor(phoneId: String) { list(phoneId).forEach { it.file.delete() } }
+}
+
+object Images {
+    /** Decodes, applies EXIF rotation, scales to 1600 px and compresses to about 300 KB. */
+    fun compress(ctx: Context, uri: Uri): ByteArray? {
+        val resolver = ctx.contentResolver
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0) return null
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 3200) sample *= 2
+        var bmp = resolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+        } ?: return null
+        val rot = resolver.openInputStream(uri)?.use {
+            when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270
+                else -> 0
+            }
+        } ?: 0
+        val scale = minOf(1f, 1600f / maxOf(bmp.width, bmp.height))
+        val m = Matrix().apply { postScale(scale, scale); postRotate(rot.toFloat()) }
+        bmp = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+        var q = 80
+        var out: ByteArray
+        do {
+            val bos = ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.JPEG, q, bos)
+            out = bos.toByteArray()
+            q -= 10
+        } while (out.size > 300 * 1024 && q >= 30)
+        return out
+    }
+
+    fun decode(bytes: ByteArray, sample: Int = 1, rotation: Int = 0): Bitmap? {
+        val b = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+            ?: return null
+        if (rotation == 0) return b
+        return Bitmap.createBitmap(b, 0, 0, b.width, b.height, Matrix().apply { postRotate(rotation.toFloat()) }, true)
+    }
+}
+
+data class Intruder(val ts: Long, val lat: Double?, val lng: Double?, val rotation: Int, val photo: File, val meta: File)
+
+class IntruderStore(private val ctx: Context) {
+    private val dir get() = File(ctx.filesDir, "intruders").apply { mkdirs() }
+
+    fun save(ts: Long, jpeg: ByteArray, rotation: Int, lat: Double?, lng: Double?) {
+        File(dir, "$ts.jpg.enc").writeBytes(Crypto.encrypt(jpeg))
+        val meta = JSONObject().put("ts", ts).put("rotation", rotation)
+        if (lat != null && lng != null) meta.put("lat", lat).put("lng", lng)
+        File(dir, "$ts.meta.enc").writeBytes(Crypto.encrypt(meta.toString().toByteArray()))
+    }
+
+    fun list(): List<Intruder> = dir.listFiles { f -> f.name.endsWith(".meta.enc") }.orEmpty().mapNotNull { mf ->
+        runCatching {
+            val o = JSONObject(String(Crypto.decrypt(mf.readBytes())))
+            val ts = o.getLong("ts")
+            Intruder(
+                ts, if (o.has("lat")) o.getDouble("lat") else null, if (o.has("lng")) o.getDouble("lng") else null,
+                o.optInt("rotation"), File(dir, "$ts.jpg.enc"), mf,
+            )
+        }.getOrNull()
+    }.sortedByDescending { it.ts }
+
+    fun read(i: Intruder): ByteArray = Crypto.decrypt(i.photo.readBytes())
+    fun delete(i: Intruder) { i.photo.delete(); i.meta.delete() }
+}
+
+/** Small settings store. Nothing here is secret. */
+object Prefs {
+    private fun sp(c: Context) = c.getSharedPreferences("hrez", Context.MODE_PRIVATE)
+
+    /** Random per install. Shown to the user so the owner can issue an activation code for it; carries no personal data. */
+    fun installId(c: Context): String {
+        sp(c).getString("installId", null)?.let { return it }
+        val alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        val rnd = java.security.SecureRandom()
+        val id = (1..10).map { alphabet[rnd.nextInt(alphabet.length)] }.joinToString("")
+        sp(c).edit().putString("installId", id).apply()
+        return id
+    }
+
+    fun lang(c: Context): String? = sp(c).getString("lang", null)
+    fun setLang(c: Context, v: String?) = sp(c).edit().apply { if (v == null) remove("lang") else putString("lang", v) }.apply()
+
+    fun captureEnabled(c: Context) = sp(c).getBoolean("capture", false)
+    fun setCaptureEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("capture", v).apply()
+
+    fun threshold(c: Context) = sp(c).getInt("threshold", 2)
+    fun setThreshold(c: Context, v: Int) = sp(c).edit().putInt("threshold", v).apply()
+
+    fun fails(c: Context) = sp(c).getInt("fails", 0)
+    fun setFails(c: Context, v: Int) = sp(c).edit().putInt("fails", v).apply()
+
+    /** "ok" or "fail:<reason>", plus the time of the attempt. */
+    fun setResult(c: Context, ok: Boolean, reason: String = "") =
+        sp(c).edit().putString("result", if (ok) "ok" else "fail:$reason").putLong("resultAt", System.currentTimeMillis()).apply()
+
+    fun result(c: Context): Pair<String, Long>? = sp(c).getString("result", null)?.let { it to sp(c).getLong("resultAt", 0) }
+
+    fun setMailResult(c: Context, ok: Boolean, reason: String = "") =
+        sp(c).edit().putString("mail", if (ok) "ok" else "fail:$reason").putLong("mailAt", System.currentTimeMillis()).apply()
+
+    fun mailResult(c: Context): Pair<String, Long>? = sp(c).getString("mail", null)?.let { it to sp(c).getLong("mailAt", 0) }
+
+    fun ticks(c: Context, key: String): Set<Int> =
+        sp(c).getString(key, "")!!.split(",").mapNotNull { it.toIntOrNull() }.toSet()
+
+    fun setTick(c: Context, key: String, i: Int, on: Boolean) {
+        val s = ticks(c, key).let { if (on) it + i else it - i }
+        sp(c).edit().putString(key, s.joinToString(",")).apply()
+    }
+
+    fun clear(c: Context) = sp(c).edit().clear().apply()
+}
+
+object Locales {
+    /** Applies the language chosen in the app (null = follow the system), including right-to-left for Arabic. */
+    fun wrap(base: Context): Context {
+        val l = Prefs.lang(base) ?: return base
+        val loc = Locale(l)
+        Locale.setDefault(loc)
+        val cfg = Configuration(base.resources.configuration)
+        cfg.setLocale(loc)
+        cfg.setLayoutDirection(loc)
+        return base.createConfigurationContext(cfg)
+    }
+}
+
+object Wipe {
+    fun all(c: Context) {
+        File(c.filesDir, "vault.enc").delete()
+        File(c.filesDir, "mail.enc").delete()
+        File(c.filesDir, "ent.enc").delete()
+        Entitlement.reset()
+        File(c.filesDir, "proof").deleteRecursively()
+        File(c.filesDir, "intruders").deleteRecursively()
+        c.cacheDir.deleteRecursively()
+        Prefs.clear(c)
+        Crypto.deleteKey()
+    }
+}
