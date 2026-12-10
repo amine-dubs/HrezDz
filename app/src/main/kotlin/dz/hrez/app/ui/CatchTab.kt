@@ -1,0 +1,331 @@
+package dz.hrez.app.ui
+
+import android.Manifest
+import android.app.Activity
+import android.app.admin.DevicePolicyManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import dz.hrez.app.R
+import dz.hrez.app.catcher.AdminReceiver
+import dz.hrez.app.catcher.CaptureService
+import dz.hrez.app.data.AlertStore
+import dz.hrez.app.data.Entitlement
+import dz.hrez.app.data.Relay
+import dz.hrez.app.data.RelayException
+import dz.hrez.app.data.VerifiedEmail
+import dz.hrez.app.data.Prefs as P2
+import kotlinx.coroutines.launch
+import dz.hrez.app.data.Images
+import dz.hrez.app.data.Intruder
+import dz.hrez.app.data.IntruderStore
+import dz.hrez.app.data.Prefs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.text.DateFormat
+import java.util.Date
+
+@Composable
+fun CatchTab() {
+    val ctx = LocalContext.current
+    val tick = rememberResumeTick()
+    var rev by remember { mutableIntStateOf(0) }
+    val dpm = remember { ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager }
+    val admin = remember { ComponentName(ctx, AdminReceiver::class.java) }
+
+    // Everything below re-reads on resume (after the user comes back from a Settings screen).
+    val premium = remember(tick, rev, Entitlement.state) { Entitlement.isPremium(ctx) }
+    val adminOn = remember(tick, rev) { dpm.isAdminActive(admin) }
+    val cameraOn = remember(tick, rev) { ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED }
+    val locationOn = remember(tick, rev) { ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED }
+    val notifOn = remember(tick, rev) {
+        Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    }
+    val overlayOn = remember(tick, rev) { Settings.canDrawOverlays(ctx) }
+    var enabled by remember(tick) { mutableStateOf(Prefs.captureEnabled(ctx)) }
+    var threshold by remember(tick) { mutableIntStateOf(Prefs.threshold(ctx)) }
+    var showDisclosure by remember { mutableStateOf(false) }
+    val photos = remember(tick, rev) { IntruderStore(ctx).list() }
+    var viewing by remember { mutableStateOf<Intruder?>(null) }
+
+    val reqCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { rev++ }
+    val reqLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { rev++ }
+    val reqNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { rev++ }
+    val reqAdmin = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { rev++ }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Title(stringResource(R.string.catch_title))
+        Muted(stringResource(R.string.catch_sub))
+        PremiumCard()
+
+        HrezCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.catch_enable), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Switch(
+                    checked = enabled && adminOn && cameraOn && premium,
+                    onCheckedChange = { on ->
+                        if (on && !(adminOn && cameraOn && premium)) return@Switch  // premium and the setup list come first
+                        Prefs.setCaptureEnabled(ctx, on); enabled = on
+                    },
+                )
+            }
+            Muted(stringResource(R.string.catch_threshold))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                (1..5).forEach { n ->
+                    FilterChip(selected = threshold == n, onClick = { Prefs.setThreshold(ctx, n); threshold = n }, label = { Text(stringResource(R.string.attempts_fmt, n)) })
+                }
+            }
+        }
+
+        HrezCard {
+            Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            SetupRow(R.string.setup_admin, R.string.setup_admin_body, adminOn, if (adminOn) R.string.btn_remove else R.string.btn_allow) {
+                if (adminOn) { dpm.removeActiveAdmin(admin); Prefs.setCaptureEnabled(ctx, false); rev++ } else showDisclosure = true
+            }
+            SetupRow(R.string.setup_camera, R.string.setup_camera_body, cameraOn, R.string.btn_allow) { reqCamera.launch(Manifest.permission.CAMERA) }
+            SetupRow(R.string.setup_location, R.string.setup_location_body, locationOn, R.string.btn_allow) {
+                reqLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            }
+            SetupRow(R.string.setup_notif, R.string.setup_notif_body, notifOn, R.string.btn_allow) {
+                if (Build.VERSION.SDK_INT >= 33) reqNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            SetupRow(R.string.setup_overlay, R.string.setup_overlay_body, overlayOn, R.string.btn_open) {
+                ctx.openSafely(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")))
+            }
+            SetupRow(R.string.setup_battery, R.string.setup_battery_body, null, R.string.btn_open) {
+                ctx.openSafely(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }
+        }
+
+        HrezCard {
+            Text(stringResource(R.string.last_result), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            val r = remember(tick, rev, photos.size) { Prefs.result(ctx) }
+            val line = when {
+                r == null -> stringResource(R.string.result_none)
+                r.first == "ok" -> stringResource(R.string.result_ok)
+                else -> stringResource(R.string.result_fail) + ": " + r.first.removePrefix("fail:")
+            }
+            Muted(line + (if (r != null) "  ·  " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(r.second)) else ""))
+            Button(
+                onClick = {
+                    runCatching { ContextCompat.startForegroundService(ctx, Intent(ctx, CaptureService::class.java)) }
+                        .onFailure { Prefs.setResult(ctx, false, it.javaClass.simpleName) }
+                    rev++
+                },
+                enabled = cameraOn && premium, modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.test_capture)) }
+            OutlinedButton(onClick = { rev++ }, Modifier.fillMaxWidth()) { Text("↻") }
+        }
+
+        EmailCard(tick, rev)
+
+        Text(stringResource(R.string.gallery_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        if (photos.isEmpty()) Muted(stringResource(R.string.gallery_empty))
+        photos.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { p -> IntruderThumb(p, Modifier.weight(1f).clickable { viewing = p }) }
+                repeat(3 - row.size) { Box(Modifier.weight(1f)) }
+            }
+        }
+    }
+
+    if (showDisclosure) {
+        AlertDialog(
+            onDismissRequest = { showDisclosure = false },
+            title = { Text(stringResource(R.string.disclosure_title)) },
+            text = { Text(stringResource(R.string.disclosure_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDisclosure = false
+                    reqAdmin.launch(
+                        Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                            .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)
+                            .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, ctx.getString(R.string.setup_admin_body)),
+                    )
+                }) { Text(stringResource(R.string.btn_continue)) }
+            },
+            dismissButton = { TextButton(onClick = { showDisclosure = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    viewing?.let { p -> IntruderDialog(p, onClose = { viewing = null }, onDelete = { IntruderStore(ctx).delete(p); viewing = null; rev++ }) }
+}
+
+@Composable
+private fun SetupRow(title: Int, body: Int, on: Boolean?, action: Int, onClick: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                (if (on == true) "✓ " else "") + stringResource(title), fontWeight = FontWeight.SemiBold,
+                color = if (on == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            )
+            Muted(stringResource(body))
+        }
+        if (on != true || action == R.string.btn_remove) OutlinedButton(onClick = onClick) { Text(stringResource(action)) }
+    }
+}
+
+@Composable
+private fun IntruderThumb(p: Intruder, modifier: Modifier) {
+    val ctx = LocalContext.current
+    val bmp by produceState<Bitmap?>(null, p.ts) {
+        value = withContext(Dispatchers.IO) { runCatching { Images.decode(IntruderStore(ctx).read(p), sample = 4, rotation = p.rotation) }.getOrNull() }
+    }
+    Box(modifier.aspectRatio(1f).clip(RoundedCornerShape(10.dp))) {
+        bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+    }
+}
+
+@Composable
+private fun IntruderDialog(p: Intruder, onClose: () -> Unit, onDelete: () -> Unit) {
+    val ctx = LocalContext.current
+    val bmp by produceState<Bitmap?>(null, p.ts) {
+        value = withContext(Dispatchers.IO) { runCatching { Images.decode(IntruderStore(ctx).read(p), sample = 2, rotation = p.rotation) }.getOrNull() }
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(DateFormat.getDateTimeInstance().format(Date(p.ts))) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxWidth(), contentScale = ContentScale.FillWidth) }
+                if (p.lat != null && p.lng != null) {
+                    OutlinedButton(onClick = { ctx.openUrl("geo:${p.lat},${p.lng}?q=${p.lat},${p.lng}") }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_maps)) }
+                } else Muted(stringResource(R.string.no_location))
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
+        dismissButton = { TextButton(onClick = onDelete) { Text(stringResource(R.string.del), color = MaterialTheme.colorScheme.error) } },
+    )
+}
+
+@Composable
+private fun EmailCard(tick: Int, rev: Int) {
+    val ctx = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var verified by remember { mutableStateOf(AlertStore.load(ctx)) }
+    var email by remember { mutableStateOf(verified?.email ?: "") }
+    var code by remember { mutableStateOf("") }
+    var codeSent by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var mailRev by remember { mutableIntStateOf(0) }
+    val last = remember(tick, rev, mailRev) { P2.mailResult(ctx) }
+    val installId = remember { P2.installId(ctx) }
+    val lang = remember { P2.lang(ctx) ?: java.util.Locale.getDefault().language }
+    fun toast(id: Int) = android.widget.Toast.makeText(ctx, id, android.widget.Toast.LENGTH_LONG).show()
+
+    HrezCard {
+        Text(stringResource(R.string.em_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Muted(stringResource(R.string.em_sub))
+        val v = verified
+        if (v != null) {
+            Text(stringResource(R.string.em_verified, v.email), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    enabled = !busy,
+                    onClick = {
+                        busy = true
+                        scope.launch {
+                            val err = withContext(Dispatchers.IO) { runCatching { Relay.sendAlert(v, installId, lang, System.currentTimeMillis(), null, null, null, test = true) }.exceptionOrNull() }
+                            P2.setMailResult(ctx, err == null, err?.message ?: "")
+                            busy = false; mailRev++
+                            toast(if (err == null) R.string.em_ok else R.string.em_failed)
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.em_test)) }
+                OutlinedButton(onClick = { AlertStore.clear(ctx); verified = null; codeSent = false; code = "" }) { Text(stringResource(R.string.em_change)) }
+            }
+        } else {
+            androidx.compose.material3.OutlinedTextField(
+                email, { email = it.trim(); codeSent = false }, label = { Text(stringResource(R.string.em_address)) }, singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email),
+            )
+            Button(
+                enabled = !busy, modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    if (!Relay.EMAIL.matches(email)) { toast(R.string.em_bad_address); return@Button }
+                    busy = true
+                    scope.launch {
+                        val err = withContext(Dispatchers.IO) { runCatching { Relay.requestCode(email, installId, lang) }.exceptionOrNull() }
+                        busy = false
+                        if (err == null) { codeSent = true; toast(R.string.em_code_sent) } else toast(R.string.em_failed)
+                    }
+                },
+            ) { Text(stringResource(R.string.em_send_code)) }
+            if (codeSent) {
+                androidx.compose.material3.OutlinedTextField(
+                    code, { code = it.filter(Char::isDigit).take(6) }, label = { Text(stringResource(R.string.em_code)) }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword),
+                )
+                Button(
+                    enabled = !busy && code.length == 6, modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        busy = true
+                        scope.launch {
+                            val res = withContext(Dispatchers.IO) { runCatching { Relay.verify(email, installId, code) } }
+                            busy = false
+                            val token = res.getOrNull()
+                            when {
+                                res.isFailure -> toast(R.string.em_failed)
+                                token == null -> toast(R.string.em_bad_code)
+                                else -> { VerifiedEmail(email, token).also { AlertStore.save(ctx, it); verified = it }; code = "" }
+                            }
+                        }
+                    },
+                ) { Text(stringResource(R.string.em_verify)) }
+            }
+        }
+        val line = when {
+            last == null -> stringResource(R.string.em_not_set)
+            last.first == "ok" -> stringResource(R.string.em_ok)
+            else -> stringResource(R.string.last_email_failed) + ": " + last.first.removePrefix("fail:")
+        }
+        Muted(stringResource(R.string.last_email) + ": " + line)
+    }
+}

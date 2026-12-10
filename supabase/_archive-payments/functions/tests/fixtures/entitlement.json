@@ -1,0 +1,13 @@
+{
+  "note": "TEST KEY ONLY - never use in production. Seed is 32 bytes of 0x07.",
+  "kid": "test",
+  "private_pkcs8_base64": "MC4CAQAwBQYDK2VwBCIEIAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH",
+  "public_raw_base64": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+  "claims": {
+    "sub": "11111111-1111-1111-1111-111111111111",
+    "iat": 1795000000,
+    "exp": 1795604800,
+    "premium_until": 1797592000
+  },
+  "token": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6InRlc3QifQ.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJpYXQiOjE3OTUwMDAwMDAsImV4cCI6MTc5NTYwNDgwMCwicHJlbWl1bV91bnRpbCI6MTc5NzU5MjAwMH0.4aAGK_XOWscAGsrDOThI7bh7t_XJIJmDD5ZGLNqZvsoCuNRjPBsOqaKamV6kdE06wawcCqdHhUQbCC9ktgjEAw"
+}

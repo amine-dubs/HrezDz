@@ -1,0 +1,144 @@
+package dz.hrez.app.ui
+
+import android.content.Intent
+import android.provider.Settings
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dz.hrez.app.R
+import dz.hrez.app.data.Imei
+import dz.hrez.app.data.Prefs
+import dz.hrez.app.data.VaultStore
+
+private val STEPS = listOf(
+    R.string.step_0_title to R.string.step_0_body, R.string.step_1_title to R.string.step_1_body,
+    R.string.step_2_title to R.string.step_2_body, R.string.step_3_title to R.string.step_3_body,
+    R.string.step_4_title to R.string.step_4_body, R.string.step_5_title to R.string.step_5_body,
+    R.string.step_6_title to R.string.step_6_body,
+)
+
+@Composable
+fun StolenTab() {
+    val ctx = LocalContext.current
+    var done by remember { mutableStateOf(Prefs.ticks(ctx, "stolenDone")) }
+    val phones = remember { VaultStore(ctx).load() }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Title(stringResource(R.string.stolen_title))
+        Muted(stringResource(R.string.stolen_sub))
+        Progress(done.size, STEPS.size)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("1548" to R.string.police, "17" to R.string.police, "1055" to R.string.gendarmerie).forEach { (num, label) ->
+                Button(
+                    onClick = { ctx.dial(num) }, Modifier.weight(1f).padding(vertical = 2.dp),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(num, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(label), fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+        STEPS.forEachIndexed { i, (h, b) ->
+            HrezCard {
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StepBadge(i + 1, i in done)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(stringResource(h), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Muted(stringResource(b))
+                        if (i == 0) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { ctx.openUrl("https://www.google.com/android/find") }) { Text(stringResource(R.string.open_find)) }
+                            OutlinedButton(onClick = { ctx.openUrl("https://smartthingsfind.samsung.com") }) { Text(stringResource(R.string.open_samsung)) }
+                        }
+                    }
+                    Checkbox(checked = i in done, onCheckedChange = { Prefs.setTick(ctx, "stolenDone", i, it); done = Prefs.ticks(ctx, "stolenDone") })
+                }
+            }
+        }
+        HrezCard {
+            Text(stringResource(R.string.your_imeis), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            val all = phones.flatMap { p -> listOf(p.imei1, p.imei2).filter { it.isNotEmpty() }.map { p.name to it } }
+            if (all.isEmpty()) Muted(stringResource(R.string.no_imeis))
+            all.forEach { (n, imei) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { Muted(n); Text(Imei.format(imei), fontWeight = FontWeight.Bold, fontSize = 17.sp) }
+                    OutlinedButton(onClick = { ctx.copyText(imei) }) { Text(stringResource(R.string.copy)) }
+                }
+            }
+        }
+    }
+}
+
+private enum class Go { SETTINGS, SECURITY, FIND, SAMSUNG, VAULT, BATTERY }
+
+private val CHECKS = listOf(
+    Triple(R.string.check_0_title, R.string.check_0_body, Go.SETTINGS),
+    Triple(R.string.check_1_title, R.string.check_1_body, Go.FIND),
+    Triple(R.string.check_2_title, R.string.check_2_body, Go.SAMSUNG),
+    Triple(R.string.check_3_title, R.string.check_3_body, Go.SECURITY),
+    Triple(R.string.check_4_title, R.string.check_4_body, Go.SECURITY),
+    Triple(R.string.check_5_title, R.string.check_5_body, Go.VAULT),
+    Triple(R.string.check_6_title, R.string.check_6_body, Go.VAULT),
+    Triple(R.string.check_7_title, R.string.check_7_body, Go.BATTERY),
+)
+
+@Composable
+fun ChecklistTab(onGoVault: () -> Unit) {
+    val ctx = LocalContext.current
+    var done by remember { mutableStateOf(Prefs.ticks(ctx, "checkDone")) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Title(stringResource(R.string.check_title))
+        Muted(stringResource(R.string.check_sub))
+        Progress(done.size, CHECKS.size)
+        CHECKS.forEachIndexed { i, (h, b, go) ->
+            HrezCard {
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StepBadge(i + 1, i in done)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(stringResource(h), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Muted(stringResource(b))
+                        OutlinedButton(
+                            onClick = {
+                                when (go) {
+                                    Go.SETTINGS -> ctx.openSafely(Intent(Settings.ACTION_SETTINGS))
+                                    Go.SECURITY -> ctx.openSafely(Intent(Settings.ACTION_SECURITY_SETTINGS))
+                                    Go.FIND -> ctx.openUrl("https://www.google.com/android/find")
+                                    Go.SAMSUNG -> ctx.openUrl("https://smartthingsfind.samsung.com")
+                                    Go.VAULT -> onGoVault()
+                                    Go.BATTERY -> ctx.openSafely(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                                }
+                            },
+                        ) { Text(stringResource(if (go == Go.VAULT) R.string.tab_vault else R.string.open_settings)) }
+                    }
+                    Checkbox(checked = i in done, onCheckedChange = { Prefs.setTick(ctx, "checkDone", i, it); done = Prefs.ticks(ctx, "checkDone") })
+                }
+            }
+        }
+    }
+}

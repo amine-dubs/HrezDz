@@ -1,0 +1,188 @@
+package dz.hrez.app.catcher
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.admin.DeviceAdminReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.graphics.PixelFormat
+import android.location.Location
+import android.location.LocationManager
+import android.os.Handler
+import android.os.Looper
+import android.os.UserHandle
+import android.provider.Settings
+import android.view.View
+import android.view.WindowManager
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.ImageProxy
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.LifecycleService
+import dz.hrez.app.R
+import dz.hrez.app.data.IntruderStore
+import dz.hrez.app.data.Locales
+import dz.hrez.app.data.Prefs
+
+/**
+ * Android calls this only when an unlock attempt fails. Nothing runs in between,
+ * so there is no battery cost while the phone is just sitting in a pocket.
+ */
+class AdminReceiver : DeviceAdminReceiver() {
+    override fun onPasswordFailed(context: Context, intent: Intent, user: UserHandle) {
+        if (!Prefs.captureEnabled(context) || !dz.hrez.app.data.Entitlement.isPremium(context)) return
+        val n = Prefs.fails(context) + 1
+        if (n < Prefs.threshold(context)) {
+            Prefs.setFails(context, n)
+            return
+        }
+        Prefs.setFails(context, 0)
+        try {
+            ContextCompat.startForegroundService(context, Intent(context, CaptureService::class.java))
+        } catch (e: Exception) {
+            // Android refused to start the camera service from the background; the Catch screen shows why.
+            Prefs.setResult(context, false, e.javaClass.simpleName)
+        }
+    }
+
+    override fun onPasswordSucceeded(context: Context, intent: Intent, user: UserHandle) {
+        Prefs.setFails(context, 0)
+    }
+}
+
+/** Runs for a few seconds: one front-camera photo, last known location, encrypted save, then stops itself. */
+class CaptureService : LifecycleService() {
+    private val handler = Handler(Looper.getMainLooper())
+    private var overlay: View? = null
+    private var provider: ProcessCameraProvider? = null
+    private var busy = false
+    private var done = false
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
+        if (busy) return START_NOT_STICKY
+        busy = true
+        val text = Locales.wrap(this)
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(
+            NotificationChannel("capture", text.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_LOW),
+        )
+        val notification: Notification = NotificationCompat.Builder(this, "capture")
+            .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .setContentTitle(text.getString(R.string.notif_title))
+            .setContentText(text.getString(R.string.notif_text))
+            .setCategory(Notification.CATEGORY_SERVICE)
+            .setOngoing(true)
+            .build()
+        var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
+        if (hasLocation()) types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        try {
+            ServiceCompat.startForeground(this, 1, notification, types)
+        } catch (e: Exception) {
+            finish(false, e.javaClass.simpleName)
+            return START_NOT_STICKY
+        }
+        addOverlay()
+        handler.postDelayed({ finish(false, "timeout") }, 20_000)
+        capture()
+        return START_NOT_STICKY
+    }
+
+    private fun hasLocation() =
+        checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    /** A 1-pixel invisible window. On some phones it lets the camera start while the screen is locked. */
+    private fun addOverlay() {
+        if (!Settings.canDrawOverlays(this)) return
+        runCatching {
+            val v = View(this)
+            val lp = WindowManager.LayoutParams(
+                1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                PixelFormat.TRANSLUCENT,
+            )
+            getSystemService(WindowManager::class.java).addView(v, lp)
+            overlay = v
+        }
+    }
+
+    private fun capture() {
+        val future = ProcessCameraProvider.getInstance(this)
+        future.addListener({
+            try {
+                val p = future.get().also { provider = it }
+                val ic = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
+                p.unbindAll()
+                p.bindToLifecycle(this, CameraSelector.DEFAULT_FRONT_CAMERA, ic)
+                // Short pause so the sensor can settle exposure before the shot.
+                handler.postDelayed({
+                    if (done) return@postDelayed
+                    ic.takePicture(
+                        ContextCompat.getMainExecutor(this),
+                        object : ImageCapture.OnImageCapturedCallback() {
+                            override fun onCaptureSuccess(image: ImageProxy) {
+                                val buf = image.planes[0].buffer
+                                val bytes = ByteArray(buf.remaining()).also { buf.get(it) }
+                                val rotation = image.imageInfo.rotationDegrees
+                                image.close()
+                                save(bytes, rotation)
+                            }
+
+                            override fun onError(exception: ImageCaptureException) {
+                                finish(false, "camera_${exception.imageCaptureError}")
+                            }
+                        },
+                    )
+                }, 700)
+            } catch (e: Exception) {
+                finish(false, e.javaClass.simpleName)
+            }
+        }, ContextCompat.getMainExecutor(this))
+    }
+
+    private fun lastLocation(): Location? {
+        if (!hasLocation()) return null
+        val lm = getSystemService(LocationManager::class.java)
+        return runCatching {
+            lm.getProviders(true).mapNotNull { lm.getLastKnownLocation(it) }.maxByOrNull { it.time }
+        }.getOrNull()
+    }
+
+    private fun save(bytes: ByteArray, rotation: Int) {
+        try {
+            val loc = lastLocation()
+            val ts = System.currentTimeMillis()
+            IntruderStore(this).save(ts, bytes, rotation, loc?.latitude, loc?.longitude)
+            AlertWorker.enqueue(this, ts)  // emails it as soon as the phone has internet
+            finish(true, "")
+        } catch (e: Exception) {
+            finish(false, e.javaClass.simpleName)
+        }
+    }
+
+    private fun finish(ok: Boolean, reason: String) {
+        if (done) return
+        done = true
+        handler.removeCallbacksAndMessages(null)
+        Prefs.setResult(this, ok, reason)
+        runCatching { provider?.unbindAll() }
+        overlay?.let { v -> runCatching { getSystemService(WindowManager::class.java).removeView(v) } }
+        overlay = null
+        runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
+    }
+}

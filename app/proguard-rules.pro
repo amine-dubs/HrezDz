@@ -1,0 +1,2 @@
+-keep class dz.hrez.app.catcher.AdminReceiver { *; }
+-keep class com.google.android.gms.ads.** { *; }

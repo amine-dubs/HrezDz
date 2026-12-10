@@ -1,0 +1,51 @@
+# Local development config. Run `supabase start` then `supabase db reset` and `supabase test db`.
+project_id = "phone-safety"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[storage]
+enabled = true
+file_size_limit = "1MiB"
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+otp_length = 6
+
+[auth.mfa]
+max_enrolled_factors = 4
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[edge_runtime]
+enabled = true
+policy = "oneshot"
+
+# AdMob calls this URL directly; it authenticates by ECDSA signature, not by JWT.
+[functions.admob-ssv]
+verify_jwt = false
+
+# Scheduled from GitHub Actions with a shared secret header.
+[functions.retention]
+verify_jwt = false
