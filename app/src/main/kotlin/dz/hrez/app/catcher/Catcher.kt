@@ -37,8 +37,13 @@ import dz.hrez.app.data.Prefs
  * so there is no battery cost while the phone is just sitting in a pocket.
  */
 class AdminReceiver : DeviceAdminReceiver() {
+    private companion object { const val ATTEMPT_WINDOW_MS = 10 * 60 * 1000L }
+
     override fun onPasswordFailed(context: Context, intent: Intent, user: UserHandle) {
-        val wrong = Prefs.alarmFails(context) + 1
+        // Fingerprint and face unlocks never reset the counter, so attempts only add up when they are close in time.
+        val now = System.currentTimeMillis()
+        val stale = (Prefs.lastFail(context)?.second ?: 0L) < now - ATTEMPT_WINDOW_MS
+        val wrong = (if (stale) 0 else Prefs.alarmFails(context)) + 1
         Prefs.setLastFail(context, wrong)  // shown on the Catch tab, so a silent alarm can be diagnosed
         Prefs.alarmLog(context, "wrong code #$wrong")
         // The alarm is free: from the 3rd wrong attempt in a row it shouts "thief" until the right code is entered.
@@ -53,7 +58,7 @@ class AdminReceiver : DeviceAdminReceiver() {
         // The intruder photo and the email alert are the premium part.
         if (!dz.hrez.app.data.Entitlement.isPremium(context)) return
         if (!Prefs.captureEnabled(context)) return
-        val n = Prefs.fails(context) + 1
+        val n = (if (stale) 0 else Prefs.fails(context)) + 1
         if (n < Prefs.threshold(context)) {
             Prefs.setFails(context, n)
             return

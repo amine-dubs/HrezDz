@@ -19,7 +19,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "dz.hrez.app"
+        applicationId = "app.hrez"
         minSdk = 26
         targetSdk = 34
         versionCode = 2
