@@ -11,7 +11,7 @@ Limits: title 30 characters, short description 80, full description 4000. Packag
 
 Hrez (حرز, "amulet" in Arabic) helps you before, during and after a phone theft, and keeps your data on your phone.
 
-THIEF ALARM (free)
+THIEF ALARM (Premium, free to unlock with short ads)
 After 3 wrong unlock attempts the phone sounds a siren and shouts "thief" in the voice you choose (Algerian Arabic, French, English, siren only, or your own sound). It stops when the owner unlocks.
 
 INTRUDER SELFIE (Premium, free to unlock with short ads)
@@ -41,7 +41,7 @@ Available in English, Français and العربية.
 
 Hrez (حرز, « amulette » en arabe) vous aide avant, pendant et après le vol d'un téléphone, et garde vos données sur votre téléphone.
 
-ALARME ANTI-VOLEUR (gratuite)
+ALARME ANTI-VOLEUR (Premium, gratuit avec de courtes pubs)
 Après 3 essais de déverrouillage ratés, le téléphone sonne une sirène et crie « voleur » avec la voix de votre choix (arabe algérien, français, anglais, sirène seule ou votre propre son). Elle s'arrête quand le propriétaire déverrouille.
 
 PHOTO DE L'INTRUS (Premium, gratuit avec de courtes pubs)
@@ -71,7 +71,7 @@ Disponible en English, Français et العربية.
 
 حرز يساعدك قبل سرقة الهاتف وأثناءها وبعدها، ويُبقي بياناتك على هاتفك.
 
-إنذار السارق (مجاني)
+إنذار السارق (Premium، مجاناً مقابل إعلانات قصيرة)
 بعد 3 محاولات خاطئة لفتح الهاتف يطلق الهاتف صفارة ويصرخ «سارق» بالصوت الذي تختاره (عربي بلهجة جزائرية، فرنسي، إنجليزي، صفارة فقط، أو صوتك الخاص). يتوقف عندما يفتح المالك الهاتف.
 
 صورة المتسلل (Premium، مجاناً مقابل إعلانات قصيرة)

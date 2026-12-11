@@ -11,8 +11,9 @@
 - Old payments/entitlement backend moved to `supabase/_archive-payments/`.
 - Brevo (email provider) is a third-party processor: our relay stores/logs nothing, but Brevo may keep delivery records. Disclosed in privacy policy; list it in Play Data Safety (photos/location shared with a service provider, optional feature). Users who skip email keep photos on the phone only.
 
-## Thief alarm is free, photo and email are Premium
-The alarm needs no server and no cost, and the Premium card only promises the photo and email alert, so the alarm is not gated.
+## Thief alarm, photo and email are all Premium (changed again)
+The owner decided the thief alarm is a Premium feature and is OFF by default. Without Premium the switch refuses to turn on and says so (toast plus a note under the switch). The receiver also checks Premium, so an expired trial stops the siren from starting.
+Earlier the alarm was free (it needs no server); that was reversed on the owner's request.
 It starts on the 3rd wrong attempt in a row (a phone test showed an attempt can go uncounted, so a 4th-attempt rule was too late).
 If Android refuses to start the sound service from the background it falls back to an alarm-clock entry, then to a short siren from the lock-screen event itself.
 

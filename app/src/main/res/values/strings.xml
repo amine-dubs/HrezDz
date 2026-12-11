@@ -162,7 +162,9 @@
     <string name="photo_fail">Could not save this photo.</string>
     <string name="wipe_note">Removes saved phones, proof photos, intruder photos and settings from this phone.</string>
     <string name="prem_retry">Ad not available right now. Tap to retry</string>
-    <string name="alarm_needs">The alarm is free. It only needs Device admin turned on (see the setup list below).</string>
+    <string name="alarm_needs">The alarm needs Device admin turned on first (see the setup list below).</string>
+    <string name="alarm_counts">Only complete wrong PINs, patterns or passwords count. A wrong fingerprint or face scan does not.</string>
+    <string name="alarm_locked">The thief alarm is Premium. Watch the 3 short ads above to unlock it for 7 days.</string>
     <string name="alarm_steps">What happened, step by step:</string>
     <string name="alarm_current">Sound</string>
     <string name="alarm_pick">Choose sound</string>
@@ -197,7 +199,7 @@
     <string name="prem_title">Premium</string>
     <string name="prem_on_until">Premium on until %1$s</string>
     <string name="prem_adfree_until">Ad-free until %1$s</string>
-    <string name="prem_ads_note">Intruder photo and email alerts are premium. Watch %1$d short ads to unlock 7 days. The vault, the Stolen! guide and the checklist are always free.</string>
+    <string name="prem_ads_note">The thief alarm, intruder photo and email alerts are premium. Watch %1$d short ads to unlock 7 days. The vault, the Stolen! guide and the checklist are always free.</string>
     <string name="prem_watch">Watch ad %1$d of %2$d</string>
     <string name="prem_loading">Loading ad…</string>
     <string name="prem_unlocked">Premium unlocked for 7 days</string>

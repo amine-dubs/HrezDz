@@ -239,7 +239,7 @@ object Prefs {
     fun captureEnabled(c: Context) = sp(c).getBoolean("capture", false)
     fun setCaptureEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("capture", v).apply()
 
-    fun alarmEnabled(c: Context) = sp(c).getBoolean("alarm", true)
+    fun alarmEnabled(c: Context) = sp(c).getBoolean("alarm", false)
     fun setAlarmEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("alarm", v).apply()
     fun setAlarmResult(c: Context, ok: Boolean, reason: String = "") =
         sp(c).edit().putString("alarmRes", if (ok) "ok" else "fail:$reason").putLong("alarmResAt", System.currentTimeMillis()).apply()

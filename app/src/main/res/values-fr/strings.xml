@@ -162,7 +162,9 @@
     <string name="photo_fail">Impossible d\'enregistrer cette photo.</string>
     <string name="wipe_note">Supprime les téléphones, photos de preuve, photos d\'intrus et réglages de ce téléphone.</string>
     <string name="prem_retry">Pub indisponible pour le moment. Touchez pour réessayer</string>
-    <string name="alarm_needs">L\'alarme est gratuite. Elle demande seulement l\'administrateur de l\'appareil (voir la liste ci-dessous).</string>
+    <string name="alarm_needs">L\'alarme demande d\'abord l\'administrateur de l\'appareil (voir la liste ci-dessous).</string>
+    <string name="alarm_counts">Seuls les codes, schémas ou mots de passe complets mais faux comptent. Une empreinte ou un visage refusé ne compte pas.</string>
+    <string name="alarm_locked">L\'alarme anti-voleur est Premium. Regardez les 3 courtes publicités ci-dessus pour la débloquer 7 jours.</string>
     <string name="alarm_steps">Ce qui s\'est passé, étape par étape :</string>
     <string name="alarm_current">Son</string>
     <string name="alarm_pick">Choisir le son</string>
@@ -197,7 +199,7 @@
     <string name="prem_title">Premium</string>
     <string name="prem_on_until">Premium actif jusqu\'au %1$s</string>
     <string name="prem_adfree_until">Sans publicité jusqu\'au %1$s</string>
-    <string name="prem_ads_note">La photo d\'intrus et les alertes e-mail sont premium. Regardez %1$d courtes publicités pour débloquer 7 jours. Le coffre, le guide Volé ! et la liste de contrôle restent toujours gratuits.</string>
+    <string name="prem_ads_note">L\'alarme anti-voleur, la photo d\'intrus et les alertes e-mail sont premium. Regardez %1$d courtes publicités pour débloquer 7 jours. Le coffre, le guide Volé ! et la liste de contrôle restent toujours gratuits.</string>
     <string name="prem_watch">Regarder la pub %1$d sur %2$d</string>
     <string name="prem_loading">Chargement de la pub…</string>
     <string name="prem_unlocked">Premium débloqué pour 7 jours</string>
