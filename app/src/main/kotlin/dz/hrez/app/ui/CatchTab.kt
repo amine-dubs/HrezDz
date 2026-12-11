@@ -154,7 +154,7 @@ fun CatchTab() {
                 ctx.openSafely(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")))
             }
             SetupRow(R.string.setup_battery, R.string.setup_battery_body, null, R.string.btn_open) {
-                ctx.openSafely(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                ctx.openAppBatterySettings()
             }
         }
 
