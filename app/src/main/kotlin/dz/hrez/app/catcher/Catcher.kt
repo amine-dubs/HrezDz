@@ -46,10 +46,11 @@ class AdminReceiver : DeviceAdminReceiver() {
         val wrong = (if (stale) 0 else Prefs.alarmFails(context)) + 1
         Prefs.setLastFail(context, wrong)  // shown on the Catch tab, so a silent alarm can be diagnosed
         Prefs.alarmLog(context, "wrong code #$wrong")
-        // The alarm is free: from the 3rd wrong attempt in a row it shouts "thief" until the right code is entered.
+        // The alarm is Premium: from the 3rd wrong attempt in a row it shouts "thief" until the phone is unlocked.
         Prefs.setAlarmFails(context, wrong)
         if (wrong >= 3) {
-            if (!Prefs.alarmEnabled(context)) Prefs.alarmLog(context, "alarm switch is off")
+            if (!dz.hrez.app.data.Entitlement.isPremium(context)) Prefs.alarmLog(context, "alarm needs Premium")
+            else if (!Prefs.alarmEnabled(context)) Prefs.alarmLog(context, "alarm switch is off")
             else {
                 val pending = goAsync()
                 if (AlarmService.start(context)) pending.finish() else AlarmFallback.play(context, pending)

@@ -144,13 +144,22 @@ fun CatchTab() {
             var alarmOn by remember { mutableStateOf(Prefs.alarmEnabled(ctx)) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.alarm_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Switch(checked = alarmOn && adminOn, onCheckedChange = { on ->
-                    if (on && !adminOn) return@Switch
+                Switch(checked = alarmOn && adminOn && premium, onCheckedChange = { on ->
+                    if (on && !premium) {
+                        android.widget.Toast.makeText(ctx, R.string.alarm_locked, android.widget.Toast.LENGTH_LONG).show()
+                        return@Switch
+                    }
+                    if (on && !adminOn) {
+                        android.widget.Toast.makeText(ctx, R.string.alarm_needs, android.widget.Toast.LENGTH_LONG).show()
+                        return@Switch
+                    }
                     Prefs.setAlarmEnabled(ctx, on); alarmOn = on
                 })
             }
             Muted(stringResource(R.string.alarm_sub))
-            if (!adminOn) Muted(stringResource(R.string.alarm_needs))
+            Muted(stringResource(R.string.alarm_counts))
+            if (!premium) Muted(stringResource(R.string.alarm_locked))
+            else if (!adminOn) Muted(stringResource(R.string.alarm_needs))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Muted(stringResource(R.string.alarm_current))
                 Text(stringResource(AlarmSounds.builtIn.firstOrNull { it.id == sound }?.label ?: R.string.snd_custom), fontWeight = FontWeight.SemiBold)

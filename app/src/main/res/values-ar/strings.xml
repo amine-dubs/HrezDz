@@ -162,7 +162,9 @@
     <string name="photo_fail">تعذّر حفظ هذه الصورة.</string>
     <string name="wipe_note">يحذف الهواتف المحفوظة وصور الإثبات وصور المتسلل والإعدادات من هذا الهاتف.</string>
     <string name="prem_retry">الإعلان غير متاح الآن. اضغط للمحاولة مرة أخرى</string>
-    <string name="alarm_needs">الإنذار مجاني. يحتاج فقط إلى تفعيل مشرف الجهاز (انظر قائمة الإعداد أدناه).</string>
+    <string name="alarm_needs">يحتاج الإنذار أولاً إلى تفعيل مشرف الجهاز (انظر قائمة الإعداد أدناه).</string>
+    <string name="alarm_counts">تُحتسب فقط المحاولات الكاملة الخاطئة للرمز أو النمط أو كلمة المرور. بصمة الإصبع أو الوجه الخاطئة لا تُحتسب.</string>
+    <string name="alarm_locked">إنذار السارق من الميزات المدفوعة. شاهد الإعلانات القصيرة الثلاثة أعلاه لفتحه لمدة 7 أيام.</string>
     <string name="alarm_steps">ما حدث خطوة بخطوة:</string>
     <string name="alarm_current">الصوت</string>
     <string name="alarm_pick">اختيار الصوت</string>
@@ -197,7 +199,7 @@
     <string name="prem_title">بريميوم</string>
     <string name="prem_on_until">بريميوم مفعّل حتى %1$s</string>
     <string name="prem_adfree_until">بدون إعلانات حتى %1$s</string>
-    <string name="prem_ads_note">صورة المتسلل وتنبيهات البريد من الميزات المدفوعة. شاهد %1$d إعلانات قصيرة لفتح 7 أيام. الخزنة ودليل «سُرق!» وقائمة الأمان مجانية دائماً.</string>
+    <string name="prem_ads_note">إنذار السارق وصورة المتسلل وتنبيهات البريد من الميزات المدفوعة. شاهد %1$d إعلانات قصيرة لفتح 7 أيام. الخزنة ودليل «سُرق!» وقائمة الأمان مجانية دائماً.</string>
     <string name="prem_watch">شاهد الإعلان %1$d من %2$d</string>
     <string name="prem_loading">جارٍ تحميل الإعلان…</string>
     <string name="prem_unlocked">تم فتح بريميوم لمدة 7 أيام</string>
