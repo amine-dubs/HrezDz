@@ -150,13 +150,13 @@ fun Context.openSafely(intent: Intent) {
  */
 fun Context.openAppBatterySettings() {
     val pkg = packageName
-    val attempts = listOf(
-        Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL").setData(Uri.parse("package:$pkg")),
-        Intent().setClassName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")
-            .putExtra("package_name", pkg).putExtra("package_label", applicationInfo.loadLabel(packageManager).toString()),
-        Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.parse("package:$pkg")),
-        Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
-    )
+    val miui = Intent().setClassName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")
+        .putExtra("package_name", pkg).putExtra("package_label", applicationInfo.loadLabel(packageManager).toString())
+    val system = Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL").setData(Uri.parse("package:$pkg"))
+    val details = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.parse("package:$pkg"))
+    val list = Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+    val xiaomi = android.os.Build.MANUFACTURER.lowercase().let { "xiaomi" in it || "redmi" in it || "poco" in it }
+    val attempts = if (xiaomi) listOf(miui, system, details, list) else listOf(system, miui, details, list)
     for (i in attempts) {
         try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return } catch (_: Exception) { }
     }

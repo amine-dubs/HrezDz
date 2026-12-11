@@ -246,6 +246,8 @@ object Prefs {
     fun alarmResult(c: Context): Pair<String, Long>? = sp(c).getString("alarmRes", null)?.let { it to sp(c).getLong("alarmResAt", 0) }
     fun alarmSound(c: Context) = sp(c).getString("alarmSound", "ar_thief") ?: "ar_thief"
     fun setAlarmSound(c: Context, id: String) = sp(c).edit().putString("alarmSound", id).apply()
+    fun setLastFail(c: Context, count: Int) = sp(c).edit().putInt("lastFailN", count).putLong("lastFailAt", System.currentTimeMillis()).apply()
+    fun lastFail(c: Context): Pair<Int, Long>? = sp(c).getLong("lastFailAt", 0).takeIf { it > 0 }?.let { sp(c).getInt("lastFailN", 0) to it }
     fun alarmFails(c: Context) = sp(c).getInt("alarmFails", 0)
     fun setAlarmFails(c: Context, v: Int) = sp(c).edit().putInt("alarmFails", v).apply()
 

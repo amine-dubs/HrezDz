@@ -161,6 +161,12 @@
     <string name="dialer_fail">لا يوجد تطبيق اتصال.</string>
     <string name="photo_fail">تعذّر حفظ هذه الصورة.</string>
     <string name="wipe_note">يحذف الهواتف المحفوظة وصور الإثبات وصور المتسلل والإعدادات من هذا الهاتف.</string>
+    <string name="alarm_current">الصوت</string>
+    <string name="alarm_pick">اختيار الصوت</string>
+    <string name="alarm_details">حالة الإنذار</string>
+    <string name="setup_progress">%1$d/%2$d جاهز</string>
+    <string name="alarm_seen">آخر رمز خاطئ تم رصده</string>
+    <string name="alarm_seen_none">لا شيء بعد</string>
     <string name="setup_exact">المنبهات والتذكيرات</string>
     <string name="setup_exact_body">يسمح لإنذار السارق بالعمل في وقته حتى عندما يكون Hrez مغلقاً. اضغط سماح ثم فعّله لـ Hrez.</string>
     <string name="setup_autostart">التشغيل التلقائي</string>

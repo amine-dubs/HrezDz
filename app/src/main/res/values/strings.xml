@@ -161,6 +161,12 @@
     <string name="dialer_fail">No dialer app found.</string>
     <string name="photo_fail">Could not save this photo.</string>
     <string name="wipe_note">Removes saved phones, proof photos, intruder photos and settings from this phone.</string>
+    <string name="alarm_current">Sound</string>
+    <string name="alarm_pick">Choose sound</string>
+    <string name="alarm_details">Alarm status</string>
+    <string name="setup_progress">%1$d/%2$d ready</string>
+    <string name="alarm_seen">Last wrong code detected</string>
+    <string name="alarm_seen_none">none yet</string>
     <string name="setup_exact">Alarms &amp; reminders</string>
     <string name="setup_exact_body">Lets the thief alarm start on time even when Hrez is closed. Tap Allow, then switch it on for Hrez.</string>
     <string name="setup_autostart">Autostart</string>

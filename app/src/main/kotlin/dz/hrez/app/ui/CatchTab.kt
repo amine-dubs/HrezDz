@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -32,6 +34,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,11 +52,14 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import dz.hrez.app.R
 import dz.hrez.app.catcher.AdminReceiver
+import dz.hrez.app.catcher.AlarmService
+import dz.hrez.app.catcher.AlarmSounds
 import dz.hrez.app.catcher.CaptureService
 import dz.hrez.app.data.AlertStore
 import dz.hrez.app.data.Entitlement
@@ -95,6 +101,16 @@ fun CatchTab() {
     val photos = remember(tick, rev) { IntruderStore(ctx).list() }
     var viewing by remember { mutableStateOf<Intruder?>(null) }
 
+    var sound by remember { mutableStateOf(Prefs.alarmSound(ctx)) }
+    var showSounds by remember { mutableStateOf(false) }
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            if (AlarmSounds.importCustom(ctx, uri)) {
+                Prefs.setAlarmSound(ctx, AlarmSounds.CUSTOM); sound = AlarmSounds.CUSTOM
+                android.widget.Toast.makeText(ctx, R.string.snd_custom_ok, android.widget.Toast.LENGTH_SHORT).show()
+            } else android.widget.Toast.makeText(ctx, R.string.snd_custom_bad, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
     val reqCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { rev++ }
     val reqLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { rev++ }
     val reqNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { rev++ }
@@ -134,56 +150,58 @@ fun CatchTab() {
                 })
             }
             Muted(stringResource(R.string.alarm_sub))
-            var sound by remember { mutableStateOf(Prefs.alarmSound(ctx)) }
-            val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-                if (uri != null) {
-                    if (dz.hrez.app.catcher.AlarmSounds.importCustom(ctx, uri)) {
-                        Prefs.setAlarmSound(ctx, dz.hrez.app.catcher.AlarmSounds.CUSTOM); sound = dz.hrez.app.catcher.AlarmSounds.CUSTOM
-                        android.widget.Toast.makeText(ctx, R.string.snd_custom_ok, android.widget.Toast.LENGTH_SHORT).show()
-                    } else android.widget.Toast.makeText(ctx, R.string.snd_custom_bad, android.widget.Toast.LENGTH_LONG).show()
-                }
-            }
-            Text(stringResource(R.string.alarm_choose), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-            dz.hrez.app.catcher.AlarmSounds.builtIn.forEach { sd ->
-                Row(
-                    Modifier.fillMaxWidth().selectable(sound == sd.id, role = androidx.compose.ui.semantics.Role.RadioButton) { Prefs.setAlarmSound(ctx, sd.id); sound = sd.id },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    androidx.compose.material3.RadioButton(selected = sound == sd.id, onClick = null)
-                    Text(stringResource(sd.label), Modifier.padding(start = 10.dp, top = 8.dp, bottom = 8.dp))
-                }
-            }
-            Row(
-                Modifier.fillMaxWidth().selectable(sound == dz.hrez.app.catcher.AlarmSounds.CUSTOM, role = androidx.compose.ui.semantics.Role.RadioButton) {
-                    if (dz.hrez.app.catcher.AlarmSounds.hasCustom(ctx)) { Prefs.setAlarmSound(ctx, dz.hrez.app.catcher.AlarmSounds.CUSTOM); sound = dz.hrez.app.catcher.AlarmSounds.CUSTOM } else pick.launch("audio/*")
-                },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                androidx.compose.material3.RadioButton(selected = sound == dz.hrez.app.catcher.AlarmSounds.CUSTOM, onClick = null)
-                Text(stringResource(R.string.snd_custom), Modifier.weight(1f).padding(start = 10.dp, top = 8.dp, bottom = 8.dp))
-                OutlinedButton(onClick = { pick.launch("audio/*") }) { Text(stringResource(R.string.snd_custom_pick)) }
-            }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
-            OutlinedButton(
-                onClick = {
-                    dz.hrez.app.catcher.AlarmService.start(ctx, test = true)
-                    scope.launch { kotlinx.coroutines.delay(1200); rev++ }
-                },
-                enabled = premium, modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.alarm_test)) }
-            val ar = remember(tick, rev) { Prefs.alarmResult(ctx) }
-            if (ar != null) {
-                val ok = ar.first == "ok"
+            Text(
+                stringResource(R.string.alarm_current) + ": " + stringResource(AlarmSounds.builtIn.firstOrNull { it.id == sound }?.label ?: R.string.snd_custom),
+                fontWeight = FontWeight.SemiBold,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { showSounds = true }, Modifier.weight(1f)) { Text(stringResource(R.string.alarm_pick)) }
+                OutlinedButton(
+                    onClick = {
+                        AlarmService.start(ctx, test = true)
+                        scope.launch { kotlinx.coroutines.delay(1200); rev++ }
+                    },
+                    enabled = premium, modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.alarm_test)) }
+            }
+            var details by remember { mutableStateOf(false) }
+            Row(Modifier.fillMaxWidth().clickable { details = !details }, verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.alarm_details), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(if (details) "▲" else "▼", color = MaterialTheme.colorScheme.primary)
+            }
+            if (details) {
+                val lf = remember(tick, rev) { Prefs.lastFail(ctx) }
                 Muted(
-                    stringResource(R.string.alarm_last) + ": " +
-                        (if (ok) stringResource(R.string.alarm_ok) else stringResource(R.string.alarm_fail) + " (" + ar.first.removePrefix("fail:") + ")"),
+                    stringResource(R.string.alarm_seen) + ": " +
+                        (if (lf == null) stringResource(R.string.alarm_seen_none)
+                        else DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(lf.second)) + " (#" + lf.first + ")"),
                 )
-                if (!ok) Muted(stringResource(R.string.alarm_hint))
+                val ar = remember(tick, rev) { Prefs.alarmResult(ctx) }
+                if (ar != null) {
+                    val ok = ar.first == "ok"
+                    Muted(
+                        stringResource(R.string.alarm_last) + ": " +
+                            (if (ok) stringResource(R.string.alarm_ok) else stringResource(R.string.alarm_fail) + " (" + ar.first.removePrefix("fail:") + ")"),
+                    )
+                    if (!ok) Muted(stringResource(R.string.alarm_hint))
+                }
             }
         }
 
         HrezCard {
-            Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            val ready = listOf(adminOn, cameraOn, locationOn, notifOn, overlayOn, exactOn)
+            var setupOpen by remember { mutableStateOf(!ready.all { it }) }
+            Row(Modifier.fillMaxWidth().clickable { setupOpen = !setupOpen }, verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.setup_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.setup_progress, ready.count { it }, ready.size),
+                    color = if (ready.all { it }) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(if (setupOpen) "▲" else "▼", Modifier.padding(start = 10.dp), color = MaterialTheme.colorScheme.primary)
+            }
+            if (setupOpen) {
             SetupRow(R.string.setup_admin, R.string.setup_admin_body, adminOn, if (adminOn) R.string.btn_remove else R.string.btn_allow) {
                 if (adminOn) { dpm.removeActiveAdmin(admin); Prefs.setCaptureEnabled(ctx, false); rev++ } else showDisclosure = true
             }
@@ -201,6 +219,7 @@ fun CatchTab() {
             if (hasAutostartScreen()) SetupRow(R.string.setup_autostart, R.string.setup_autostart_body, null, R.string.btn_open) { ctx.openAutostartSettings() }
             SetupRow(R.string.setup_battery, R.string.setup_battery_body, null, R.string.btn_open) {
                 ctx.openAppBatterySettings()
+            }
             }
         }
 
@@ -221,7 +240,6 @@ fun CatchTab() {
                 },
                 enabled = cameraOn && premium, modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.test_capture)) }
-            OutlinedButton(onClick = { rev++ }, Modifier.fillMaxWidth()) { Text("↻") }
         }
 
         EmailCard(tick, rev)
@@ -235,6 +253,8 @@ fun CatchTab() {
             }
         }
     }
+
+    if (showSounds) AlarmSoundDialog(sound, onPick = { Prefs.setAlarmSound(ctx, it); sound = it }, onPickFile = { pickFile.launch("audio/*") }, onClose = { showSounds = false })
 
     if (showDisclosure) {
         AlertDialog(
@@ -255,6 +275,56 @@ fun CatchTab() {
         )
     }
     viewing?.let { p -> IntruderDialog(p, onClose = { viewing = null }, onDelete = { IntruderStore(ctx).delete(p); viewing = null; rev++ }) }
+}
+
+@Composable
+private fun AlarmSoundDialog(current: String, onPick: (String) -> Unit, onPickFile: () -> Unit, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    var playing by remember { mutableStateOf<String?>(null) }
+    val holder = remember { arrayOfNulls<MediaPlayer>(1) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { runCatching { holder[0]?.release() }; holder[0] = null } }
+    fun stopPreview() { runCatching { holder[0]?.stop() }; runCatching { holder[0]?.release() }; holder[0] = null; playing = null }
+    fun preview(id: String) {
+        val wasPlaying = playing == id
+        stopPreview()
+        if (wasPlaying) return
+        runCatching {
+            val mp = MediaPlayer()
+            mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+            if (id == AlarmSounds.CUSTOM) mp.setDataSource(AlarmSounds.customFile(ctx).path)
+            else ctx.resources.openRawResourceFd(AlarmSounds.raw(id)).use { mp.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+            mp.setOnCompletionListener { stopPreview() }
+            mp.prepare(); mp.start()
+            holder[0] = mp; playing = id
+        }.onFailure { stopPreview() }
+    }
+    @Composable
+    fun Row1(id: String, label: Int, canPlay: Boolean, extra: @Composable () -> Unit = {}) {
+        Row(
+            Modifier.fillMaxWidth().selectable(current == id, role = Role.RadioButton) {
+                if (id == AlarmSounds.CUSTOM && !AlarmSounds.hasCustom(ctx)) onPickFile() else onPick(id)
+            },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = current == id, onClick = null)
+            Text(stringResource(label), Modifier.weight(1f).padding(start = 10.dp, top = 10.dp, bottom = 10.dp))
+            extra()
+            if (canPlay) TextButton(onClick = { preview(id) }) { Text(if (playing == id) "■" else "▶") }
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.alarm_choose)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                AlarmSounds.builtIn.forEach { sd -> Row1(sd.id, sd.label, canPlay = true) }
+                Row1(AlarmSounds.CUSTOM, R.string.snd_custom, canPlay = AlarmSounds.hasCustom(ctx), extra = {
+                    TextButton(onClick = onPickFile) { Text(stringResource(R.string.snd_custom_pick)) }
+                })
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
+    )
 }
 
 @Composable
