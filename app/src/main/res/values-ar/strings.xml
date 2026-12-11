@@ -161,6 +161,10 @@
     <string name="dialer_fail">لا يوجد تطبيق اتصال.</string>
     <string name="photo_fail">تعذّر حفظ هذه الصورة.</string>
     <string name="wipe_note">يحذف الهواتف المحفوظة وصور الإثبات وصور المتسلل والإعدادات من هذا الهاتف.</string>
+    <string name="setup_exact">المنبهات والتذكيرات</string>
+    <string name="setup_exact_body">يسمح لإنذار السارق بالعمل في وقته حتى عندما يكون Hrez مغلقاً. اضغط سماح ثم فعّله لـ Hrez.</string>
+    <string name="setup_autostart">التشغيل التلقائي</string>
+    <string name="setup_autostart_body">في هواتف شاومي وأوبو وفيفو وهواوي وأمثالها، فعّل Hrez في قائمة التشغيل التلقائي وإلا قد يُمنع الإنذار والتقاط الصورة.</string>
     <string name="alarm_choose">صوت الإنذار</string>
     <string name="snd_ar_thief">عربي بصوت جزائري: سارق</string>
     <string name="snd_ar_sarraq">عربي بصوت جزائري: السراق</string>

@@ -161,6 +161,10 @@
     <string name="dialer_fail">Aucune appli de téléphone trouvée.</string>
     <string name="photo_fail">Impossible d\'enregistrer cette photo.</string>
     <string name="wipe_note">Supprime les téléphones, photos de preuve, photos d\'intrus et réglages de ce téléphone.</string>
+    <string name="setup_exact">Alarmes et rappels</string>
+    <string name="setup_exact_body">Permet à l\'alarme anti-voleur de démarrer à temps même quand Hrez est fermée. Touchez Autoriser, puis activez-la pour Hrez.</string>
+    <string name="setup_autostart">Démarrage automatique</string>
+    <string name="setup_autostart_body">Sur Xiaomi, Oppo, Vivo, Huawei et similaires, activez Hrez dans la liste de démarrage automatique, sinon l\'alarme et la photo peuvent être bloquées.</string>
     <string name="alarm_choose">Son de l\'alarme</string>
     <string name="snd_ar_thief">Arabe, voix algérienne : سارق</string>
     <string name="snd_ar_sarraq">Arabe, voix algérienne : السراق</string>

@@ -161,6 +161,10 @@
     <string name="dialer_fail">No dialer app found.</string>
     <string name="photo_fail">Could not save this photo.</string>
     <string name="wipe_note">Removes saved phones, proof photos, intruder photos and settings from this phone.</string>
+    <string name="setup_exact">Alarms &amp; reminders</string>
+    <string name="setup_exact_body">Lets the thief alarm start on time even when Hrez is closed. Tap Allow, then switch it on for Hrez.</string>
+    <string name="setup_autostart">Autostart</string>
+    <string name="setup_autostart_body">On Xiaomi, Oppo, Vivo, Huawei and similar phones, switch Hrez on in the autostart list, or the alarm and photo can be blocked.</string>
     <string name="alarm_choose">Alarm sound</string>
     <string name="snd_ar_thief">Arabic, Algerian voice: سارق</string>
     <string name="snd_ar_sarraq">Arabic, Algerian voice: السراق</string>
