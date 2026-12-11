@@ -243,6 +243,13 @@ object Prefs {
     fun setAlarmEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("alarm", v).apply()
     fun setAlarmResult(c: Context, ok: Boolean, reason: String = "") =
         sp(c).edit().putString("alarmRes", if (ok) "ok" else "fail:$reason").putLong("alarmResAt", System.currentTimeMillis()).apply()
+    /** The last few steps of the alarm path, shown under "Alarm status" so a silent alarm shows where it stopped. */
+    fun alarmLog(c: Context, line: String) {
+        val t = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+        val kept = (alarmLogLines(c) + "$t $line").takeLast(16)
+        sp(c).edit().putString("alarmLog", kept.joinToString("\n")).commit()
+    }
+    fun alarmLogLines(c: Context): List<String> = (sp(c).getString("alarmLog", "") ?: "").split("\n").filter { it.isNotBlank() }
     fun alarmResult(c: Context): Pair<String, Long>? = sp(c).getString("alarmRes", null)?.let { it to sp(c).getLong("alarmResAt", 0) }
     fun alarmSound(c: Context) = sp(c).getString("alarmSound", "ar_thief") ?: "ar_thief"
     fun setAlarmSound(c: Context, id: String) = sp(c).edit().putString("alarmSound", id).apply()

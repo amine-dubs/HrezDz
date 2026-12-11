@@ -161,6 +161,8 @@
     <string name="dialer_fail">No dialer app found.</string>
     <string name="photo_fail">Could not save this photo.</string>
     <string name="wipe_note">Removes saved phones, proof photos, intruder photos and settings from this phone.</string>
+    <string name="alarm_needs">The alarm only works when Premium and Device admin are on (see the setup list below).</string>
+    <string name="alarm_steps">What happened, step by step:</string>
     <string name="alarm_current">Sound</string>
     <string name="alarm_pick">Choose sound</string>
     <string name="alarm_details">Alarm status</string>

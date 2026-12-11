@@ -185,6 +185,7 @@ fun Context.openAutostartSettings() {
     fun c(pkg: String, cls: String) = Intent().setClassName(pkg, cls)
     val attempts = listOf(
         c("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+        Intent("miui.intent.action.APP_PERM_EDITOR").setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity").putExtra("extra_pkgname", packageName),
         c("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
         c("com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"),
         c("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),

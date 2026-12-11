@@ -161,6 +161,8 @@
     <string name="dialer_fail">Aucune appli de téléphone trouvée.</string>
     <string name="photo_fail">Impossible d\'enregistrer cette photo.</string>
     <string name="wipe_note">Supprime les téléphones, photos de preuve, photos d\'intrus et réglages de ce téléphone.</string>
+    <string name="alarm_needs">L\'alarme ne fonctionne que si Premium et l\'administrateur de l\'appareil sont activés (voir la liste ci-dessous).</string>
+    <string name="alarm_steps">Ce qui s\'est passé, étape par étape :</string>
     <string name="alarm_current">Son</string>
     <string name="alarm_pick">Choisir le son</string>
     <string name="alarm_details">État de l\'alarme</string>

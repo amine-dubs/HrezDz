@@ -40,12 +40,19 @@ class AdminReceiver : DeviceAdminReceiver() {
     override fun onPasswordFailed(context: Context, intent: Intent, user: UserHandle) {
         val wrong = Prefs.alarmFails(context) + 1
         Prefs.setLastFail(context, wrong)  // shown on the Catch tab, so a silent alarm can be diagnosed
-        if (!dz.hrez.app.data.Entitlement.isPremium(context)) return
+        Prefs.alarmLog(context, "wrong code #$wrong")
+        if (!dz.hrez.app.data.Entitlement.isPremium(context)) {
+            Prefs.alarmLog(context, "Premium is off: alarm and photo skipped")
+            return
+        }
         // More than 3 wrong attempts in a row: shout "thief" until the right code is entered.
         Prefs.setAlarmFails(context, wrong)
-        if (wrong > 3 && Prefs.alarmEnabled(context)) {
-            val pending = goAsync()
-            if (AlarmService.start(context, test = false)) pending.finish() else AlarmFallback.play(context, pending)
+        if (wrong > 3) {
+            if (!Prefs.alarmEnabled(context)) Prefs.alarmLog(context, "alarm switch is off")
+            else {
+                val pending = goAsync()
+                if (AlarmService.start(context)) pending.finish() else AlarmFallback.play(context, pending)
+            }
         }
         if (!Prefs.captureEnabled(context)) return
         val n = Prefs.fails(context) + 1

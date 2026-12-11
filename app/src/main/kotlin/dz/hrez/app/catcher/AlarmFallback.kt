@@ -30,8 +30,10 @@ object AlarmFallback {
                 prepare(); start()
             }
             Prefs.setAlarmResult(c, true, "short_fallback")
+            Prefs.alarmLog(c, "fallback siren playing (9 s)")
         } catch (e: Exception) {
             Prefs.setAlarmResult(c, false, "fallback_" + e.javaClass.simpleName)
+            Prefs.alarmLog(c, "fallback failed: " + e.javaClass.simpleName)
         }
         handler.postDelayed({
             runCatching { player?.stop() }; runCatching { player?.release() }
