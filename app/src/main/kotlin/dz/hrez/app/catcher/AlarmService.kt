@@ -4,10 +4,13 @@ import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioManager
@@ -33,12 +36,18 @@ class AlarmService : Service() {
     private var tone: ToneGenerator? = null
     private var audio: AudioManager? = null
     private var oldVolume = -1
+    private var unlockWatcher: BroadcastReceiver? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (player != null || tone != null) return START_NOT_STICKY  // already sounding
         Prefs.alarmLog(this, "service started")
+        if (!getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
+            Prefs.alarmLog(this, "phone is already unlocked: no alarm")
+            shutDown()
+            return START_NOT_STICKY
+        }
         try {
             val text = Locales.wrap(this)
             getSystemService(NotificationManager::class.java).createNotificationChannel(
@@ -92,8 +101,24 @@ class AlarmService : Service() {
             beep()
         } else Prefs.alarmLog(this, "playing $id")
         Prefs.setAlarmResult(this, true, if (player == null) "beeps_only" else "")
+        watchForUnlock()
         handler.postDelayed({ shutDown() }, 120_000L)
         return START_NOT_STICKY
+    }
+
+    /** Fingerprint and face unlock do not tell device-admin apps anything, so listen for the unlock itself. */
+    private fun watchForUnlock() {
+        val r = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                Prefs.alarmLog(c, "phone unlocked: alarm stops")
+                Prefs.setAlarmFails(c, 0); Prefs.setFails(c, 0)
+                shutDown()
+            }
+        }
+        runCatching {
+            ContextCompat.registerReceiver(this, r, IntentFilter(Intent.ACTION_USER_PRESENT), ContextCompat.RECEIVER_NOT_EXPORTED)
+            unlockWatcher = r
+        }.onFailure { Prefs.alarmLog(this, "unlock watcher failed: " + it.javaClass.simpleName) }
     }
 
     private fun beep() {
@@ -104,6 +129,8 @@ class AlarmService : Service() {
 
     private fun shutDown() {
         handler.removeCallbacksAndMessages(null)
+        unlockWatcher?.let { runCatching { unregisterReceiver(it) } }
+        unlockWatcher = null
         runCatching { player?.stop() }
         runCatching { player?.release() }
         runCatching { tone?.release() }

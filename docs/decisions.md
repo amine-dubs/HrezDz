@@ -15,3 +15,9 @@
 The alarm needs no server and no cost, and the Premium card only promises the photo and email alert, so the alarm is not gated.
 It starts on the 3rd wrong attempt in a row (a phone test showed an attempt can go uncounted, so a 4th-attempt rule was too late).
 If Android refuses to start the sound service from the background it falls back to an alarm-clock entry, then to a short siren from the lock-screen event itself.
+
+## Name and package id
+Brand stays "Hrez" (حرز, amulet) for a global audience: nobody else uses it, and the store title carries the keywords ("Hrez: Anti-Theft Phone Alarm").
+The Play package id is neutral: `app.hrez` (the Kotlin namespace stays `dz.hrez.app`, which only affects source code). It cannot change after the first Play upload.
+Wrong-attempt counters only add up inside a 10 minute window, because fingerprint and face unlocks never tell a device-admin app that the phone was opened.
+The siren also stops on any unlock (the service listens for ACTION_USER_PRESENT).
