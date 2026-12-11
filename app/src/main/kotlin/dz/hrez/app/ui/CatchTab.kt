@@ -16,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -132,6 +133,35 @@ fun CatchTab() {
                 })
             }
             Muted(stringResource(R.string.alarm_sub))
+            var sound by remember { mutableStateOf(Prefs.alarmSound(ctx)) }
+            val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+                if (uri != null) {
+                    if (dz.hrez.app.catcher.AlarmSounds.importCustom(ctx, uri)) {
+                        Prefs.setAlarmSound(ctx, dz.hrez.app.catcher.AlarmSounds.CUSTOM); sound = dz.hrez.app.catcher.AlarmSounds.CUSTOM
+                        android.widget.Toast.makeText(ctx, R.string.snd_custom_ok, android.widget.Toast.LENGTH_SHORT).show()
+                    } else android.widget.Toast.makeText(ctx, R.string.snd_custom_bad, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+            Text(stringResource(R.string.alarm_choose), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            dz.hrez.app.catcher.AlarmSounds.builtIn.forEach { sd ->
+                Row(
+                    Modifier.fillMaxWidth().selectable(sound == sd.id, role = androidx.compose.ui.semantics.Role.RadioButton) { Prefs.setAlarmSound(ctx, sd.id); sound = sd.id },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    androidx.compose.material3.RadioButton(selected = sound == sd.id, onClick = null)
+                    Text(stringResource(sd.label), Modifier.padding(start = 10.dp, top = 8.dp, bottom = 8.dp))
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().selectable(sound == dz.hrez.app.catcher.AlarmSounds.CUSTOM, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                    if (dz.hrez.app.catcher.AlarmSounds.hasCustom(ctx)) { Prefs.setAlarmSound(ctx, dz.hrez.app.catcher.AlarmSounds.CUSTOM); sound = dz.hrez.app.catcher.AlarmSounds.CUSTOM } else pick.launch("audio/*")
+                },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.RadioButton(selected = sound == dz.hrez.app.catcher.AlarmSounds.CUSTOM, onClick = null)
+                Text(stringResource(R.string.snd_custom), Modifier.weight(1f).padding(start = 10.dp, top = 8.dp, bottom = 8.dp))
+                OutlinedButton(onClick = { pick.launch("audio/*") }) { Text(stringResource(R.string.snd_custom_pick)) }
+            }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
             OutlinedButton(
                 onClick = {

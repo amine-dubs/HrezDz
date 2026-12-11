@@ -161,6 +161,16 @@
     <string name="dialer_fail">Aucune appli de téléphone trouvée.</string>
     <string name="photo_fail">Impossible d\'enregistrer cette photo.</string>
     <string name="wipe_note">Supprime les téléphones, photos de preuve, photos d\'intrus et réglages de ce téléphone.</string>
+    <string name="alarm_choose">Son de l\'alarme</string>
+    <string name="snd_ar_thief">Arabe : Voleur ! (سارق)</string>
+    <string name="snd_ar_haramy">Arabe : Voleur ! (حرامي)</string>
+    <string name="snd_fr">Français : Au voleur !</string>
+    <string name="snd_en">Anglais : Thief !</string>
+    <string name="snd_siren">Sirène seule</string>
+    <string name="snd_custom">Mon propre son</string>
+    <string name="snd_custom_pick">Choisir un fichier</string>
+    <string name="snd_custom_ok">Son enregistré</string>
+    <string name="snd_custom_bad">Ce fichier est inutilisable. Choisissez un fichier audio de moins de 4 Mo et 60 secondes.</string>
     <string name="alarm_last">Dernier test d\'alarme</string>
     <string name="alarm_ok">elle a sonné</string>
     <string name="alarm_fail">elle n\'a pas pu sonner</string>

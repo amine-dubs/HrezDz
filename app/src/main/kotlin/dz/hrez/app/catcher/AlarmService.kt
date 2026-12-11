@@ -66,7 +66,12 @@ class AlarmService : Service() {
         player = try {
             MediaPlayer().apply {
                 setAudioAttributes(attrs)
-                resources.openRawResourceFd(R.raw.thief_alarm).use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+                val id = Prefs.alarmSound(this@AlarmService)
+                if (id == AlarmSounds.CUSTOM && AlarmSounds.hasCustom(this@AlarmService)) {
+                    setDataSource(AlarmSounds.customFile(this@AlarmService).path)
+                } else {
+                    resources.openRawResourceFd(AlarmSounds.raw(id)).use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+                }
                 isLooping = true
                 setVolume(1f, 1f)
                 setOnErrorListener { _, what, _ -> Prefs.setAlarmResult(this@AlarmService, false, "player_$what"); true }

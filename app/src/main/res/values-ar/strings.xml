@@ -161,6 +161,16 @@
     <string name="dialer_fail">لا يوجد تطبيق اتصال.</string>
     <string name="photo_fail">تعذّر حفظ هذه الصورة.</string>
     <string name="wipe_note">يحذف الهواتف المحفوظة وصور الإثبات وصور المتسلل والإعدادات من هذا الهاتف.</string>
+    <string name="alarm_choose">صوت الإنذار</string>
+    <string name="snd_ar_thief">عربي: سارق! (سارق)</string>
+    <string name="snd_ar_haramy">عربي: حرامي! (حرامي)</string>
+    <string name="snd_fr">فرنسي: Au voleur !</string>
+    <string name="snd_en">إنجليزي: Thief!</string>
+    <string name="snd_siren">صفارة فقط</string>
+    <string name="snd_custom">صوتي الخاص</string>
+    <string name="snd_custom_pick">اختيار ملف</string>
+    <string name="snd_custom_ok">تم حفظ الصوت</string>
+    <string name="snd_custom_bad">لا يمكن استعمال هذا الملف. اختر ملفاً صوتياً أقل من 4 ميغابايت و60 ثانية.</string>
     <string name="alarm_last">آخر تجربة للإنذار</string>
     <string name="alarm_ok">اشتغل</string>
     <string name="alarm_fail">تعذّر التشغيل</string>

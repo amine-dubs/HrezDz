@@ -244,6 +244,8 @@ object Prefs {
     fun setAlarmResult(c: Context, ok: Boolean, reason: String = "") =
         sp(c).edit().putString("alarmRes", if (ok) "ok" else "fail:$reason").putLong("alarmResAt", System.currentTimeMillis()).apply()
     fun alarmResult(c: Context): Pair<String, Long>? = sp(c).getString("alarmRes", null)?.let { it to sp(c).getLong("alarmResAt", 0) }
+    fun alarmSound(c: Context) = sp(c).getString("alarmSound", "ar_thief") ?: "ar_thief"
+    fun setAlarmSound(c: Context, id: String) = sp(c).edit().putString("alarmSound", id).apply()
     fun alarmFails(c: Context) = sp(c).getInt("alarmFails", 0)
     fun setAlarmFails(c: Context, v: Int) = sp(c).edit().putInt("alarmFails", v).apply()
 
@@ -293,6 +295,7 @@ object Wipe {
         File(c.filesDir, "vault.enc").delete()
         File(c.filesDir, "mail.enc").delete()
         File(c.filesDir, "ent.enc").delete()
+        File(c.filesDir, "alarm_custom").delete()
         Entitlement.reset()
         File(c.filesDir, "proof").deleteRecursively()
         File(c.filesDir, "intruders").deleteRecursively()
