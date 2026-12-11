@@ -161,6 +161,10 @@
     <string name="dialer_fail">Aucune appli de téléphone trouvée.</string>
     <string name="photo_fail">Impossible d\'enregistrer cette photo.</string>
     <string name="wipe_note">Supprime les téléphones, photos de preuve, photos d\'intrus et réglages de ce téléphone.</string>
+    <string name="alarm_title">Alarme anti-voleur</string>
+    <string name="alarm_sub">Après plus de 3 essais ratés, le téléphone sonne une sirène et crie « voleur, voleur » en arabe. Elle s\'arrête avec le bon code, ou après 2 minutes.</string>
+    <string name="alarm_test">Tester l\'alarme (6 secondes)</string>
+    <string name="alarm_notif">Alarme : mauvais code saisi</string>
     <string name="prem_title">Premium</string>
     <string name="prem_on_until">Premium actif jusqu\'au %1$s</string>
     <string name="prem_adfree_until">Sans publicité jusqu\'au %1$s</string>

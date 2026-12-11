@@ -38,7 +38,12 @@ import dz.hrez.app.data.Prefs
  */
 class AdminReceiver : DeviceAdminReceiver() {
     override fun onPasswordFailed(context: Context, intent: Intent, user: UserHandle) {
-        if (!Prefs.captureEnabled(context) || !dz.hrez.app.data.Entitlement.isPremium(context)) return
+        if (!dz.hrez.app.data.Entitlement.isPremium(context)) return
+        // More than 3 wrong attempts in a row: shout "thief" until the right code is entered.
+        val wrong = Prefs.alarmFails(context) + 1
+        Prefs.setAlarmFails(context, wrong)
+        if (wrong > 3 && Prefs.alarmEnabled(context)) AlarmService.start(context, test = false)
+        if (!Prefs.captureEnabled(context)) return
         val n = Prefs.fails(context) + 1
         if (n < Prefs.threshold(context)) {
             Prefs.setFails(context, n)
@@ -55,6 +60,8 @@ class AdminReceiver : DeviceAdminReceiver() {
 
     override fun onPasswordSucceeded(context: Context, intent: Intent, user: UserHandle) {
         Prefs.setFails(context, 0)
+        Prefs.setAlarmFails(context, 0)
+        AlarmService.stop(context)
     }
 }
 
