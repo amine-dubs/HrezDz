@@ -10,6 +10,7 @@ import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.ToneGenerator
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -22,11 +23,13 @@ import dz.hrez.app.data.Prefs
 
 /**
  * Plays a loud siren with a voice shouting "thief, thief" (Arabic) on the alarm volume.
- * It stops when the owner unlocks the phone correctly, or after 2 minutes (5 seconds for the test button).
+ * It stops when the owner unlocks the phone correctly, or after 2 minutes (6 seconds for the test button).
+ * Every step that can fail on some phones is guarded, and the outcome is saved so the Catch tab can show it.
  */
 class AlarmService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var player: MediaPlayer? = null
+    private var tone: ToneGenerator? = null
     private var audio: AudioManager? = null
     private var oldVolume = -1
 
@@ -34,37 +37,66 @@ class AlarmService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) { shutDown(); return START_NOT_STICKY }
-        if (player != null) return START_NOT_STICKY
+        if (player != null || tone != null) return START_NOT_STICKY
         val test = intent?.getBooleanExtra(EXTRA_TEST, false) == true
-        val text = Locales.wrap(this)
-        getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel("alarm", text.getString(R.string.alarm_title), NotificationManager.IMPORTANCE_HIGH),
-        )
-        val n: Notification = NotificationCompat.Builder(this, "alarm")
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(text.getString(R.string.alarm_notif))
-            .setCategory(Notification.CATEGORY_ALARM)
-            .setOngoing(true)
-            .build()
         try {
+            val text = Locales.wrap(this)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(
+                NotificationChannel("alarm", text.getString(R.string.alarm_title), NotificationManager.IMPORTANCE_HIGH),
+            )
+            val n: Notification = NotificationCompat.Builder(this, "alarm")
+                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setContentTitle(text.getString(R.string.alarm_notif))
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setOngoing(true)
+                .build()
             ServiceCompat.startForeground(this, 2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         } catch (e: Exception) {
-            stopSelf(); return START_NOT_STICKY
+            return fail("service_" + e.javaClass.simpleName)
         }
         audio = getSystemService(AudioManager::class.java)
-        audio?.let { am ->
+        // Some phones refuse volume changes (for example under Do Not Disturb). Play anyway at whatever level is set.
+        runCatching {
+            val am = audio!!
             oldVolume = am.getStreamVolume(AudioManager.STREAM_ALARM)
             am.setStreamVolume(AudioManager.STREAM_ALARM, am.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0)
         }
-        player = runCatching {
-            MediaPlayer.create(
-                this, R.raw.thief_alarm,
-                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
-                audio!!.generateAudioSessionId(),
-            )?.apply { isLooping = true; start() }
-        }.getOrNull()
-        if (player == null) { shutDown(); return START_NOT_STICKY }
+        val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+        var why = ""
+        player = try {
+            MediaPlayer().apply {
+                setAudioAttributes(attrs)
+                resources.openRawResourceFd(R.raw.thief_alarm).use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+                isLooping = true
+                setVolume(1f, 1f)
+                setOnErrorListener { _, what, _ -> Prefs.setAlarmResult(this@AlarmService, false, "player_$what"); true }
+                prepare()
+                start()
+            }
+        } catch (e: Exception) {
+            why = e.javaClass.simpleName
+            null
+        }
+        if (player == null) {
+            // Fallback so there is always some noise: the phone's emergency-style beeps on the alarm stream.
+            tone = runCatching { ToneGenerator(AudioManager.STREAM_ALARM, 100) }.getOrNull()
+            if (tone == null) return fail("sound_$why")
+            beep()
+        }
+        Prefs.setAlarmResult(this, true, if (player == null) "beeps_only" else "")
         handler.postDelayed({ shutDown() }, if (test) 6_000L else 120_000L)
+        return START_NOT_STICKY
+    }
+
+    private fun beep() {
+        val t = tone ?: return
+        t.startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK, 600)
+        handler.postDelayed({ beep() }, 700)
+    }
+
+    private fun fail(reason: String): Int {
+        Prefs.setAlarmResult(this, false, reason)
+        shutDown()
         return START_NOT_STICKY
     }
 
@@ -72,7 +104,8 @@ class AlarmService : Service() {
         handler.removeCallbacksAndMessages(null)
         runCatching { player?.stop() }
         runCatching { player?.release() }
-        player = null
+        runCatching { tone?.release() }
+        player = null; tone = null
         if (oldVolume >= 0) runCatching { audio?.setStreamVolume(AudioManager.STREAM_ALARM, oldVolume, 0) }
         oldVolume = -1
         runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
@@ -80,7 +113,7 @@ class AlarmService : Service() {
     }
 
     override fun onDestroy() {
-        if (player != null) shutDown()
+        if (player != null || tone != null) shutDown()
         super.onDestroy()
     }
 
@@ -89,7 +122,11 @@ class AlarmService : Service() {
         private const val EXTRA_TEST = "test"
 
         fun start(c: Context, test: Boolean) {
-            runCatching { ContextCompat.startForegroundService(c, Intent(c, AlarmService::class.java).putExtra(EXTRA_TEST, test)) }
+            try {
+                ContextCompat.startForegroundService(c, Intent(c, AlarmService::class.java).putExtra(EXTRA_TEST, test))
+            } catch (e: Exception) {
+                Prefs.setAlarmResult(c, false, "start_" + e.javaClass.simpleName)
+            }
         }
 
         fun stop(c: Context) {

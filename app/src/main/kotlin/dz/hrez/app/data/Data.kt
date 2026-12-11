@@ -241,6 +241,9 @@ object Prefs {
 
     fun alarmEnabled(c: Context) = sp(c).getBoolean("alarm", true)
     fun setAlarmEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("alarm", v).apply()
+    fun setAlarmResult(c: Context, ok: Boolean, reason: String = "") =
+        sp(c).edit().putString("alarmRes", if (ok) "ok" else "fail:$reason").putLong("alarmResAt", System.currentTimeMillis()).apply()
+    fun alarmResult(c: Context): Pair<String, Long>? = sp(c).getString("alarmRes", null)?.let { it to sp(c).getLong("alarmResAt", 0) }
     fun alarmFails(c: Context) = sp(c).getInt("alarmFails", 0)
     fun setAlarmFails(c: Context, v: Int) = sp(c).edit().putInt("alarmFails", v).apply()
 

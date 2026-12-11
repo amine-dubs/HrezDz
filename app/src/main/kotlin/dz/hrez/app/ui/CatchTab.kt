@@ -132,10 +132,23 @@ fun CatchTab() {
                 })
             }
             Muted(stringResource(R.string.alarm_sub))
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
             OutlinedButton(
-                onClick = { dz.hrez.app.catcher.AlarmService.start(ctx, test = true) },
+                onClick = {
+                    dz.hrez.app.catcher.AlarmService.start(ctx, test = true)
+                    scope.launch { kotlinx.coroutines.delay(1200); rev++ }
+                },
                 enabled = premium, modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.alarm_test)) }
+            val ar = remember(tick, rev) { Prefs.alarmResult(ctx) }
+            if (ar != null) {
+                val ok = ar.first == "ok"
+                Muted(
+                    stringResource(R.string.alarm_last) + ": " +
+                        (if (ok) stringResource(R.string.alarm_ok) else stringResource(R.string.alarm_fail) + " (" + ar.first.removePrefix("fail:") + ")"),
+                )
+                if (!ok) Muted(stringResource(R.string.alarm_hint))
+            }
         }
 
         HrezCard {
