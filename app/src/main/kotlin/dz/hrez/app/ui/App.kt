@@ -12,6 +12,20 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Face
@@ -89,23 +103,7 @@ fun HrezApp(onLanguageChanged: () -> Unit) {
                 ) { Text(stringResource(R.string.sos), fontWeight = FontWeight.ExtraBold) }
             }
         },
-        bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
-                val items = listOf(
-                    Triple(Icons.Filled.Lock, R.string.tab_vault, 0), Triple(Icons.Filled.Warning, R.string.tab_stolen, 1),
-                    Triple(Icons.Filled.Face, R.string.tab_catch, 2), Triple(Icons.Filled.CheckCircle, R.string.tab_check, 3),
-                    Triple(Icons.Filled.Settings, R.string.tab_more, 4),
-                )
-                items.forEach { (icon, label, idx) ->
-                    NavigationBarItem(
-                        selected = tab == idx, onClick = { tab = idx },
-                        icon = { Icon(icon, null) },
-                        label = { Text(stringResource(label), maxLines = 1, style = MaterialTheme.typography.labelSmall) },
-                        colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primary, selectedIconColor = MaterialTheme.colorScheme.onPrimary, selectedTextColor = MaterialTheme.colorScheme.primary),
-                    )
-                }
-            }
-        },
+        bottomBar = { HrezNavBar(tab) { tab = it } },
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             Box(Modifier.weight(1f)) {
@@ -120,5 +118,57 @@ fun HrezApp(onLanguageChanged: () -> Unit) {
             // Ads only on calm screens. Never on the Stolen! screen or the intruder setup.
             if (tab == 0 || tab == 3 || tab == 4) dz.hrez.app.ads.AdBanner()
         }
+    }
+}
+
+private data class NavItem(val index: Int, val label: Int, val icon: ImageVector?)
+
+/**
+ * Five tabs. The middle one (Catch, the premium feature) is the Hrez mark in a raised dark disc.
+ * The strip above the bar stays empty so the disc never covers the ad banner.
+ */
+@Composable
+private fun HrezNavBar(selected: Int, onSelect: (Int) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val items = listOf(
+        NavItem(0, R.string.tab_vault, Icons.Filled.Lock), NavItem(1, R.string.tab_stolen, Icons.Filled.Warning),
+        NavItem(2, R.string.tab_catch, null), NavItem(3, R.string.tab_check, Icons.Filled.CheckCircle),
+        NavItem(4, R.string.tab_more, Icons.Filled.Settings),
+    )
+    Column(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().height(92.dp)) {
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(70.dp).background(c.surface))
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(c.outlineVariant).offset(y = (-69).dp))
+            Row(Modifier.fillMaxWidth().height(92.dp).padding(horizontal = 4.dp)) {
+                items.forEach { item ->
+                    val on = selected == item.index
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().selectable(on, role = Role.Tab, onClick = { onSelect(item.index) }),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        if (item.icon == null) {
+                            Box(
+                                Modifier.padding(top = 2.dp).size(60.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(Ink)
+                                    .border(4.dp, if (on) c.primary else c.surface, CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) { HrezMark(38.dp, plate = null) }
+                            Spacer(Modifier.height(4.dp))
+                        } else {
+                            Spacer(Modifier.height(30.dp))
+                            Box(
+                                Modifier.width(54.dp).height(28.dp).clip(RoundedCornerShape(14.dp)).background(if (on) c.primary else Color.Transparent),
+                                contentAlignment = Alignment.Center,
+                            ) { Icon(item.icon, null, tint = if (on) c.onPrimary else c.onSurfaceVariant) }
+                            Spacer(Modifier.height(3.dp))
+                        }
+                        Text(
+                            stringResource(item.label), maxLines = 1, style = MaterialTheme.typography.labelSmall,
+                            color = if (on) c.primary else c.onSurfaceVariant, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                        )
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.fillMaxWidth().windowInsetsBottomHeight(WindowInsets.navigationBars).background(c.surface))
     }
 }
