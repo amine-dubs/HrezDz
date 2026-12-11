@@ -162,8 +162,10 @@
     <string name="photo_fail">Could not save this photo.</string>
     <string name="wipe_note">Removes saved phones, proof photos, intruder photos and settings from this phone.</string>
     <string name="alarm_choose">Alarm sound</string>
-    <string name="snd_ar_thief">Arabic: Thief! (سارق)</string>
-    <string name="snd_ar_haramy">Arabic: Thief! (حرامي)</string>
+    <string name="snd_ar_thief">Arabic, Algerian voice: سارق</string>
+    <string name="snd_ar_sarraq">Arabic, Algerian voice: السراق</string>
+    <string name="snd_ar_haramy">Arabic, Algerian voice: حرامي</string>
+    <string name="snd_ar_f">Arabic, woman\'s voice: سارق</string>
     <string name="snd_fr">French: Au voleur !</string>
     <string name="snd_en">English: Thief!</string>
     <string name="snd_siren">Siren only</string>
