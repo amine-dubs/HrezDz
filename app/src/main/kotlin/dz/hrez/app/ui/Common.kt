@@ -103,22 +103,19 @@ fun Progress(done: Int, total: Int) {
 }
 
 /**
- * The Hrez mark: an eight-point protective star (a khatem, common in Maghreb ornament) around a lens.
- * "Hirz" means amulet. Same geometry as the launcher icon and website/logo.svg.
+ * The Hrez mark: an eight-point protective star (a khatem, common in Maghreb ornament) with a keyhole.
+ * "Hirz" means amulet; the keyhole says lock. Same geometry as the launcher icon and website/logo.svg.
  */
 @Composable
-fun HrezMark(size: Dp, plate: Color? = Ink, star: Color = Color(0xFFF2E8D5), lens: Color = Ink, glint: Color = Saffron) {
+fun HrezMark(size: Dp, plate: Color? = Ink, star: Color = Saffron, keyhole: Color = Ink) {
     Canvas(Modifier.size(size)) {
         val u = this.size.minDimension / 108f
-        fun pt(x: Float, y: Float) = Offset(x * u, y * u)
         if (plate != null) drawRoundRect(plate, cornerRadius = CornerRadius(26f * u), size = this.size)
         fun poly(vararg v: Float) = Path().apply { moveTo(v[0] * u, v[1] * u); for (i in 2 until v.size step 2) lineTo(v[i] * u, v[i + 1] * u); close() }
         drawPath(poly(32f, 32f, 76f, 32f, 76f, 76f, 32f, 76f), star)
         drawPath(poly(54f, 22.9f, 85.1f, 54f, 54f, 85.1f, 22.9f, 54f), star)
-        drawCircle(lens, 13f * u, pt(54f, 54f))
-        drawCircle(glint, 6.2f * u, pt(54f, 54f))
-        drawCircle(lens, 2.6f * u, pt(54f, 54f))
-        drawCircle(star, 1.3f * u, pt(52.6f, 52.6f))
+        drawCircle(keyhole, 7.2f * u, Offset(54f * u, 49.5f * u))
+        drawPath(poly(50.6f, 53f, 57.4f, 53f, 59.6f, 67f, 48.4f, 67f), keyhole)
     }
 }
 
