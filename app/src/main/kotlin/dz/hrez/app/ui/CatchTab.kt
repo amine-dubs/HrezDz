@@ -88,6 +88,7 @@ fun CatchTab() {
         Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     }
     val overlayOn = remember(tick, rev) { Settings.canDrawOverlays(ctx) }
+    val exactOn = remember(tick, rev) { ctx.canScheduleExactAlarms() }
     var enabled by remember(tick) { mutableStateOf(Prefs.captureEnabled(ctx)) }
     var threshold by remember(tick) { mutableIntStateOf(Prefs.threshold(ctx)) }
     var showDisclosure by remember { mutableStateOf(false) }
@@ -196,6 +197,8 @@ fun CatchTab() {
             SetupRow(R.string.setup_overlay, R.string.setup_overlay_body, overlayOn, R.string.btn_open) {
                 ctx.openSafely(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")))
             }
+            SetupRow(R.string.setup_exact, R.string.setup_exact_body, exactOn, R.string.btn_allow) { ctx.openExactAlarmSettings() }
+            if (hasAutostartScreen()) SetupRow(R.string.setup_autostart, R.string.setup_autostart_body, null, R.string.btn_open) { ctx.openAutostartSettings() }
             SetupRow(R.string.setup_battery, R.string.setup_battery_body, null, R.string.btn_open) {
                 ctx.openAppBatterySettings()
             }

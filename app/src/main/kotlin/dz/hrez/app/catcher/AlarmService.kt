@@ -1,7 +1,9 @@
 package dz.hrez.app.catcher
 
 import android.app.Notification
+import android.app.AlarmManager
 import android.app.NotificationChannel
+import android.app.PendingIntent
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
@@ -126,15 +128,36 @@ class AlarmService : Service() {
         private const val ACTION_STOP = "dz.hrez.app.ALARM_STOP"
         private const val EXTRA_TEST = "test"
 
+        private fun pending(c: Context, test: Boolean) = PendingIntent.getForegroundService(
+            c, 77, Intent(c, AlarmService::class.java).putExtra(EXTRA_TEST, test), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+        /**
+         * Android blocks starting a sound service from the background, but allows it when an exact alarm fires.
+         * So when "Alarms & reminders" is allowed we start through an alarm (about half a second later), and we
+         * also try a direct start; the service ignores the second request if the first already made noise.
+         */
         fun start(c: Context, test: Boolean) {
+            var viaAlarm = false
+            run {
+                try {
+                    val am = c.getSystemService(AlarmManager::class.java)
+                    if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+                        val show = PendingIntent.getActivity(c, 78, Intent(c, dz.hrez.app.MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+                        am.setAlarmClock(AlarmManager.AlarmClockInfo(System.currentTimeMillis() + 500, show), pending(c, test))
+                        viaAlarm = true
+                    }
+                } catch (_: Exception) { }
+            }
             try {
                 ContextCompat.startForegroundService(c, Intent(c, AlarmService::class.java).putExtra(EXTRA_TEST, test))
             } catch (e: Exception) {
-                Prefs.setAlarmResult(c, false, "start_" + e.javaClass.simpleName)
+                if (!viaAlarm) Prefs.setAlarmResult(c, false, "start_" + e.javaClass.simpleName)
             }
         }
 
         fun stop(c: Context) {
+            runCatching { c.getSystemService(AlarmManager::class.java).cancel(pending(c, false)) }
             runCatching { c.startService(Intent(c, AlarmService::class.java).setAction(ACTION_STOP)) }
         }
     }

@@ -163,6 +163,45 @@ fun Context.openAppBatterySettings() {
     Toast.makeText(this, R.string.dialer_fail, Toast.LENGTH_SHORT).show()
 }
 
+fun Context.canScheduleExactAlarms(): Boolean =
+    android.os.Build.VERSION.SDK_INT < 31 || getSystemService(android.app.AlarmManager::class.java).canScheduleExactAlarms()
+
+fun Context.openExactAlarmSettings() {
+    if (android.os.Build.VERSION.SDK_INT >= 31) {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        } catch (_: Exception) { }
+    }
+    openSafely(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+}
+
+/** Phone makers that add their own "autostart" switch. Android cannot tell us if it is on, so the app only points to it. */
+fun hasAutostartScreen(): Boolean = android.os.Build.MANUFACTURER.lowercase().let { m ->
+    listOf("xiaomi", "redmi", "poco", "huawei", "honor", "oppo", "realme", "oneplus", "vivo", "iqoo", "asus", "meizu", "letv", "tecno", "infinix", "itel").any { it in m }
+}
+
+fun Context.openAutostartSettings() {
+    fun c(pkg: String, cls: String) = Intent().setClassName(pkg, cls)
+    val attempts = listOf(
+        c("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+        c("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+        c("com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"),
+        c("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
+        c("com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"),
+        c("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"),
+        c("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"),
+        c("com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"),
+        c("com.asus.mobilemanager", "com.asus.mobilemanager.autostart.AutoStartActivity"),
+        c("com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"),
+        Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")),
+    )
+    for (i in attempts) {
+        try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return } catch (_: Exception) { }
+    }
+    Toast.makeText(this, R.string.dialer_fail, Toast.LENGTH_SHORT).show()
+}
+
 fun Context.dial(number: String) = openSafely(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
 fun Context.openUrl(url: String) = openSafely(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 

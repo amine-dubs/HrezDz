@@ -29,4 +29,4 @@ then create `owner-keys/keystore.properties` with storeFile=owner-keys/hrez.jks,
 `gradle :app:bundlePlayRelease` (Play AAB) and `gradle :app:assembleDirectRelease` (website APK).
 
 ## 6. Play Console
-Host `website/privacy.html`, enter its URL. Declare: device admin (watch-login only), camera + location foreground service, overlay permission, ads (Data Safety: advertising ID, device identifiers). Do not mention payments or contact in the listing.
+Host `website/privacy.html`, enter its URL. Declare: device admin (watch-login only), camera + location foreground service, overlay permission, exact alarms (SCHEDULE_EXACT_ALARM: the thief alarm must start on time when the app is closed), media-playback foreground service, ads (Data Safety: advertising ID, device identifiers). Do not mention payments or contact in the listing.
