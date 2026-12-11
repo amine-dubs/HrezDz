@@ -144,6 +144,25 @@ fun Context.openSafely(intent: Intent) {
     }
 }
 
+/**
+ * Opens this app's own battery page. Phones differ, so try the most specific screens first and fall back:
+ * the system per-app "Battery details", Xiaomi's per-app battery saver, the app info page, then the general list.
+ */
+fun Context.openAppBatterySettings() {
+    val pkg = packageName
+    val attempts = listOf(
+        Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL").setData(Uri.parse("package:$pkg")),
+        Intent().setClassName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")
+            .putExtra("package_name", pkg).putExtra("package_label", applicationInfo.loadLabel(packageManager).toString()),
+        Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.parse("package:$pkg")),
+        Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+    )
+    for (i in attempts) {
+        try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return } catch (_: Exception) { }
+    }
+    Toast.makeText(this, R.string.dialer_fail, Toast.LENGTH_SHORT).show()
+}
+
 fun Context.dial(number: String) = openSafely(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
 fun Context.openUrl(url: String) = openSafely(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 

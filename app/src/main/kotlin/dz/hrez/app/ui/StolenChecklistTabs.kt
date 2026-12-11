@@ -131,7 +131,7 @@ fun ChecklistTab(onGoVault: () -> Unit) {
                                     Go.FIND -> ctx.openUrl("https://www.google.com/android/find")
                                     Go.SAMSUNG -> ctx.openUrl("https://smartthingsfind.samsung.com")
                                     Go.VAULT -> onGoVault()
-                                    Go.BATTERY -> ctx.openSafely(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                                    Go.BATTERY -> ctx.openAppBatterySettings()
                                 }
                             },
                         ) { Text(stringResource(if (go == Go.VAULT) R.string.tab_vault else R.string.open_settings)) }
