@@ -161,6 +161,8 @@
     <string name="dialer_fail">لا يوجد تطبيق اتصال.</string>
     <string name="photo_fail">تعذّر حفظ هذه الصورة.</string>
     <string name="wipe_note">يحذف الهواتف المحفوظة وصور الإثبات وصور المتسلل والإعدادات من هذا الهاتف.</string>
+    <string name="alarm_needs">لا يعمل الإنذار إلا إذا كان Premium ومشرف الجهاز مفعّلين (انظر قائمة الإعداد أدناه).</string>
+    <string name="alarm_steps">ما حدث خطوة بخطوة:</string>
     <string name="alarm_current">الصوت</string>
     <string name="alarm_pick">اختيار الصوت</string>
     <string name="alarm_details">حالة الإنذار</string>

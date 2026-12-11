@@ -58,7 +58,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import dz.hrez.app.R
 import dz.hrez.app.catcher.AdminReceiver
-import dz.hrez.app.catcher.AlarmService
 import dz.hrez.app.catcher.AlarmSounds
 import dz.hrez.app.catcher.CaptureService
 import dz.hrez.app.data.AlertStore
@@ -150,20 +149,13 @@ fun CatchTab() {
                 })
             }
             Muted(stringResource(R.string.alarm_sub))
-            val scope = androidx.compose.runtime.rememberCoroutineScope()
-            Text(
-                stringResource(R.string.alarm_current) + ": " + stringResource(AlarmSounds.builtIn.firstOrNull { it.id == sound }?.label ?: R.string.snd_custom),
-                fontWeight = FontWeight.SemiBold,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { showSounds = true }, Modifier.weight(1f)) { Text(stringResource(R.string.alarm_pick)) }
-                OutlinedButton(
-                    onClick = {
-                        AlarmService.start(ctx, test = true)
-                        scope.launch { kotlinx.coroutines.delay(1200); rev++ }
-                    },
-                    enabled = premium, modifier = Modifier.weight(1f),
-                ) { Text(stringResource(R.string.alarm_test)) }
+            if (!(adminOn && premium)) Muted(stringResource(R.string.alarm_needs))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Muted(stringResource(R.string.alarm_current))
+                    Text(stringResource(AlarmSounds.builtIn.firstOrNull { it.id == sound }?.label ?: R.string.snd_custom), fontWeight = FontWeight.SemiBold)
+                }
+                OutlinedButton(onClick = { showSounds = true }) { Text(stringResource(R.string.alarm_pick)) }
             }
             var details by remember { mutableStateOf(false) }
             Row(Modifier.fillMaxWidth().clickable { details = !details }, verticalAlignment = Alignment.CenterVertically) {
@@ -185,6 +177,11 @@ fun CatchTab() {
                             (if (ok) stringResource(R.string.alarm_ok) else stringResource(R.string.alarm_fail) + " (" + ar.first.removePrefix("fail:") + ")"),
                     )
                     if (!ok) Muted(stringResource(R.string.alarm_hint))
+                }
+                val steps = remember(tick, rev) { Prefs.alarmLogLines(ctx) }
+                if (steps.isNotEmpty()) {
+                    Muted(stringResource(R.string.alarm_steps))
+                    steps.forEach { Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace) }
                 }
             }
         }
