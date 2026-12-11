@@ -239,6 +239,11 @@ object Prefs {
     fun captureEnabled(c: Context) = sp(c).getBoolean("capture", false)
     fun setCaptureEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("capture", v).apply()
 
+    fun alarmEnabled(c: Context) = sp(c).getBoolean("alarm", true)
+    fun setAlarmEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("alarm", v).apply()
+    fun alarmFails(c: Context) = sp(c).getInt("alarmFails", 0)
+    fun setAlarmFails(c: Context, v: Int) = sp(c).edit().putInt("alarmFails", v).apply()
+
     fun threshold(c: Context) = sp(c).getInt("threshold", 2)
     fun setThreshold(c: Context, v: Int) = sp(c).edit().putInt("threshold", v).apply()
 

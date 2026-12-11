@@ -161,6 +161,10 @@
     <string name="dialer_fail">No dialer app found.</string>
     <string name="photo_fail">Could not save this photo.</string>
     <string name="wipe_note">Removes saved phones, proof photos, intruder photos and settings from this phone.</string>
+    <string name="alarm_title">Thief alarm</string>
+    <string name="alarm_sub">After more than 3 wrong attempts the phone sounds a siren and shouts \"thief, thief\" in Arabic. It stops when the right code is entered, or after 2 minutes.</string>
+    <string name="alarm_test">Test alarm (6 seconds)</string>
+    <string name="alarm_notif">Alarm: wrong code entered</string>
     <string name="prem_title">Premium</string>
     <string name="prem_on_until">Premium on until %1$s</string>
     <string name="prem_adfree_until">Ad-free until %1$s</string>

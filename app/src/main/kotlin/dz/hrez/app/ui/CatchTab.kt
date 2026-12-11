@@ -123,6 +123,22 @@ fun CatchTab() {
         }
 
         HrezCard {
+            var alarmOn by remember { mutableStateOf(Prefs.alarmEnabled(ctx)) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.alarm_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Switch(checked = alarmOn && adminOn && premium, onCheckedChange = { on ->
+                    if (on && !(adminOn && premium)) return@Switch
+                    Prefs.setAlarmEnabled(ctx, on); alarmOn = on
+                })
+            }
+            Muted(stringResource(R.string.alarm_sub))
+            OutlinedButton(
+                onClick = { dz.hrez.app.catcher.AlarmService.start(ctx, test = true) },
+                enabled = premium, modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.alarm_test)) }
+        }
+
+        HrezCard {
             Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             SetupRow(R.string.setup_admin, R.string.setup_admin_body, adminOn, if (adminOn) R.string.btn_remove else R.string.btn_allow) {
                 if (adminOn) { dpm.removeActiveAdmin(admin); Prefs.setCaptureEnabled(ctx, false); rev++ } else showDisclosure = true

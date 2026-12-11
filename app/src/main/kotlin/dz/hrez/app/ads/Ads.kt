@@ -21,6 +21,7 @@ import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.RequestConfiguration
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.google.android.ump.ConsentInformation
@@ -68,6 +69,10 @@ object Ads {
     private fun start(ctx: Context) {
         if (started) return
         started = true
+        // Family-safe ads only: the strictest content rating, and no personalised-ads side channels beyond consent.
+        MobileAds.setRequestConfiguration(
+            RequestConfiguration.Builder().setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G).build(),
+        )
         MobileAds.initialize(ctx.applicationContext) { ready = true; loadRewarded(ctx) }
     }
 
