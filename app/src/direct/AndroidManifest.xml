@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Website build only: granted automatically, so the thief alarm can start from the background without a Settings step.
+         The Play build keeps the user-granted SCHEDULE_EXACT_ALARM, because Play restricts this one to alarm and calendar apps. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+</manifest>

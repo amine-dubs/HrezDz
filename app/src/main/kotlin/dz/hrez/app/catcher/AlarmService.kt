@@ -137,8 +137,9 @@ class AlarmService : Service() {
          * So when "Alarms & reminders" is allowed we start through an alarm (about half a second later), and we
          * also try a direct start; the service ignores the second request if the first already made noise.
          */
-        fun start(c: Context, test: Boolean) {
+        fun start(c: Context, test: Boolean): Boolean {
             var viaAlarm = false
+            var direct = false
             run {
                 try {
                     val am = c.getSystemService(AlarmManager::class.java)
@@ -151,9 +152,11 @@ class AlarmService : Service() {
             }
             try {
                 ContextCompat.startForegroundService(c, Intent(c, AlarmService::class.java).putExtra(EXTRA_TEST, test))
+                direct = true
             } catch (e: Exception) {
                 if (!viaAlarm) Prefs.setAlarmResult(c, false, "start_" + e.javaClass.simpleName)
             }
+            return viaAlarm || direct
         }
 
         fun stop(c: Context) {
