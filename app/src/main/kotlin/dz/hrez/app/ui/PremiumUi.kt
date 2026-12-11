@@ -51,13 +51,22 @@ fun PremiumCard() {
                 Button(
                     onClick = {
                         val act = ctx.findActivity() ?: return@Button
+                        if (!Ads.rewardedLoaded) { Ads.loadRewarded(act); return@Button }
                         Ads.showRewarded(act) {
                             Entitlement.onAdWatched(ctx)
                             if (Entitlement.isPremium(ctx)) Toast.makeText(ctx, R.string.prem_unlocked, Toast.LENGTH_LONG).show()
                         }
                     },
-                    enabled = Ads.rewardedLoaded, modifier = Modifier.fillMaxWidth(),
-                ) { Text(if (Ads.rewardedLoaded) stringResource(R.string.prem_watch, next, Rules.ADS_NEEDED) else stringResource(R.string.prem_loading)) }
+                    enabled = Ads.rewardedLoaded || Ads.loadFailed, modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        when {
+                            Ads.rewardedLoaded -> stringResource(R.string.prem_watch, next, Rules.ADS_NEEDED)
+                            Ads.loadFailed -> stringResource(R.string.prem_retry)
+                            else -> stringResource(R.string.prem_loading)
+                        },
+                    )
+                }
             }
         }
     }

@@ -161,7 +161,8 @@
     <string name="dialer_fail">Aucune appli de téléphone trouvée.</string>
     <string name="photo_fail">Impossible d\'enregistrer cette photo.</string>
     <string name="wipe_note">Supprime les téléphones, photos de preuve, photos d\'intrus et réglages de ce téléphone.</string>
-    <string name="alarm_needs">L\'alarme ne fonctionne que si Premium et l\'administrateur de l\'appareil sont activés (voir la liste ci-dessous).</string>
+    <string name="prem_retry">Pub indisponible pour le moment. Touchez pour réessayer</string>
+    <string name="alarm_needs">L\'alarme est gratuite. Elle demande seulement l\'administrateur de l\'appareil (voir la liste ci-dessous).</string>
     <string name="alarm_steps">Ce qui s\'est passé, étape par étape :</string>
     <string name="alarm_current">Son</string>
     <string name="alarm_pick">Choisir le son</string>
@@ -190,7 +191,7 @@
     <string name="alarm_fail">elle n\'a pas pu sonner</string>
     <string name="alarm_hint">Pas de son ? Vérifiez le volume des alarmes, que Ne pas déranger autorise les alarmes, et que Hrez n\'a pas de restriction de batterie.</string>
     <string name="alarm_title">Alarme anti-voleur</string>
-    <string name="alarm_sub">Après plus de 3 essais ratés, le téléphone sonne une sirène et crie « voleur, voleur » en arabe. Elle s\'arrête avec le bon code, ou après 2 minutes.</string>
+    <string name="alarm_sub">Après 3 essais ratés, le téléphone sonne une sirène et crie « voleur » avec la voix que vous choisissez. Elle s\'arrête avec le bon code, ou après 2 minutes.</string>
     <string name="alarm_test">Tester l\'alarme (6 secondes)</string>
     <string name="alarm_notif">Alarme : mauvais code saisi</string>
     <string name="prem_title">Premium</string>

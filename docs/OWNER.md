@@ -30,3 +30,9 @@ then create `owner-keys/keystore.properties` with storeFile=owner-keys/hrez.jks,
 
 ## 6. Play Console
 Host `website/privacy.html`, enter its URL. Declare: device admin (watch-login only), camera + location foreground service, overlay permission, exact alarms (SCHEDULE_EXACT_ALARM: the thief alarm must start on time when the app is closed), media-playback foreground service, ads (Data Safety: advertising ID, device identifiers). Do not mention payments or contact in the listing.
+
+## Testing ads on your own phone
+New AdMob ad units often return "no fill" (error 3) until the app is live in a store. To test on your phone anyway:
+1. Open the app once and look in `adb logcat` for the line `Use RequestConfiguration.Builder().setTestDeviceIds(...)`.
+2. Put the long id in `local.properties` as `ADMOB_TEST_DEVICE=<id>` (never commit that file). Your phone then only receives clearly marked test ads, so you never tap your own real ads.
+3. To check the rewarded flow before the real units fill, build once with Google's sample unit ids (`ca-app-pub-3940256099942544/5224354917` rewarded, `.../9214589741` banner), which always fill.

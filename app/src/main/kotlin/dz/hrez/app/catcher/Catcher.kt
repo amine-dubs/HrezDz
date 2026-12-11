@@ -41,19 +41,17 @@ class AdminReceiver : DeviceAdminReceiver() {
         val wrong = Prefs.alarmFails(context) + 1
         Prefs.setLastFail(context, wrong)  // shown on the Catch tab, so a silent alarm can be diagnosed
         Prefs.alarmLog(context, "wrong code #$wrong")
-        if (!dz.hrez.app.data.Entitlement.isPremium(context)) {
-            Prefs.alarmLog(context, "Premium is off: alarm and photo skipped")
-            return
-        }
-        // More than 3 wrong attempts in a row: shout "thief" until the right code is entered.
+        // The alarm is free: from the 3rd wrong attempt in a row it shouts "thief" until the right code is entered.
         Prefs.setAlarmFails(context, wrong)
-        if (wrong > 3) {
+        if (wrong >= 3) {
             if (!Prefs.alarmEnabled(context)) Prefs.alarmLog(context, "alarm switch is off")
             else {
                 val pending = goAsync()
                 if (AlarmService.start(context)) pending.finish() else AlarmFallback.play(context, pending)
             }
         }
+        // The intruder photo and the email alert are the premium part.
+        if (!dz.hrez.app.data.Entitlement.isPremium(context)) return
         if (!Prefs.captureEnabled(context)) return
         val n = Prefs.fails(context) + 1
         if (n < Prefs.threshold(context)) {
