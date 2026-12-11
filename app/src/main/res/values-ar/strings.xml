@@ -162,8 +162,10 @@
     <string name="photo_fail">تعذّر حفظ هذه الصورة.</string>
     <string name="wipe_note">يحذف الهواتف المحفوظة وصور الإثبات وصور المتسلل والإعدادات من هذا الهاتف.</string>
     <string name="alarm_choose">صوت الإنذار</string>
-    <string name="snd_ar_thief">عربي: سارق! (سارق)</string>
-    <string name="snd_ar_haramy">عربي: حرامي! (حرامي)</string>
+    <string name="snd_ar_thief">عربي بصوت جزائري: سارق</string>
+    <string name="snd_ar_sarraq">عربي بصوت جزائري: السراق</string>
+    <string name="snd_ar_haramy">عربي بصوت جزائري: حرامي</string>
+    <string name="snd_ar_f">عربي بصوت امرأة: سارق</string>
     <string name="snd_fr">فرنسي: Au voleur !</string>
     <string name="snd_en">إنجليزي: Thief!</string>
     <string name="snd_siren">صفارة فقط</string>

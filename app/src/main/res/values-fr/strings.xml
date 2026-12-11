@@ -162,8 +162,10 @@
     <string name="photo_fail">Impossible d\'enregistrer cette photo.</string>
     <string name="wipe_note">Supprime les téléphones, photos de preuve, photos d\'intrus et réglages de ce téléphone.</string>
     <string name="alarm_choose">Son de l\'alarme</string>
-    <string name="snd_ar_thief">Arabe : Voleur ! (سارق)</string>
-    <string name="snd_ar_haramy">Arabe : Voleur ! (حرامي)</string>
+    <string name="snd_ar_thief">Arabe, voix algérienne : سارق</string>
+    <string name="snd_ar_sarraq">Arabe, voix algérienne : السراق</string>
+    <string name="snd_ar_haramy">Arabe, voix algérienne : حرامي</string>
+    <string name="snd_ar_f">Arabe, voix de femme : سارق</string>
     <string name="snd_fr">Français : Au voleur !</string>
     <string name="snd_en">Anglais : Thief !</string>
     <string name="snd_siren">Sirène seule</string>

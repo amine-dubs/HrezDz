@@ -15,7 +15,9 @@ object AlarmSounds {
 
     val builtIn = listOf(
         Sound("ar_thief", R.string.snd_ar_thief, R.raw.alarm_ar_thief),
+        Sound("ar_sarraq", R.string.snd_ar_sarraq, R.raw.alarm_ar_sarraq),
         Sound("ar_haramy", R.string.snd_ar_haramy, R.raw.alarm_ar_haramy),
+        Sound("ar_f", R.string.snd_ar_f, R.raw.alarm_ar_f),
         Sound("fr", R.string.snd_fr, R.raw.alarm_fr),
         Sound("en", R.string.snd_en, R.raw.alarm_en),
         Sound("siren", R.string.snd_siren, R.raw.alarm_siren),
