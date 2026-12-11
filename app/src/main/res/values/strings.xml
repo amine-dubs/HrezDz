@@ -161,6 +161,16 @@
     <string name="dialer_fail">No dialer app found.</string>
     <string name="photo_fail">Could not save this photo.</string>
     <string name="wipe_note">Removes saved phones, proof photos, intruder photos and settings from this phone.</string>
+    <string name="alarm_choose">Alarm sound</string>
+    <string name="snd_ar_thief">Arabic: Thief! (سارق)</string>
+    <string name="snd_ar_haramy">Arabic: Thief! (حرامي)</string>
+    <string name="snd_fr">French: Au voleur !</string>
+    <string name="snd_en">English: Thief!</string>
+    <string name="snd_siren">Siren only</string>
+    <string name="snd_custom">My own sound</string>
+    <string name="snd_custom_pick">Choose file</string>
+    <string name="snd_custom_ok">Sound saved</string>
+    <string name="snd_custom_bad">That file can\'t be used. Pick an audio file under 4 MB and 60 seconds.</string>
     <string name="alarm_last">Last alarm test</string>
     <string name="alarm_ok">it sounded</string>
     <string name="alarm_fail">it could not sound</string>
