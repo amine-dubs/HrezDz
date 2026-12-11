@@ -43,6 +43,8 @@ fun Context.findActivity(): Activity? {
 object Ads {
     var ready by mutableStateOf(false); private set
     var rewardedLoaded by mutableStateOf(false); private set
+    var loadFailed by mutableStateOf(false); private set
+    private var retries = 0
     var privacyOptionsNeeded by mutableStateOf(false); private set
     private var started = false
     private var rewarded: RewardedAd? = null
@@ -70,20 +72,26 @@ object Ads {
         if (started) return
         started = true
         // Family-safe ads only: the strictest content rating, and no personalised-ads side channels beyond consent.
-        MobileAds.setRequestConfiguration(
-            RequestConfiguration.Builder().setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G).build(),
-        )
+        val config = RequestConfiguration.Builder().setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
+        // On the developer's own phone, Google serves clearly marked test ads (so we never tap our own real ads).
+        if (BuildConfig.ADMOB_TEST_DEVICE.isNotBlank()) config.setTestDeviceIds(listOf(BuildConfig.ADMOB_TEST_DEVICE))
+        MobileAds.setRequestConfiguration(config.build())
         MobileAds.initialize(ctx.applicationContext) { ready = true; loadRewarded(ctx) }
     }
 
     fun loadRewarded(ctx: Context) {
         if (!ready || loading || rewarded != null) return
         loading = true
+        loadFailed = false
         RewardedAd.load(
             ctx.applicationContext, BuildConfig.ADMOB_REWARDED, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
-                override fun onAdLoaded(ad: RewardedAd) { rewarded = ad; rewardedLoaded = true; loading = false }
-                override fun onAdFailedToLoad(error: LoadAdError) { rewarded = null; rewardedLoaded = false; loading = false }
+                override fun onAdLoaded(ad: RewardedAd) { rewarded = ad; rewardedLoaded = true; loading = false; retries = 0 }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    rewarded = null; rewardedLoaded = false; loading = false; loadFailed = true
+                    // No fill is common for a new app; try again a few times, gently, then wait for the user's tap.
+                    if (retries++ < 3) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ loadRewarded(ctx) }, 30_000)
+                }
             },
         )
     }

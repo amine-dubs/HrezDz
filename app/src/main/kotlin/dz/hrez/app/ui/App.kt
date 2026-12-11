@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -91,10 +92,7 @@ fun HrezApp(onLanguageChanged: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     HrezMark(38.dp)
                     Spacer(Modifier.width(10.dp))
-                    Column {
-                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
-                        Text("حرز", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    Wordmark()
                 }
                 Button(
                     onClick = { tab = 1 },
@@ -170,5 +168,28 @@ private fun HrezNavBar(selected: Int, onSelect: (Int) -> Unit) {
             }
         }
         Spacer(Modifier.fillMaxWidth().windowInsetsBottomHeight(WindowInsets.navigationBars).background(c.surface))
+    }
+}
+
+
+/** "Hrez" with the Arabic "حرز" beneath it, stretched with a kashida (tatweel) so both lines are the same width. */
+@Composable
+private fun Wordmark() {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val name = stringResource(R.string.app_name)
+    val latin = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+    val arabicStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+    val target = remember(name, latin) { measurer.measure(name, latin).size.width }
+    val arabic = remember(target, arabicStyle) {
+        var best = "حرز"
+        for (n in 0..16) {
+            val t = "ح" + "ـ".repeat(n) + "رز"
+            if (measurer.measure(t, arabicStyle).size.width <= target) best = t else break
+        }
+        best
+    }
+    Column {
+        Text(name, style = latin)
+        Text(arabic, style = arabicStyle, maxLines = 1, softWrap = false)
     }
 }

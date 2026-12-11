@@ -10,3 +10,8 @@
 - Email alerts: Supabase edge functions `verify-email` + `send-alert` relay via Brevo, store nothing. Proof of verified email is a stateless HMAC token. Best-effort in-memory rate limits only (instances are ephemeral).
 - Old payments/entitlement backend moved to `supabase/_archive-payments/`.
 - Brevo (email provider) is a third-party processor: our relay stores/logs nothing, but Brevo may keep delivery records. Disclosed in privacy policy; list it in Play Data Safety (photos/location shared with a service provider, optional feature). Users who skip email keep photos on the phone only.
+
+## Thief alarm is free, photo and email are Premium
+The alarm needs no server and no cost, and the Premium card only promises the photo and email alert, so the alarm is not gated.
+It starts on the 3rd wrong attempt in a row (a phone test showed an attempt can go uncounted, so a 4th-attempt rule was too late).
+If Android refuses to start the sound service from the background it falls back to an alarm-clock entry, then to a short siren from the lock-screen event itself.

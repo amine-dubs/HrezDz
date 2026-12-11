@@ -30,6 +30,8 @@ android {
         buildConfigField("String", "SUPABASE_URL", "\"${prop("SUPABASE_URL")}\"")
         buildConfigField("String", "SUPABASE_KEY", "\"${prop("SUPABASE_KEY")}\"")
         buildConfigField("String", "ADMOB_REWARDED", "\"${prop("ADMOB_REWARDED", "ca-app-pub-3940256099942544/5224354917")}\"")
+        // Your own phone's AdMob test-device id (from the log line "setTestDeviceIds"), kept in local.properties only.
+        buildConfigField("String", "ADMOB_TEST_DEVICE", "\"${prop("ADMOB_TEST_DEVICE", "")}\"")
         buildConfigField("String", "ADMOB_BANNER", "\"${prop("ADMOB_BANNER", "ca-app-pub-3940256099942544/9214589741")}\"")
         manifestPlaceholders["admobAppId"] = prop("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
     }

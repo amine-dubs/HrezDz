@@ -161,7 +161,8 @@
     <string name="dialer_fail">لا يوجد تطبيق اتصال.</string>
     <string name="photo_fail">تعذّر حفظ هذه الصورة.</string>
     <string name="wipe_note">يحذف الهواتف المحفوظة وصور الإثبات وصور المتسلل والإعدادات من هذا الهاتف.</string>
-    <string name="alarm_needs">لا يعمل الإنذار إلا إذا كان Premium ومشرف الجهاز مفعّلين (انظر قائمة الإعداد أدناه).</string>
+    <string name="prem_retry">الإعلان غير متاح الآن. اضغط للمحاولة مرة أخرى</string>
+    <string name="alarm_needs">الإنذار مجاني. يحتاج فقط إلى تفعيل مشرف الجهاز (انظر قائمة الإعداد أدناه).</string>
     <string name="alarm_steps">ما حدث خطوة بخطوة:</string>
     <string name="alarm_current">الصوت</string>
     <string name="alarm_pick">اختيار الصوت</string>
@@ -190,7 +191,7 @@
     <string name="alarm_fail">تعذّر التشغيل</string>
     <string name="alarm_hint">لا صوت؟ تأكد من رفع صوت المنبه، وأن وضع عدم الإزعاج يسمح بالمنبهات، وأن Hrez بلا قيود على البطارية.</string>
     <string name="alarm_title">إنذار السارق</string>
-    <string name="alarm_sub">بعد أكثر من 3 محاولات خاطئة يطلق الهاتف صفارة إنذار ويصرخ «سارق سارق». يتوقف عند إدخال الرمز الصحيح أو بعد دقيقتين.</string>
+    <string name="alarm_sub">بعد 3 محاولات خاطئة يطلق الهاتف صفارة إنذار ويصرخ «سارق سارق». يتوقف عند إدخال الرمز الصحيح أو بعد دقيقتين.</string>
     <string name="alarm_test">تجربة الإنذار (6 ثوانٍ)</string>
     <string name="alarm_notif">إنذار: تم إدخال رمز خاطئ</string>
     <string name="prem_title">بريميوم</string>

@@ -94,6 +94,7 @@ fun CatchTab() {
     }
     val overlayOn = remember(tick, rev) { Settings.canDrawOverlays(ctx) }
     val exactOn = remember(tick, rev) { ctx.canScheduleExactAlarms() }
+    val batteryOn = remember(tick, rev) { ctx.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName) }
     var enabled by remember(tick) { mutableStateOf(Prefs.captureEnabled(ctx)) }
     var threshold by remember(tick) { mutableIntStateOf(Prefs.threshold(ctx)) }
     var showDisclosure by remember { mutableStateOf(false) }
@@ -143,20 +144,18 @@ fun CatchTab() {
             var alarmOn by remember { mutableStateOf(Prefs.alarmEnabled(ctx)) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.alarm_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Switch(checked = alarmOn && adminOn && premium, onCheckedChange = { on ->
-                    if (on && !(adminOn && premium)) return@Switch
+                Switch(checked = alarmOn && adminOn, onCheckedChange = { on ->
+                    if (on && !adminOn) return@Switch
                     Prefs.setAlarmEnabled(ctx, on); alarmOn = on
                 })
             }
             Muted(stringResource(R.string.alarm_sub))
-            if (!(adminOn && premium)) Muted(stringResource(R.string.alarm_needs))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Muted(stringResource(R.string.alarm_current))
-                    Text(stringResource(AlarmSounds.builtIn.firstOrNull { it.id == sound }?.label ?: R.string.snd_custom), fontWeight = FontWeight.SemiBold)
-                }
-                OutlinedButton(onClick = { showSounds = true }) { Text(stringResource(R.string.alarm_pick)) }
+            if (!adminOn) Muted(stringResource(R.string.alarm_needs))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Muted(stringResource(R.string.alarm_current))
+                Text(stringResource(AlarmSounds.builtIn.firstOrNull { it.id == sound }?.label ?: R.string.snd_custom), fontWeight = FontWeight.SemiBold)
             }
+            OutlinedButton(onClick = { showSounds = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.alarm_pick)) }
             var details by remember { mutableStateOf(false) }
             Row(Modifier.fillMaxWidth().clickable { details = !details }, verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.alarm_details), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -214,7 +213,7 @@ fun CatchTab() {
             }
             SetupRow(R.string.setup_exact, R.string.setup_exact_body, exactOn, R.string.btn_allow) { ctx.openExactAlarmSettings() }
             if (hasAutostartScreen()) SetupRow(R.string.setup_autostart, R.string.setup_autostart_body, null, R.string.btn_open) { ctx.openAutostartSettings() }
-            SetupRow(R.string.setup_battery, R.string.setup_battery_body, null, R.string.btn_open) {
+            SetupRow(R.string.setup_battery, R.string.setup_battery_body, batteryOn, R.string.btn_open) {
                 ctx.openAppBatterySettings()
             }
             }
@@ -326,15 +325,15 @@ private fun AlarmSoundDialog(current: String, onPick: (String) -> Unit, onPickFi
 
 @Composable
 private fun SetupRow(title: Int, body: Int, on: Boolean?, action: Int, onClick: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Column(Modifier.weight(1f)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                (if (on == true) "✓ " else "") + stringResource(title), fontWeight = FontWeight.SemiBold,
+                (if (on == true) "✓ " else "") + stringResource(title), Modifier.weight(1f), fontWeight = FontWeight.SemiBold,
                 color = if (on == true) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             )
-            Muted(stringResource(body))
+            if (on != true || action == R.string.btn_remove) OutlinedButton(onClick = onClick) { Text(stringResource(action)) }
         }
-        if (on != true || action == R.string.btn_remove) OutlinedButton(onClick = onClick) { Text(stringResource(action)) }
+        Muted(stringResource(body))
     }
 }
 

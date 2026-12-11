@@ -161,7 +161,8 @@
     <string name="dialer_fail">No dialer app found.</string>
     <string name="photo_fail">Could not save this photo.</string>
     <string name="wipe_note">Removes saved phones, proof photos, intruder photos and settings from this phone.</string>
-    <string name="alarm_needs">The alarm only works when Premium and Device admin are on (see the setup list below).</string>
+    <string name="prem_retry">Ad not available right now. Tap to retry</string>
+    <string name="alarm_needs">The alarm is free. It only needs Device admin turned on (see the setup list below).</string>
     <string name="alarm_steps">What happened, step by step:</string>
     <string name="alarm_current">Sound</string>
     <string name="alarm_pick">Choose sound</string>
@@ -190,7 +191,7 @@
     <string name="alarm_fail">it could not sound</string>
     <string name="alarm_hint">No sound? Check the alarm volume is up, Do Not Disturb allows alarms, and Hrez has no battery restriction.</string>
     <string name="alarm_title">Thief alarm</string>
-    <string name="alarm_sub">After more than 3 wrong attempts the phone sounds a siren and shouts \"thief, thief\" in Arabic. It stops when the right code is entered, or after 2 minutes.</string>
+    <string name="alarm_sub">After 3 wrong attempts the phone sounds a siren and shouts \"thief\" in the voice you choose. It stops when the right code is entered, or after 2 minutes.</string>
     <string name="alarm_test">Test alarm (6 seconds)</string>
     <string name="alarm_notif">Alarm: wrong code entered</string>
     <string name="prem_title">Premium</string>
