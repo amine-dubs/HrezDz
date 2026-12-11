@@ -1,0 +1,29 @@
+Hrez Source-Available License, version 1.0
+
+Copyright (c) 2026 Hrez (github.com/amine-dubs). All rights reserved except as stated below.
+
+This code is published so that anyone can read it and check what the app does with their data.
+It is not open-source software in the OSI sense.
+
+YOU MAY
+1. Read, study and audit the code.
+2. Build the app for your own personal, non-commercial use on your own devices.
+3. Send fixes and suggestions (issues and pull requests). By doing so you give the owner the right
+   to use your contribution in Hrez under any terms.
+
+YOU MAY NOT
+1. Publish, share, upload to any app store or website, or otherwise distribute the app or any modified
+   version of it, whether free or paid.
+2. Sell it, rent it, or offer it as a service.
+3. Remove, weaken or bypass the ads, the premium checks or the activation-code checks in any build
+   that anyone other than you uses.
+4. Use the name "Hrez", the logo, the icon, or anything that could be confused with them.
+5. Use the owner's accounts or keys (Supabase project, AdMob IDs, signing keys, activation keys).
+   Builds from this code need your own; the repository does not contain the owner's secrets.
+
+NO WARRANTY
+The software is provided "as is", without warranty of any kind. The owner is not liable for any
+damage arising from its use. It is not a guarantee that a lost or stolen phone will be recovered.
+
+The owner may release the same code under other terms, including to other people.
+Breaking these terms ends your right to use the code.
