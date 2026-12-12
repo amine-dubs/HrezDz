@@ -5,7 +5,7 @@ Limits: title 30 characters, short description 80, full description 4000. Packag
 
 **Title** (28): Hrez: Anti-Theft Phone Alarm
 
-**Short description** (76): Thief alarm, intruder selfie and IMEI vault. Everything stays on your phone.
+**Short description** (78): Thief alarm, intruder selfie and IMEI vault. No account, stored on your phone.
 
 **Full description**
 
@@ -38,7 +38,7 @@ Available in English, Français and العربية.
 
 **Title** (22): Hrez : alarme anti-vol
 
-**Short description** (80): Alarme anti-voleur, photo de l'intrus, coffre IMEI. Tout reste sur le téléphone.
+**Short description** (64): Alarme anti-voleur, photo de l'intrus, coffre IMEI. Sans compte.
 
 **Full description**
 
@@ -71,7 +71,7 @@ Disponible en English, Français et العربية.
 
 **Title** (20): حرز: إنذار ضد السرقة
 
-**Short description** (60): إنذار سارق، صورة المتسلل، وخزنة IMEI. كل شيء يبقى على هاتفك.
+**Short description** (48): إنذار سارق، صورة المتسلل، وخزنة IMEI. بدون حساب.
 
 **Full description**
 
