@@ -196,14 +196,6 @@
     <string name="prem_watch">Watch ad %1$d of %2$d</string>
     <string name="prem_loading">Loading ad…</string>
     <string name="prem_unlocked">Premium unlocked for 7 days</string>
-    <string name="activation_title">Activation code</string>
-    <string name="activation_install_id">Your install ID</string>
-    <string name="activation_hint">Paste your activation code</string>
-    <string name="activation_apply">Activate</string>
-    <string name="act_ok">Activated</string>
-    <string name="act_invalid">This code is not valid.</string>
-    <string name="act_other_device">This code is for another install.</string>
-    <string name="act_used">This code was already used.</string>
     <string name="act_clock">Your phone\'s date or time looks wrong. Fix it, then try again.</string>
     <string name="privacy_options">Ad privacy options</string>
     <string name="em_title">Email alert</string>

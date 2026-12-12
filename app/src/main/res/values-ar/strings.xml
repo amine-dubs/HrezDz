@@ -196,14 +196,6 @@
     <string name="prem_watch">شاهد الإعلان %1$d من %2$d</string>
     <string name="prem_loading">جارٍ تحميل الإعلان…</string>
     <string name="prem_unlocked">تم فتح بريميوم لمدة 7 أيام</string>
-    <string name="activation_title">رمز التفعيل</string>
-    <string name="activation_install_id">معرّف التثبيت الخاص بك</string>
-    <string name="activation_hint">الصق رمز التفعيل</string>
-    <string name="activation_apply">تفعيل</string>
-    <string name="act_ok">تم التفعيل</string>
-    <string name="act_invalid">هذا الرمز غير صالح.</string>
-    <string name="act_other_device">هذا الرمز لتثبيت آخر.</string>
-    <string name="act_used">هذا الرمز استُعمل من قبل.</string>
     <string name="act_clock">تاريخ أو وقت الهاتف يبدو خاطئاً. صحّحه ثم أعد المحاولة.</string>
     <string name="privacy_options">خيارات خصوصية الإعلانات</string>
     <string name="em_title">تنبيه بالبريد الإلكتروني</string>

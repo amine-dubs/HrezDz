@@ -6,4 +6,12 @@
     <string name="contact_telegram">Telegram</string>
     <string name="contact_email">E-mail</string>
     <string name="contact_message">Bonjour, je veux la version sans publicité de Hrez. Mon identifiant d\'installation : %1$s</string>
+    <string name="activation_title">Code d\'activation</string>
+    <string name="activation_install_id">Votre identifiant d\'installation</string>
+    <string name="activation_hint">Collez votre code d\'activation</string>
+    <string name="activation_apply">Activer</string>
+    <string name="act_ok">Activé</string>
+    <string name="act_invalid">Ce code n\'est pas valide.</string>
+    <string name="act_other_device">Ce code est pour une autre installation.</string>
+    <string name="act_used">Ce code a déjà été utilisé.</string>
 </resources>

@@ -196,14 +196,6 @@
     <string name="prem_watch">Regarder la pub %1$d sur %2$d</string>
     <string name="prem_loading">Chargement de la pub…</string>
     <string name="prem_unlocked">Premium débloqué pour 7 jours</string>
-    <string name="activation_title">Code d\'activation</string>
-    <string name="activation_install_id">Votre identifiant d\'installation</string>
-    <string name="activation_hint">Collez votre code d\'activation</string>
-    <string name="activation_apply">Activer</string>
-    <string name="act_ok">Activé</string>
-    <string name="act_invalid">Ce code n\'est pas valide.</string>
-    <string name="act_other_device">Ce code est pour une autre installation.</string>
-    <string name="act_used">Ce code a déjà été utilisé.</string>
     <string name="act_clock">La date ou l\'heure du téléphone semble fausse. Corrigez-la puis réessayez.</string>
     <string name="privacy_options">Options de confidentialité des pubs</string>
     <string name="em_title">Alerte par e-mail</string>
