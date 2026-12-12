@@ -22,7 +22,7 @@ test("request emails a code; verify accepts it and returns a token send-alert ac
   const ok = await V.handle(post({ action: "verify", email: "a@b.com", install_id: ID, code }), env, d);
   const { token } = await ok.json();
   sent.length = 0;
-  const a = await S.handle(post({ email: "a@b.com", install_id: ID, token, lang: "ar", ts: 1800000000, lat: 36.7, lng: 3.05, photo_b64: "QUJD" }), env, mkDeps());
+  const a = await S.handle(post({ email: "a@b.com", install_id: ID, token, lang: "ar", ts: 1800000000, lat: 36.7, lng: 3.05, photo_b64: "/9j/4AAQ" }), env, mkDeps());
   assert.equal(a.status, 200);
 });
 
@@ -48,4 +48,30 @@ test("rate limits stop code spam", async () => {
   const r = [];
   for (let i = 0; i < 4; i++) r.push((await V.handle(post({ action: "request", email: "a@b.com", install_id: ID }), env, d)).status);
   assert.deepEqual(r, [200, 200, 200, 429]);
+});
+
+test("verify is limited per email, so a new install ID per guess does not help", async () => {
+  const d = mkDeps();
+  const ids = ["AAAAAAAAAA", "BBBBBBBBBB", "CCCCCCCCCC", "DDDDDDDDDD", "EEEEEEEEEE", "FFFFFFFFFF",
+    "GGGGGGGGGG", "HHHHHHHHHH", "JJJJJJJJJJ", "KKKKKKKKKK", "LLLLLLLLLL"];
+  const r = [];
+  for (const id of ids) r.push((await V.handle(post({ action: "verify", email: "victim@b.com", install_id: id, code: "123456" }), env, d)).status);
+  assert.equal(r.at(-1), 429);
+  assert.equal(r.filter((s) => s === 403).length, 10);
+});
+
+test("code requests are capped per caller IP across emails", async () => {
+  const d = mkDeps();
+  const r = [];
+  for (let i = 0; i < 7; i++) {
+    const req = new Request("http://x", { method: "POST", headers: { "x-forwarded-for": "1.2.3.4" },
+      body: JSON.stringify({ action: "request", email: `u${i}@b.com`, install_id: ID }) });
+    r.push((await V.handle(req, env, d)).status);
+  }
+  assert.deepEqual(r, [200, 200, 200, 200, 200, 200, 429]);
+});
+
+test("send-alert only attaches JPEG photos", async () => {
+  const token = await V.tokenFor(env.HMAC_SECRET, "a@b.com", ID);
+  assert.equal((await S.handle(post({ email: "a@b.com", install_id: ID, token, photo_b64: "TVqQAAMAAAAEAAAA" }), env, mkDeps())).status, 400);
 });

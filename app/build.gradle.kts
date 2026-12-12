@@ -34,6 +34,9 @@ android {
         buildConfigField("String", "ADMOB_TEST_DEVICE", "\"${prop("ADMOB_TEST_DEVICE", "")}\"")
         buildConfigField("String", "ADMOB_BANNER", "\"${prop("ADMOB_BANNER", "ca-app-pub-3940256099942544/9214589741")}\"")
         manifestPlaceholders["admobAppId"] = prop("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
+        // Feedback contact and source link, shown in both builds (More tab). Public by design.
+        buildConfigField("String", "CONTACT_EMAIL", "\"${prop("CONTACT_EMAIL", "hrezappofficial@gmail.com")}\"")
+        buildConfigField("String", "SOURCE_URL", "\"${prop("SOURCE_URL", "https://github.com/amine-dubs/HrezDz")}\"")
     }
 
     flavorDimensions += "dist"
@@ -43,7 +46,6 @@ android {
             dimension = "dist"
             buildConfigField("String", "CONTACT_WHATSAPP", "\"${prop("CONTACT_WHATSAPP")}\"")
             buildConfigField("String", "CONTACT_TELEGRAM", "\"${prop("CONTACT_TELEGRAM")}\"")
-            buildConfigField("String", "CONTACT_EMAIL", "\"${prop("CONTACT_EMAIL")}\"")
         }
     }
 

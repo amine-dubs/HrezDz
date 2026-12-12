@@ -231,4 +231,8 @@
     <string name="em_not_set">غير مُعدّ</string>
     <string name="last_email">آخر بريد</string>
     <string name="last_email_failed">فشل</string>
+    <string name="feedback_title">ملاحظات والشيفرة المصدرية</string>
+    <string name="feedback_body">وجدت خطأ أو لديك فكرة؟ راسلنا. حرز تطبيق خفيف وشيفرته منشورة على GitHub، فيمكن لأي شخص التحقق مما يفعله.</string>
+    <string name="feedback_email">البريد</string>
+    <string name="feedback_source">الشيفرة المصدرية</string>
 </resources>

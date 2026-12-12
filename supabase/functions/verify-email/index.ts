@@ -5,6 +5,8 @@ const enc = new TextEncoder();
 const WINDOW = 10 * 60 * 1000;
 const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const INSTALL = /^[A-HJ-NP-Z2-9]{10}$/;
+// Keeps code emails from using up the daily email quota that the intruder alerts need.
+const MAX_CODES_PER_HOUR = 30;
 
 export async function hmacHex(secret: string, msg: string): Promise<string> {
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -43,8 +45,13 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
   if (!EMAIL.test(email) || email.length > 254 || !INSTALL.test(install)) return json({ error: "input" }, 400);
   const win = Math.floor(d.now() / WINDOW);
 
+  // Limits live in memory on one instance only, so they slow abuse down but are not a hard cap.
+  // The caller picks the install ID, so every limit that matters is also keyed on the email or the caller's IP.
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+
   if (b.action === "request") {
-    if (limited(d, `e:${email}`, 3, 3600_000) || limited(d, `i:${install}`, 6, 3600_000)) return json({ error: "rate" }, 429);
+    if (limited(d, `e:${email}`, 3, 3600_000) || limited(d, `i:${install}`, 6, 3600_000) ||
+        limited(d, `ip:${ip}`, 6, 3600_000) || limited(d, "all", MAX_CODES_PER_HOUR, 3600_000)) return json({ error: "rate" }, 429);
     const lang = TEXT[String(b.lang)] ? String(b.lang) : "en";
     const code = await codeFor(env.HMAC_SECRET, email, install, win);
     const r = await d.fetch("https://api.brevo.com/v3/smtp/email", {
@@ -57,7 +64,9 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
   }
 
   if (b.action === "verify") {
-    if (limited(d, `v:${install}`, 10, 3600_000)) return json({ error: "rate" }, 429);
+    // Keyed on the email too: otherwise a new install ID per guess gives unlimited tries at the 6-digit code.
+    if (limited(d, `v:${install}`, 10, 3600_000) || limited(d, `ve:${email}`, 10, 3600_000) ||
+        limited(d, `vip:${ip}`, 20, 3600_000)) return json({ error: "rate" }, 429);
     const given = String(b.code ?? "");
     const ok = (await codeFor(env.HMAC_SECRET, email, install, win)) === given || (await codeFor(env.HMAC_SECRET, email, install, win - 1)) === given;
     if (!ok) return json({ error: "code" }, 403);

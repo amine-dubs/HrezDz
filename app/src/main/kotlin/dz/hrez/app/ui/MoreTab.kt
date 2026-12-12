@@ -62,6 +62,7 @@ fun MoreTab(onLanguageChanged: () -> Unit) {
         }
         ActivationCard()
         ContactSection()
+        FeedbackCard()
         if (dz.hrez.app.ads.Ads.privacyOptionsNeeded) {
             androidx.compose.material3.OutlinedButton(
                 onClick = { ctx.findActivity()?.let { dz.hrez.app.ads.Ads.showPrivacyOptions(it) } }, Modifier.fillMaxWidth(),

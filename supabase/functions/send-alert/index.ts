@@ -41,7 +41,10 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
   arr.push(t); d.hits.set(install, arr);
 
   const photo = typeof b.photo_b64 === "string" ? b.photo_b64 : "";
-  if (photo.length > MAX_PHOTO_B64 || !/^[A-Za-z0-9+/=]*$/.test(photo)) return json({ error: "photo" }, 400);
+  // Only a JPEG may be attached (base64 of a JPEG starts with "/9j/"), so the relay cannot carry other files.
+  if (photo.length > MAX_PHOTO_B64 || !/^[A-Za-z0-9+/=]*$/.test(photo) || (photo && !photo.startsWith("/9j/"))) {
+    return json({ error: "photo" }, 400);
+  }
   const tx = T[String(b.lang)] ?? T.en;
   const lat = Number(b.lat), lng = Number(b.lng);
   const hasLoc = Number.isFinite(lat) && Number.isFinite(lng) && b.lat != null && b.lng != null;

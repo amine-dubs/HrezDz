@@ -232,4 +232,8 @@
     <string name="last_email">Last email</string>
     <string name="last_email_failed">Failed</string>
     <string name="app_name" translatable="false">Hrez</string>
+    <string name="feedback_title">Feedback and source code</string>
+    <string name="feedback_body">Found a bug or have an idea? Email us. Hrez is small and its code is public on GitHub, so anyone can check what it does.</string>
+    <string name="feedback_email">Email</string>
+    <string name="feedback_source">Source code</string>
 </resources>

@@ -231,4 +231,8 @@
     <string name="em_not_set">Non configuré</string>
     <string name="last_email">Dernier e-mail</string>
     <string name="last_email_failed">Échec</string>
+    <string name="feedback_title">Avis et code source</string>
+    <string name="feedback_body">Un bug ou une idée ? Écrivez-nous. Hrez est léger et son code est public sur GitHub : chacun peut vérifier ce qu\'il fait.</string>
+    <string name="feedback_email">E-mail</string>
+    <string name="feedback_source">Code source</string>
 </resources>

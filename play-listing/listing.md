@@ -23,6 +23,9 @@ Save your IMEI and proof of purchase, encrypted on your phone, so you have them 
 STOLEN! GUIDE AND CHECKLIST (free)
 Step-by-step: who to call, what to block and what to prepare. Includes a printable declaration.
 
+LIGHTWEIGHT
+No background service: Hrez wakes only when a wrong unlock code is typed, so it costs no battery. No account, works offline. The source code is public on GitHub.
+
 PRIVACY
 - No account. No server stores your IMEI, photos or location.
 - The optional email alert sends a photo through an email delivery service and keeps nothing.
@@ -53,6 +56,9 @@ Enregistrez votre IMEI et votre preuve d'achat, chiffrés sur votre téléphone,
 GUIDE « VOLÉ ! » ET LISTE DE CONTRÔLE (gratuits)
 Pas à pas : qui appeler, quoi bloquer, quoi préparer. Déclaration imprimable incluse.
 
+LÉGÈRE
+Aucun service en arrière-plan : Hrez ne se réveille que lorsqu'un mauvais code est saisi, donc aucune consommation de batterie. Sans compte, fonctionne hors ligne. Le code source est public sur GitHub.
+
 CONFIDENTIALITÉ
 - Pas de compte. Aucun serveur ne stocke votre IMEI, vos photos ou votre position.
 - L'alerte e-mail facultative envoie une photo via un service d'envoi d'e-mails sans rien conserver.
@@ -82,6 +88,9 @@ Disponible en English, Français et العربية.
 
 دليل «سُرق!» وقائمة المراجعة (مجانيان)
 خطوات واضحة: بمن تتصل، وما الذي تحظره، وما الذي تجهّزه. مع تصريح قابل للطباعة.
+
+خفيف
+لا خدمة تعمل في الخلفية: حرز لا يستيقظ إلا عند إدخال رمز فتح خاطئ، فلا يستهلك البطارية. بدون حساب ويعمل دون إنترنت. الشيفرة المصدرية منشورة على GitHub.
 
 الخصوصية
 - لا حساب ولا خادم يخزّن IMEI أو صورك أو موقعك.

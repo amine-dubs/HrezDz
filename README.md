@@ -8,6 +8,14 @@ Prepare, catch, act. Hrez helps you before and after a phone is stolen.
 
 Languages: Arabic (RTL), French, English.
 
+## Lightweight
+- **Nothing runs in the background.** Android wakes Hrez only when a wrong unlock code is typed, so it costs no battery while the phone sits in your pocket.
+- **No account, no sign-up.** Install it and it works, offline too.
+- **Small and simple.** One Android app with no tracking SDKs beyond the ads, and a tiny email relay.
+
+## Public code
+The full source is here on GitHub, so anyone can check what Hrez does with their data.
+
 ## Privacy by design
 Your data stays on your phone, encrypted with a key that never leaves it. There are no accounts and no user database.
 The only server is a tiny relay (`supabase/functions`) that forwards an alert email and stores nothing.
@@ -27,6 +35,10 @@ Android Studio or Gradle, JDK 17. Create `local.properties` with your own values
     gradle :app:assembleDirectDebug     # or :app:bundlePlayRelease
 
 Tests: `gradle :app:testDirectDebugUnitTest` and `node --experimental-strip-types --test supabase/tests/functions.test.ts`.
+
+## Contact and feedback
+- **Email:** [hrezappofficial@gmail.com](mailto:hrezappofficial@gmail.com) for feedback, bug reports and ad-free activation codes.
+- **GitHub:** [open an issue](https://github.com/amine-dubs/HrezDz/issues) for bugs and ideas.
 
 ## License
 Source-available, not open source. You can read it and build it for yourself, but you may not redistribute it,
