@@ -22,3 +22,11 @@ Brand stays "Hrez" (حرز, amulet) for a global audience: nobody else uses it, 
 The Play package id is neutral: `app.hrez` (the Kotlin namespace stays `dz.hrez.app`, which only affects source code). It cannot change after the first Play upload.
 Wrong-attempt counters only add up inside a 10 minute window, because fingerprint and face unlocks never tell a device-admin app that the phone was opened.
 The siren also stops on any unlock (the service listens for ACTION_USER_PRESENT).
+
+## Public source, contacts and security pass (December 2026)
+We say "public source code", not "open source": the licence forbids redistribution and removing ads.
+Feedback links (email, GitHub, Instagram, Telegram) are in both builds. The activation-code box and asking for a code are only in the website APK: Play requires its own billing for anything that unlocks features.
+Email codes are 8 digits and the relay limits guesses per address: with 6 digits and a limit per install ID only, someone could guess a code for any address by changing the ID.
+"Erase everything" keeps Premium and ad-free time with its install ID, so a paid code is not lost.
+Relay limits are stored in Postgres as keyed hashes with counts (no addresses), so they survive restarts.
+Both builds target API 36, which Play requires for new apps.

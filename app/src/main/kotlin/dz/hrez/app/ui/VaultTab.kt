@@ -47,6 +47,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -76,10 +78,31 @@ import java.util.UUID
 
 private sealed interface V {
     data object List : V
-    data class Form(val phone: Phone?) : V
+    data class Form(val id: String?) : V
     data class Detail(val id: String) : V
     data class Decl(val id: String) : V
 }
+
+/** Saves the open screen, so it survives rotation and the trip to the camera app. */
+private val ScreenSaver = Saver<V, String>(
+    save = {
+        when (it) {
+            V.List -> "list"
+            is V.Form -> "form:${it.id.orEmpty()}"
+            is V.Detail -> "detail:${it.id}"
+            is V.Decl -> "decl:${it.id}"
+        }
+    },
+    restore = {
+        val id = it.substringAfter(':', "")
+        when (it.substringBefore(':')) {
+            "form" -> V.Form(id.ifEmpty { null })
+            "detail" -> V.Detail(id)
+            "decl" -> V.Decl(id)
+            else -> V.List
+        }
+    },
+)
 
 @Composable
 fun VaultTab() {
@@ -87,7 +110,7 @@ fun VaultTab() {
     val store = remember { VaultStore(ctx) }
     var rev by remember { mutableIntStateOf(0) }
     val phones = remember(rev) { store.load() }
-    var screen by remember { mutableStateOf<V>(V.List) }
+    var screen by rememberSaveable(stateSaver = ScreenSaver) { mutableStateOf<V>(V.List) }
     val scroll = rememberScrollState()
 
     Column(
@@ -97,14 +120,14 @@ fun VaultTab() {
         when (val s = screen) {
             V.List -> VaultList(phones, onAdd = { screen = V.Form(null) }, onOpen = { screen = V.Detail(it) })
             is V.Form -> PhoneForm(
-                s.phone,
+                phones.firstOrNull { it.id == s.id },
                 onSave = { store.upsert(it); rev++; screen = V.Detail(it.id) },
-                onCancel = { screen = if (s.phone != null) V.Detail(s.phone.id) else V.List },
+                onCancel = { screen = if (s.id != null) V.Detail(s.id) else V.List },
             )
             is V.Detail -> {
                 val p = phones.firstOrNull { it.id == s.id }
                 if (p == null) screen = V.List else PhoneDetail(
-                    p, onBack = { screen = V.List }, onEdit = { screen = V.Form(p) },
+                    p, onBack = { screen = V.List }, onEdit = { screen = V.Form(p.id) },
                     onDelete = { store.delete(p.id); rev++; screen = V.List }, onDecl = { screen = V.Decl(p.id) },
                 )
             }
@@ -145,12 +168,12 @@ private fun VaultList(phones: List<Phone>, onAdd: () -> Unit, onOpen: (String) -
 @Composable
 private fun PhoneForm(existing: Phone?, onSave: (Phone) -> Unit, onCancel: () -> Unit) {
     val ctx = LocalContext.current
-    var name by remember { mutableStateOf(existing?.name ?: "") }
-    var imei1 by remember { mutableStateOf(existing?.imei1 ?: "") }
-    var imei2 by remember { mutableStateOf(existing?.imei2 ?: "") }
-    var serial by remember { mutableStateOf(existing?.serial ?: "") }
-    var purchase by remember { mutableStateOf(existing?.purchase ?: "") }
-    var note by remember { mutableStateOf(existing?.note ?: "") }
+    var name by rememberSaveable { mutableStateOf(existing?.name ?: "") }
+    var imei1 by rememberSaveable { mutableStateOf(existing?.imei1 ?: "") }
+    var imei2 by rememberSaveable { mutableStateOf(existing?.imei2 ?: "") }
+    var serial by rememberSaveable { mutableStateOf(existing?.serial ?: "") }
+    var purchase by rememberSaveable { mutableStateOf(existing?.purchase ?: "") }
+    var note by rememberSaveable { mutableStateOf(existing?.note ?: "") }
 
     Title(stringResource(if (existing == null) R.string.add_phone else R.string.edit))
     HrezCard {
@@ -244,8 +267,8 @@ private fun ProofSection(phoneId: String) {
     val scope = rememberCoroutineScope()
     var rev by remember { mutableIntStateOf(0) }
     val proofs = remember(rev) { store.list(phoneId) }
-    var kind by remember { mutableStateOf("box") }
-    var shot by remember { mutableStateOf<File?>(null) }
+    var kind by rememberSaveable { mutableStateOf("box") }
+    var shot by rememberSaveable { mutableStateOf<String?>(null) }  // path of the temporary camera file
     val kinds = listOf("box" to R.string.k_box, "invoice" to R.string.k_invoice, "serial" to R.string.k_serial, "other" to R.string.k_other)
 
     fun ingest(uri: Uri) {
@@ -253,16 +276,16 @@ private fun ProofSection(phoneId: String) {
             val bytes = withContext(Dispatchers.IO) { runCatching { Images.compress(ctx, uri) }.getOrNull() }
             if (bytes == null) Toast.makeText(ctx, R.string.photo_fail, Toast.LENGTH_SHORT).show()
             else { withContext(Dispatchers.IO) { store.add(phoneId, kind, bytes) }; rev++ }
-            shot?.delete(); shot = null
+            shot?.let { File(it).delete() }; shot = null
         }
     }
 
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        shot?.let { f -> if (ok) ingest(FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)) else { f.delete(); shot = null } }
+        shot?.let(::File)?.let { f -> if (ok) ingest(FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f)) else { f.delete(); shot = null } }
     }
     fun launchCamera() {
         val f = File(File(ctx.cacheDir, "shots").apply { mkdirs() }, "p_${System.currentTimeMillis()}.jpg")
-        shot = f
+        shot = f.path
         camera.launch(FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f))
     }
     val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) launchCamera() }
@@ -328,11 +351,11 @@ private fun printHtml(ctx: Context, html: String) {
 @Composable
 private fun Declaration(p: Phone, onBack: () -> Unit) {
     val ctx = LocalContext.current
-    var owner by remember { mutableStateOf("") }
-    var idNo by remember { mutableStateOf("") }
-    var whenT by remember { mutableStateOf("") }
-    var whereT by remember { mutableStateOf("") }
-    var what by remember { mutableStateOf("") }
+    var owner by rememberSaveable { mutableStateOf("") }
+    var idNo by rememberSaveable { mutableStateOf("") }
+    var whenT by rememberSaveable { mutableStateOf("") }
+    var whereT by rememberSaveable { mutableStateOf("") }
+    var what by rememberSaveable { mutableStateOf("") }
 
     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
     Title(stringResource(R.string.decl_title))

@@ -16,12 +16,12 @@ val keystoreProps = Properties().apply { rootProject.file("owner-keys/keystore.p
 
 android {
     namespace = "dz.hrez.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.hrez"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 36  // Play requires 36 for new apps since 31 August 2026
         versionCode = 2
         versionName = "0.2.0"
         resourceConfigurations += listOf("en", "fr", "ar")
@@ -31,12 +31,10 @@ android {
         buildConfigField("String", "SUPABASE_KEY", "\"${prop("SUPABASE_KEY")}\"")
         buildConfigField("String", "ADMOB_REWARDED", "\"${prop("ADMOB_REWARDED", "ca-app-pub-3940256099942544/5224354917")}\"")
         // Your own phone's AdMob test-device id (from the log line "setTestDeviceIds"), kept in local.properties only.
-        buildConfigField("String", "ADMOB_TEST_DEVICE", "\"${prop("ADMOB_TEST_DEVICE", "")}\"")
+        // It goes into a build only with -PtestAds, so published APKs and bundles never carry it.
+        buildConfigField("String", "ADMOB_TEST_DEVICE", "\"${if (providers.gradleProperty("testAds").isPresent) prop("ADMOB_TEST_DEVICE") else ""}\"")
         buildConfigField("String", "ADMOB_BANNER", "\"${prop("ADMOB_BANNER", "ca-app-pub-3940256099942544/9214589741")}\"")
         manifestPlaceholders["admobAppId"] = prop("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
-        // Feedback contact and source link, shown in both builds (More tab). Public by design.
-        buildConfigField("String", "CONTACT_EMAIL", "\"${prop("CONTACT_EMAIL", "hrezappofficial@gmail.com")}\"")
-        buildConfigField("String", "SOURCE_URL", "\"${prop("SOURCE_URL", "https://github.com/amine-dubs/HrezDz")}\"")
     }
 
     flavorDimensions += "dist"
@@ -45,7 +43,6 @@ android {
         create("direct") {
             dimension = "dist"
             buildConfigField("String", "CONTACT_WHATSAPP", "\"${prop("CONTACT_WHATSAPP")}\"")
-            buildConfigField("String", "CONTACT_TELEGRAM", "\"${prop("CONTACT_TELEGRAM")}\"")
         }
     }
 
@@ -64,7 +61,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // Without owner-keys/ the output stays unsigned, so it cannot be published by mistake under the debug key.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     buildFeatures { compose = true; buildConfig = true }

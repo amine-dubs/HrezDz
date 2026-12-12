@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as V from "../functions/verify-email/index.ts";
 import * as S from "../functions/send-alert/index.ts";
+import { dbStore, limited } from "../functions/_shared/limit.ts";
 
 const env = { HMAC_SECRET: "s3cret", BREVO_API_KEY: "k", SENDER_EMAIL: "from@x.dz" };
 const sent: any[] = [];
@@ -15,7 +16,7 @@ const ID = "K7M2P9XQ4R";
 test("request emails a code; verify accepts it and returns a token send-alert accepts", async () => {
   const d = mkDeps(); sent.length = 0;
   assert.equal((await V.handle(post({ action: "request", email: "A@B.com", install_id: ID, lang: "fr" }), env, d)).status, 200);
-  const code = sent[0].textContent.match(/\d{6}/)[0];
+  const code = sent[0].textContent.match(/\d{8}/)[0];
   assert.equal(sent[0].to[0].email, "a@b.com");
   const bad = await V.handle(post({ action: "verify", email: "a@b.com", install_id: ID, code: "000000" }), env, d);
   assert.equal(bad.status, 403);
@@ -29,7 +30,7 @@ test("request emails a code; verify accepts it and returns a token send-alert ac
 test("code expires after two windows and is bound to the install", async () => {
   const d = mkDeps(); sent.length = 0;
   await V.handle(post({ action: "request", email: "a@b.com", install_id: ID }), env, d);
-  const code = sent[0].textContent.match(/\d{6}/)[0];
+  const code = sent[0].textContent.match(/\d{8}/)[0];
   const late = mkDeps(1_800_000_000_000 + 25 * 60_000);
   assert.equal((await V.handle(post({ action: "verify", email: "a@b.com", install_id: ID, code }), env, late)).status, 403);
   assert.equal((await V.handle(post({ action: "verify", email: "a@b.com", install_id: "AAAAAAAAAA", code }), env, d)).status, 403);
@@ -50,28 +51,79 @@ test("rate limits stop code spam", async () => {
   assert.deepEqual(r, [200, 200, 200, 429]);
 });
 
-test("verify is limited per email, so a new install ID per guess does not help", async () => {
+const ids = (n: number) => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 10; i++) { s = a[n % 32] + s; n = Math.floor(n / 32); } return s; };
+
+test("changing the install ID does not buy more guesses against one address", async () => {
   const d = mkDeps();
-  const ids = ["AAAAAAAAAA", "BBBBBBBBBB", "CCCCCCCCCC", "DDDDDDDDDD", "EEEEEEEEEE", "FFFFFFFFFF",
-    "GGGGGGGGGG", "HHHHHHHHHH", "JJJJJJJJJJ", "KKKKKKKKKK", "LLLLLLLLLL"];
-  const r = [];
-  for (const id of ids) r.push((await V.handle(post({ action: "verify", email: "victim@b.com", install_id: id, code: "123456" }), env, d)).status);
-  assert.equal(r.at(-1), 429);
-  assert.equal(r.filter((s) => s === 403).length, 10);
+  const r: number[] = [];
+  for (let i = 0; i < 40; i++) r.push((await V.handle(post({ action: "verify", email: "victim@b.com", install_id: ids(i), code: "00000000" }), env, d)).status);
+  assert.equal(r.filter((s) => s === 429).length, 30);
 });
 
-test("code requests are capped per caller IP across emails", async () => {
+const request = (i: number, ip?: string) => new Request("http://x", {
+  method: "POST", headers: ip ? { "x-forwarded-for": ip } : {},
+  body: JSON.stringify({ action: "request", email: `u${i}@b.com`, install_id: ids(i) }),
+});
+
+test("one network address cannot send codes to endless mailboxes", async () => {
   const d = mkDeps();
-  const r = [];
-  for (let i = 0; i < 7; i++) {
-    const req = new Request("http://x", { method: "POST", headers: { "x-forwarded-for": "1.2.3.4" },
-      body: JSON.stringify({ action: "request", email: `u${i}@b.com`, install_id: ID }) });
-    r.push((await V.handle(req, env, d)).status);
+  const r: number[] = [];
+  for (let i = 0; i < 12; i++) r.push((await V.handle(request(i, "203.0.113.9"), env, d)).status);
+  assert.equal(r.filter((s) => s === 429).length, 2);
+});
+
+test("all callers together cannot use up the day's mail quota with codes", async () => {
+  const d = mkDeps();
+  const r: number[] = [];
+  for (let i = 0; i < 105; i++) r.push((await V.handle(request(i), env, d)).status);
+  assert.equal(r.filter((s) => s === 200).length, 100);
+});
+
+// A stand-in for the database counters: it outlives the function instance.
+const sharedStore = () => {
+  const n = new Map<string, number>(), seen: string[] = [];
+  const store = async (key: string, max: number) => { seen.push(key); n.set(key, (n.get(key) ?? 0) + 1); return n.get(key)! <= max; };
+  return { store, seen };
+};
+
+test("stored counters still limit after an instance restarts, and hold no address", async () => {
+  const { store, seen } = sharedStore();
+  const r: number[] = [];
+  for (let i = 0; i < 12; i++) {
+    const d = { ...mkDeps(), store }; // a fresh instance each time: empty memory
+    r.push((await V.handle(post({ action: "verify", email: "victim@b.com", install_id: ids(i), code: "00000000" }), env, d)).status);
   }
-  assert.deepEqual(r, [200, 200, 200, 200, 200, 200, 429]);
+  assert.equal(r.filter((s) => s === 429).length, 2);
+  assert.ok(seen.every((k) => /^[0-9a-f]{64}$/.test(k)));
 });
 
-test("send-alert only attaches JPEG photos", async () => {
+test("if the counter database is down, the memory limits still work", async () => {
+  const d = { ...mkDeps(), store: async () => { throw new Error("down"); } };
+  const log = console.error; console.error = () => {};
+  try {
+    assert.equal(await limited(d, "s", [["k", 1, 3600]]), false);
+    assert.equal(await limited(d, "s", [["k", 1, 3600]]), true);
+  } finally { console.error = log; }
+});
+
+test("the store calls rate_hit with the project's secret key", async () => {
+  const calls: { url: string; init: any }[] = [];
+  const fetcher = (async (url: string, init: any) => { calls.push({ url, init }); return new Response("true"); }) as any;
+  const vars: Record<string, string> = { SUPABASE_URL: "https://p.supabase.co", SUPABASE_SECRET_KEYS: '{"default":"sb_secret_x"}' };
+  assert.equal(await dbStore((n) => vars[n], fetcher)!("hash", 3, 60), true);
+  assert.equal(calls[0].url, "https://p.supabase.co/rest/v1/rpc/rate_hit");
+  assert.equal(calls[0].init.headers.apikey, "sb_secret_x");
+  assert.equal(calls[0].init.headers.authorization, undefined);
+  assert.deepEqual(JSON.parse(calls[0].init.body), { p_key: "hash", p_max: 3, p_window: 60 });
+  assert.equal(dbStore(() => undefined), undefined);
+});
+
+test("send-alert takes only JPEG photos, survives a silly time and limits each address", async () => {
   const token = await V.tokenFor(env.HMAC_SECRET, "a@b.com", ID);
-  assert.equal((await S.handle(post({ email: "a@b.com", install_id: ID, token, photo_b64: "TVqQAAMAAAAEAAAA" }), env, mkDeps())).status, 400);
+  assert.equal((await S.handle(post({ email: "a@b.com", install_id: ID, token, photo_b64: "UEsDBBQA" }), env, mkDeps())).status, 400);
+  assert.equal((await S.handle(post({ email: "a@b.com", install_id: ID, token, ts: 1e20 }), env, mkDeps())).status, 200);
+  const d = mkDeps();
+  const r: number[] = [];
+  for (let i = 0; i < 32; i++) r.push((await S.handle(post({ email: "a@b.com", install_id: ids(i), token: await V.tokenFor(env.HMAC_SECRET, "a@b.com", ids(i)) }), env, d)).status);
+  assert.equal(r.filter((s) => s === 429).length, 2);
 });

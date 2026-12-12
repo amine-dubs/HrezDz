@@ -34,19 +34,16 @@
     <string name="k_invoice">Invoice</string>
     <string name="k_serial">Serial label</string>
     <string name="k_other">Other</string>
-    <string name="add_photo">Add photo</string>
     <string name="copy">Copy</string>
     <string name="copied">Copied</string>
     <string name="declaration">Theft declaration draft</string>
     <string name="copy_all">Copy IMEIs</string>
     <string name="stolen_title">Stolen phone</string>
     <string name="stolen_sub">Go through the steps in order. Tick each one when done.</string>
-    <string name="call_now">Call</string>
     <string name="police">Police</string>
     <string name="gendarmerie">Gendarmerie</string>
     <string name="your_imeis">Your IMEIs for the police</string>
     <string name="no_imeis">Save your phone in the Vault to see its IMEI here.</string>
-    <string name="steps_done">done</string>
     <string name="open_find">Open Find Hub</string>
     <string name="open_samsung">Open Samsung Find</string>
     <string name="check_title">Security checklist</string>
@@ -54,7 +51,7 @@
     <string name="more_title">More</string>
     <string name="language">Language</string>
     <string name="privacy_title">Privacy</string>
-    <string name="privacy_body">Everything stays on this phone. There is no account, no tracking and no background activity. Use this app only for your own phone.</string>
+    <string name="privacy_body">Your data stays on this phone unless you turn on email alerts. No account. Nothing runs until someone enters a wrong code. Ads come from Google AdMob, which has its own privacy rules. Use this app only for your own phone.</string>
     <string name="wipe">Delete all my data</string>
     <string name="wipe_confirm">Delete every saved phone, photo and tick on this device?</string>
     <string name="wiped">All data deleted.</string>
@@ -65,15 +62,14 @@
     <string name="d_when">Date and time of theft</string>
     <string name="d_where">Place of theft</string>
     <string name="d_what">What happened</string>
-    <string name="d_phone">Phone</string>
     <string name="print">Print / save PDF</string>
     <string name="need_decl">Fill in your name, the date and the place.</string>
     <string name="step_0_title">Stay safe, then lock the phone remotely</string>
     <string name="step_0_body">From another device, open Find Hub or Samsung Find and mark the phone as lost. Wipe it only if recovery is unlikely, because wiping stops location tracking.</string>
     <string name="step_1_title">Call for help if it is urgent</string>
-    <string name="step_1_body">Police 1548 or 17. Gendarmerie 1055.</string>
+    <string name="step_1_body">In Algeria: Police 1548 or 17, Gendarmerie 1055. In other countries, call your local emergency number.</string>
     <string name="step_2_title">Suspend the SIM</string>
-    <string name="step_2_body">Ask your operator (Mobilis, Djezzy or Ooredoo) to suspend the line so nobody can use it or your OTP codes. Operator hotline numbers are not verified yet: use your operator\'s official app or website.</string>
+    <string name="step_2_body">Ask your mobile operator (in Algeria: Mobilis, Djezzy or Ooredoo) to suspend the line so nobody can use it or your OTP codes. Use your operator\'s official app, website or shop.</string>
     <string name="step_3_title">File a complaint</string>
     <string name="step_3_body">Go to the police station or gendarmerie brigade with your ID, the IMEI and your proof of purchase (invoice).</string>
     <string name="step_4_title">Ask for the IMEI to be blacklisted</string>
@@ -135,8 +131,6 @@
     <string name="btn_allow">Allow</string>
     <string name="btn_open">Open</string>
     <string name="btn_remove">Remove</string>
-    <string name="status_on">On</string>
-    <string name="status_off">Off</string>
     <string name="disclosure_title">Device administrator</string>
     <string name="disclosure_body">Hrez will ask Android to make it a device administrator. It is used only to be told about failed unlock attempts. Hrez cannot see your password, lock the phone or erase it, and it has no hidden icon. You can remove it any time in Android settings.</string>
     <string name="btn_continue">Continue</string>
@@ -158,9 +152,9 @@
     <string name="close">Close</string>
     <string name="lang_system">System language</string>
     <string name="version">Version</string>
-    <string name="dialer_fail">No dialer app found.</string>
+    <string name="dialer_fail">No app on this phone can open this.</string>
     <string name="photo_fail">Could not save this photo.</string>
-    <string name="wipe_note">Removes saved phones, proof photos, intruder photos and settings from this phone.</string>
+    <string name="wipe_note">Removes saved phones, proof photos, intruder photos and settings from this phone. Premium time you already have stays.</string>
     <string name="prem_retry">Ad not available right now. Tap to retry</string>
     <string name="alarm_needs">The alarm needs Device admin turned on first (see the setup list below).</string>
     <string name="alarm_counts">Only complete wrong PINs, patterns or passwords count. A wrong fingerprint or face scan does not.</string>
@@ -194,7 +188,6 @@
     <string name="alarm_hint">No sound? Check the alarm volume is up, Do Not Disturb allows alarms, and Hrez has no battery restriction.</string>
     <string name="alarm_title">Thief alarm</string>
     <string name="alarm_sub">After 3 wrong attempts the phone sounds a siren and shouts \"thief\" in the voice you choose. It stops when the right code is entered, or after 2 minutes.</string>
-    <string name="alarm_test">Test alarm (6 seconds)</string>
     <string name="alarm_notif">Alarm: wrong code entered</string>
     <string name="prem_title">Premium</string>
     <string name="prem_on_until">Premium on until %1$s</string>
@@ -203,7 +196,6 @@
     <string name="prem_watch">Watch ad %1$d of %2$d</string>
     <string name="prem_loading">Loading ad…</string>
     <string name="prem_unlocked">Premium unlocked for 7 days</string>
-    <string name="prem_needed">Premium needed. Watch the ads above to turn this on.</string>
     <string name="activation_title">Activation code</string>
     <string name="activation_install_id">Your install ID</string>
     <string name="activation_hint">Paste your activation code</string>
@@ -215,10 +207,10 @@
     <string name="act_clock">Your phone\'s date or time looks wrong. Fix it, then try again.</string>
     <string name="privacy_options">Ad privacy options</string>
     <string name="em_title">Email alert</string>
-    <string name="em_sub">Each photo and its location is emailed to you. The server only passes it on and keeps nothing.</string>
+    <string name="em_sub">Each photo and its location is emailed to you. The server only passes it on and keeps no photo or location.</string>
     <string name="em_address">Your email address</string>
     <string name="em_send_code">Send code</string>
-    <string name="em_code">6-digit code from the email</string>
+    <string name="em_code">Code from the email</string>
     <string name="em_verify">Verify</string>
     <string name="em_verified">Alerts go to %1$s</string>
     <string name="em_change">Change</string>
@@ -232,8 +224,8 @@
     <string name="last_email">Last email</string>
     <string name="last_email_failed">Failed</string>
     <string name="app_name" translatable="false">Hrez</string>
-    <string name="feedback_title">Feedback and source code</string>
-    <string name="feedback_body">Found a bug or have an idea? Email us. Hrez is small and its code is public on GitHub, so anyone can check what it does.</string>
-    <string name="feedback_email">Email</string>
-    <string name="feedback_source">Source code</string>
+    <string name="emergency_note">These numbers are for Algeria. Elsewhere, call your local emergency number (112 works on many mobile phones).</string>
+    <string name="about_title">Feedback and source code</string>
+    <string name="about_body">Hrez is small and its source code is public, so anyone can check what it does. Found a bug or have an idea? Write to us.</string>
+    <string name="about_email">Email</string>
 </resources>

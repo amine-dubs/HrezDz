@@ -436,12 +436,12 @@ private fun EmailCard(tick: Int, rev: Int) {
             ) { Text(stringResource(R.string.em_send_code)) }
             if (codeSent) {
                 androidx.compose.material3.OutlinedTextField(
-                    code, { code = it.filter(Char::isDigit).take(6) }, label = { Text(stringResource(R.string.em_code)) }, singleLine = true,
+                    code, { code = it.filter(Char::isDigit).take(8) }, label = { Text(stringResource(R.string.em_code)) }, singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword),
                 )
                 Button(
-                    enabled = !busy && code.length == 6, modifier = Modifier.fillMaxWidth(),
+                    enabled = !busy && code.length >= 6, modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         busy = true
                         scope.launch {

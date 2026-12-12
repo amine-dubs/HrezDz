@@ -1,4 +1,6 @@
-// Relays one intruder alert to the owner's verified email. Stores NOTHING and logs no content.
+// Relays one intruder alert to the owner's verified email. Stores no address or content, only short-lived counters.
+import { dbStore, limited, type LimitDeps } from "../_shared/limit.ts";
+
 const enc = new TextEncoder();
 const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const INSTALL = /^[A-HJ-NP-Z2-9]{10}$/;
@@ -22,7 +24,7 @@ const T: Record<string, { subject: string; test: string; intro: string; when: st
 };
 
 export type Env = { HMAC_SECRET: string; BREVO_API_KEY: string; SENDER_EMAIL: string };
-export type Deps = { now: () => number; fetch: typeof fetch; hits: Map<string, number[]> };
+export type Deps = LimitDeps & { fetch: typeof fetch };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
 
 export async function handle(req: Request, env: Env, d: Deps): Promise<Response> {
@@ -35,20 +37,19 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
   const expected = await hmacHex(env.HMAC_SECRET, `t|${email}|${install}`);
   if (!same(expected, String(b.token ?? ""))) return json({ error: "token" }, 403);
 
-  const t = d.now();
-  const arr = (d.hits.get(install) ?? []).filter((x) => t - x < 3600_000);
-  if (arr.length >= 20) return json({ error: "rate" }, 429);
-  arr.push(t); d.hits.set(install, arr);
+  // Limited per install and per address: one person can hold tokens for many install IDs.
+  if (await limited(d, env.HMAC_SECRET, [[`s:${install}`, 20, 3600], [`se:${email}`, 30, 3600], [`sd:${email}`, 40, 86400]])) {
+    return json({ error: "rate" }, 429);
+  }
 
   const photo = typeof b.photo_b64 === "string" ? b.photo_b64 : "";
-  // Only a JPEG may be attached (base64 of a JPEG starts with "/9j/"), so the relay cannot carry other files.
-  if (photo.length > MAX_PHOTO_B64 || !/^[A-Za-z0-9+/=]*$/.test(photo) || (photo && !photo.startsWith("/9j/"))) {
-    return json({ error: "photo" }, 400);
-  }
+  // Only JPEG (base64 of FF D8 FF starts with /9j/), so the relay cannot be used to deliver other files.
+  if (photo.length > MAX_PHOTO_B64 || !/^[A-Za-z0-9+/=]*$/.test(photo) || (photo && !photo.startsWith("/9j/"))) return json({ error: "photo" }, 400);
   const tx = T[String(b.lang)] ?? T.en;
   const lat = Number(b.lat), lng = Number(b.lng);
   const hasLoc = Number.isFinite(lat) && Number.isFinite(lng) && b.lat != null && b.lng != null;
-  const ts = Number(b.ts) > 0 ? new Date(Number(b.ts) * 1000).toISOString().replace("T", " ").slice(0, 19) : "";
+  const secs = Number(b.ts);
+  const ts = secs > 0 && secs < 1e11 ? new Date(secs * 1000).toISOString().replace("T", " ").slice(0, 19) : "";
   const lines = b.test === true
     ? [tx.test]
     : [tx.intro, `${tx.when}: ${ts}`, hasLoc ? `${tx.where}: https://maps.google.com/?q=${lat},${lng}` : tx.none];
@@ -67,5 +68,5 @@ const D = (globalThis as any).Deno;
 if (D) {
   const hits = new Map<string, number[]>();
   D.serve((req: Request) =>
-    handle(req, { HMAC_SECRET: D.env.get("HMAC_SECRET")!, BREVO_API_KEY: D.env.get("BREVO_API_KEY")!, SENDER_EMAIL: D.env.get("SENDER_EMAIL")! }, { now: Date.now, fetch, hits }));
+    handle(req, { HMAC_SECRET: D.env.get("HMAC_SECRET")!, BREVO_API_KEY: D.env.get("BREVO_API_KEY")!, SENDER_EMAIL: D.env.get("SENDER_EMAIL")! }, { now: Date.now, fetch, hits, store: dbStore((n) => D.env.get(n)) }));
 }

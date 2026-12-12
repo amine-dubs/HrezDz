@@ -51,6 +51,7 @@ fun StolenTab() {
         Title(stringResource(R.string.stolen_title))
         Muted(stringResource(R.string.stolen_sub))
         Progress(done.size, STEPS.size)
+        Muted(stringResource(R.string.emergency_note))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("1548" to R.string.police, "17" to R.string.police, "1055" to R.string.gendarmerie).forEach { (num, label) ->
                 Button(

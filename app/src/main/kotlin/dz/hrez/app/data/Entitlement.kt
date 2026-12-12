@@ -129,5 +129,5 @@ object Entitlement {
         return r
     }
 
-    fun reset() { loaded = false; state = EntState() }
+    fun rewrite(c: Context) { ensure(c); save(c, state) }
 }

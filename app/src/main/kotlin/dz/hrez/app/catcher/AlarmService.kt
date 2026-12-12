@@ -102,6 +102,7 @@ class AlarmService : Service() {
         } else Prefs.alarmLog(this, "playing $id")
         Prefs.setAlarmResult(this, true, if (player == null) "beeps_only" else "")
         watchForUnlock()
+        if (oldVolume >= 0) keepLoud()
         handler.postDelayed({ shutDown() }, 120_000L)
         return START_NOT_STICKY
     }
@@ -119,6 +120,12 @@ class AlarmService : Service() {
             ContextCompat.registerReceiver(this, r, IntentFilter(Intent.ACTION_USER_PRESENT), ContextCompat.RECEIVER_NOT_EXPORTED)
             unlockWatcher = r
         }.onFailure { Prefs.alarmLog(this, "unlock watcher failed: " + it.javaClass.simpleName) }
+    }
+
+    /** A thief's first move is the volume button, so the alarm volume is put back to maximum while it sounds. */
+    private fun keepLoud() {
+        runCatching { audio?.let { it.setStreamVolume(AudioManager.STREAM_ALARM, it.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0) } }
+        handler.postDelayed({ keepLoud() }, 500)
     }
 
     private fun beep() {

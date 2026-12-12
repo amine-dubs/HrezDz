@@ -233,6 +233,8 @@ object Prefs {
         return id
     }
 
+    fun setInstallId(c: Context, v: String) = sp(c).edit().putString("installId", v).apply()
+
     fun lang(c: Context): String? = sp(c).getString("lang", null)
     fun setLang(c: Context, v: String?) = sp(c).edit().apply { if (v == null) remove("lang") else putString("lang", v) }.apply()
 
@@ -300,16 +302,19 @@ object Locales {
 }
 
 object Wipe {
+    /** Erases what the user entered and what the app collected. Premium and ad-free time stay, with the install ID they are tied to. */
     fun all(c: Context) {
+        Entitlement.load(c)
+        val installId = Prefs.installId(c)
         File(c.filesDir, "vault.enc").delete()
         File(c.filesDir, "mail.enc").delete()
-        File(c.filesDir, "ent.enc").delete()
         File(c.filesDir, "alarm_custom").delete()
-        Entitlement.reset()
         File(c.filesDir, "proof").deleteRecursively()
         File(c.filesDir, "intruders").deleteRecursively()
         c.cacheDir.deleteRecursively()
         Prefs.clear(c)
+        Prefs.setInstallId(c, installId)
         Crypto.deleteKey()
+        Entitlement.rewrite(c)  // the same entitlement, encrypted with a fresh key
     }
 }

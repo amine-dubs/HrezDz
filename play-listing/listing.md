@@ -21,14 +21,14 @@ PHONE VAULT (free)
 Save your IMEI and proof of purchase, encrypted on your phone, so you have them if you need to report a theft.
 
 STOLEN! GUIDE AND CHECKLIST (free)
-Step-by-step: who to call, what to block and what to prepare. Includes a printable declaration.
+Step-by-step: who to call, what to block and what to prepare. Includes a printable declaration. Emergency numbers shown are Algeria's.
 
-LIGHTWEIGHT
-No background service: Hrez wakes only when a wrong unlock code is typed, so it costs no battery. No account, works offline. The source code is public on GitHub.
+SMALL AND OPEN TO CHECK
+Only a few MB, and nothing runs until someone enters a wrong code. The source code is public, so anyone can check what Hrez does.
 
 PRIVACY
 - No account. No server stores your IMEI, photos or location.
-- The optional email alert sends a photo through an email delivery service and keeps nothing.
+- The optional email alert sends a photo through an email delivery service. Our server keeps no photo, location or address.
 - Device Administrator permission is used only to detect failed unlock attempts. Hrez cannot lock your phone or erase data.
 - Camera, location and notifications are used only for the intruder selfie. Ads are shown with Google AdMob.
 
@@ -54,14 +54,14 @@ COFFRE DU TÉLÉPHONE (gratuit)
 Enregistrez votre IMEI et votre preuve d'achat, chiffrés sur votre téléphone, pour déclarer un vol si besoin.
 
 GUIDE « VOLÉ ! » ET LISTE DE CONTRÔLE (gratuits)
-Pas à pas : qui appeler, quoi bloquer, quoi préparer. Déclaration imprimable incluse.
+Pas à pas : qui appeler, quoi bloquer, quoi préparer. Déclaration imprimable incluse. Les numéros d'urgence affichés sont ceux de l'Algérie.
 
-LÉGÈRE
-Aucun service en arrière-plan : Hrez ne se réveille que lorsqu'un mauvais code est saisi, donc aucune consommation de batterie. Sans compte, fonctionne hors ligne. Le code source est public sur GitHub.
+LÉGER ET VÉRIFIABLE
+Seulement quelques Mo, et rien ne tourne tant que personne ne saisit un mauvais code. Le code source est public : chacun peut vérifier ce que fait Hrez.
 
 CONFIDENTIALITÉ
 - Pas de compte. Aucun serveur ne stocke votre IMEI, vos photos ou votre position.
-- L'alerte e-mail facultative envoie une photo via un service d'envoi d'e-mails sans rien conserver.
+- L'alerte e-mail facultative envoie une photo via un service d'envoi d'e-mails. Notre serveur ne conserve ni photo, ni position, ni adresse.
 - L'autorisation d'administrateur de l'appareil sert uniquement à détecter les échecs de déverrouillage. Hrez ne peut ni verrouiller votre téléphone ni effacer ses données.
 - Caméra, position et notifications servent uniquement à la photo de l'intrus. Les pubs viennent de Google AdMob.
 
@@ -87,14 +87,14 @@ Disponible en English, Français et العربية.
 احفظ رقم IMEI وإثبات الشراء مشفّرين على هاتفك لتستعملهما عند التبليغ عن السرقة.
 
 دليل «سُرق!» وقائمة المراجعة (مجانيان)
-خطوات واضحة: بمن تتصل، وما الذي تحظره، وما الذي تجهّزه. مع تصريح قابل للطباعة.
+خطوات واضحة: بمن تتصل، وما الذي تحظره، وما الذي تجهّزه. مع تصريح قابل للطباعة. أرقام النجدة المعروضة خاصة بالجزائر.
 
-خفيف
-لا خدمة تعمل في الخلفية: حرز لا يستيقظ إلا عند إدخال رمز فتح خاطئ، فلا يستهلك البطارية. بدون حساب ويعمل دون إنترنت. الشيفرة المصدرية منشورة على GitHub.
+خفيف ويمكن التحقق منه
+بضعة ميغابايت فقط، ولا يعمل أي شيء ما لم يُدخل أحد رمزاً خاطئاً. الشيفرة المصدرية منشورة، فيمكن لأي شخص التحقق مما يفعله حرز.
 
 الخصوصية
 - لا حساب ولا خادم يخزّن IMEI أو صورك أو موقعك.
-- تنبيه البريد الاختياري يرسل الصورة عبر خدمة إرسال بريد دون أن يحتفظ بها.
+- تنبيه البريد الاختياري يرسل الصورة عبر خدمة إرسال بريد. خادمنا لا يحتفظ بأي صورة أو موقع أو عنوان.
 - صلاحية مشرف الجهاز تُستعمل فقط لرصد محاولات الفتح الفاشلة. حرز لا يستطيع قفل هاتفك ولا مسح بياناته.
 - الكاميرا والموقع والإشعارات لصورة المتسلل فقط. الإعلانات من Google AdMob.
 

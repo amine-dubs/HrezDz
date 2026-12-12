@@ -16,32 +16,28 @@ Supabase project (tables, edge functions, security advisor). Nothing was changed
 
 ## Findings
 
-| # | Severity | Finding | Where | Status |
-|---|----------|---------|-------|--------|
-| 1 | High | Anyone could make the relay send verification emails to many addresses. Limits were in memory and keyed only on values the caller chooses, so a script could use up the Brevo daily quota. Real intruder alerts then fail for every user, and Brevo may suspend the sender for spam. | `supabase/functions/verify-email/index.ts` | Reduced: per-IP limit and a per-instance cap of 30 code emails an hour. Still needs a persistent counter (see below). |
-| 2 | High | The 6-digit code could be guessed without limit, because the verify limit was per install ID and the caller picks the ID (a new ID per guess). No code request is even needed. A guessed token lets anyone send emails with an attached file to the victim's address from the Hrez sender. | `verify-email/index.ts`, `send-alert/index.ts` | Reduced: verify is also limited per email and per IP, and send-alert only attaches JPEGs. Persistent limits still needed. |
-| 3 | Medium | A release build silently uses the debug key when `owner-keys/keystore.properties` is missing, so a website APK could ship with the wrong key and later updates would not install over it. | `app/build.gradle.kts` (signingConfig fallback) | Open: make release builds fail without the keystore. |
-| 4 | Medium | No app lock. Anyone holding the unlocked phone can open Hrez, turn off the alarm and photos, delete intruder photos or wipe everything. | `ui/CatchTab.kt`, `ui/MoreTab.kt` | Open: ask for the screen lock (BiometricPrompt with device credential) before those actions. |
-| 5 | Low | Premium and the ad reward are decided on the phone, so a rooted user can fake them. Accepted trade-off in `docs/decisions.md`. Side effect: if the phone's clock was once set into the future and then corrected, premium (paid ad-free too) stays locked until real time catches up. | `data/Entitlement.kt` | Open: consider not locking `adFreeUntil` on clock rollback, only the trial. |
-| 6 | Low | Plain HTTP was allowed on Android 8.0 and 8.1 (minSdk 26). | `AndroidManifest.xml` | Fixed: network security config, HTTPS only. |
-| 7 | Low | On Android 12+, `allowBackup="false"` does not stop phone-to-phone transfer. The install ID would be copied while the used-code list (encrypted) would not, so one activation code could be redeemed twice. | `AndroidManifest.xml` | Fixed: `data_extraction_rules.xml` excludes everything. |
-| 8 | Low | The email token never expires; the only way to revoke tokens is to change `HMAC_SECRET`, which revokes all of them. | `verify-email/index.ts` | Open, acceptable for now. |
-| 9 | Info | A proof photo taken with the camera sits unencrypted in the cache for a moment before it is compressed and encrypted. | `ui/VaultTab.kt` | Acceptable; deleted right after. |
+Status after the follow-up work the same day.
 
-### Persistent rate limits (findings 1 and 2)
-Edge function instances are short-lived, so in-memory counters reset often. To make the limits hold:
-1. Keep a small table of `sha256(key)` and counts per hour (no emails stored in clear), written by the functions with the
-   service role, with row-level security on and no policies for `anon`. Or use a hosted counter such as Upstash Redis.
-2. Set a daily cap for code emails well below the Brevo daily quota, so alerts always have room.
-3. Turn on Brevo's notification for unusual sending volume.
+| # | Severity | Finding | Status |
+|---|----------|---------|--------|
+| 1 | High | Anyone could use up the daily mail quota with code emails: limits were in memory and keyed on values the caller chooses. | Fixed and deployed: limits per address, network address and install, a cap of 100 code emails a day, counters kept in Postgres. |
+| 2 | High | Unlimited guesses at the 6-digit code by sending a new install ID each time; a guessed token could send mail to the victim. | Fixed and deployed: 10 guesses an hour per address, 8-digit codes, JPEG attachments only, daily cap per address. |
+| 3 | Medium | A release build used the debug key when the keystore was missing. | Fixed: the output is left unsigned. |
+| 4 | Medium | No app lock: anyone holding the unlocked phone can open Hrez, turn the alarm off, delete photos or erase. | Open: ask for the screen lock before those actions. |
+| 5 | Medium | A proof photo could stay unencrypted in the cache, and be lost, if the screen was recreated while the camera was open. | Fixed: screen state is saved, leftovers are removed at start. |
+| 6 | Medium | A thief could turn the alarm down with the volume button. | Fixed: volume is put back to maximum while it sounds. |
+| 7 | Low | Plain HTTP was allowed on Android 8.0 and 8.1. | Fixed: network security config, HTTPS only. |
+| 8 | Low | Android 12+ device transfer copied the install ID, so one code could be redeemed twice. | Fixed: nothing is backed up or transferred. |
+| 9 | Low | "Erase everything" also erased a paid ad-free period. | Fixed: Premium time and its install ID are kept. |
+| 10 | Low | The test-device id of the developer's phone was built into release files. | Fixed: only with `-PtestAds=true`. |
+| 11 | Low | Premium is decided on the phone, so a rooted phone can fake it. A clock set ahead and then corrected locks Premium until real time catches up. | Accepted (see `docs/decisions.md`). |
+| 12 | Low | The email token never expires; changing `HMAC_SECRET` revokes all tokens. | Accepted for now. |
+| 13 | Info | Commits show the author's personal email address publicly. | Open: use a GitHub no-reply address for new commits. |
 
 ## Release checklist
-1. **Target API level (blocker for Play).** `targetSdk = 34`. Since 31 August 2026 Google Play requires new apps to target
-   Android 16 (API 36). Raise `compileSdk` and `targetSdk` to 36 and retest the camera service, alarm service and
-   exact alarms on a real phone.
-2. Redeploy `verify-email` and `send-alert` after merging (the live ones are version 1, without these fixes).
-3. License: kept as source-available (owner's choice, 12 December 2026). Wording says the code is public on GitHub, never "open source".
-4. Fix finding 3 before building the website APK; back up `owner-keys/` (activation key and keystore).
+1. Test the API 36 build on a real phone: intruder photo, thief alarm with the app closed, proof photo while rotating.
+2. License stays source-available (owner's choice). Wording says the source code is public, never "open source".
+3. The Play build has no activation-code box; codes work only in the website APK.
+4. Back up `owner-keys/` (activation key and keystore).
 5. Set real AdMob ids in `local.properties`; builds use Google test ads until then.
 6. Host `website/privacy.html` and fill in Play Data Safety as `docs/OWNER.md` describes.
-7. Build was not run in this review (no Android SDK here): run `gradle :app:assembleDirectDebug` and the unit tests.

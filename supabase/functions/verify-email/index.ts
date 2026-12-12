@@ -1,12 +1,14 @@
-// Confirms that a user controls an email address. Stores NOTHING.
-// code  = 6 digits derived from HMAC(secret, email|install|10-minute window)
+// Confirms that a user controls an email address. Stores no address, only short-lived counters (see _shared/limit.ts).
+// code  = 8 digits derived from HMAC(secret, email|install|10-minute window)
 // token = HMAC(secret, email|install), returned only after the right code; send-alert checks it.
+import { dbStore, limited, type LimitDeps, type Rule } from "../_shared/limit.ts";
+
 const enc = new TextEncoder();
+// Code emails a day, for everyone together: well under the mail quota, so intruder alerts always have room.
+const CODES_PER_DAY = 100;
 const WINDOW = 10 * 60 * 1000;
 const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const INSTALL = /^[A-HJ-NP-Z2-9]{10}$/;
-// Keeps code emails from using up the daily email quota that the intruder alerts need.
-const MAX_CODES_PER_HOUR = 30;
 
 export async function hmacHex(secret: string, msg: string): Promise<string> {
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -15,7 +17,7 @@ export async function hmacHex(secret: string, msg: string): Promise<string> {
 }
 export async function codeFor(secret: string, email: string, install: string, win: number) {
   const h = await hmacHex(secret, `c|${email}|${install}|${win}`);
-  return (parseInt(h.slice(0, 8), 16) % 1_000_000).toString().padStart(6, "0");
+  return (parseInt(h.slice(0, 12), 16) % 100_000_000).toString().padStart(8, "0");
 }
 export const tokenFor = (secret: string, email: string, install: string) => hmacHex(secret, `t|${email}|${install}`);
 
@@ -26,14 +28,10 @@ const TEXT: Record<string, { subject: string; body: (c: string) => string }> = {
 };
 
 export type Env = { HMAC_SECRET: string; BREVO_API_KEY: string; SENDER_EMAIL: string };
-export type Deps = { now: () => number; fetch: typeof fetch; hits: Map<string, number[]> };
+export type Deps = LimitDeps & { fetch: typeof fetch };
 
-function limited(d: Deps, key: string, max: number, per: number) {
-  const t = d.now();
-  const arr = (d.hits.get(key) ?? []).filter((x) => t - x < per);
-  if (arr.length >= max) { d.hits.set(key, arr); return true; }
-  arr.push(t); d.hits.set(key, arr); return false;
-}
+// The caller's network address, used only for an in-memory rate limit. The install ID is chosen by the caller, so it cannot be the only limit.
+const ipOf = (req: Request) => req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
 
 export async function handle(req: Request, env: Env, d: Deps): Promise<Response> {
@@ -44,14 +42,12 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
   const install = String(b.install_id ?? "");
   if (!EMAIL.test(email) || email.length > 254 || !INSTALL.test(install)) return json({ error: "input" }, 400);
   const win = Math.floor(d.now() / WINDOW);
-
-  // Limits live in memory on one instance only, so they slow abuse down but are not a hard cap.
-  // The caller picks the install ID, so every limit that matters is also keyed on the email or the caller's IP.
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  const ip = ipOf(req);
 
   if (b.action === "request") {
-    if (limited(d, `e:${email}`, 3, 3600_000) || limited(d, `i:${install}`, 6, 3600_000) ||
-        limited(d, `ip:${ip}`, 6, 3600_000) || limited(d, "all", MAX_CODES_PER_HOUR, 3600_000)) return json({ error: "rate" }, 429);
+    const rules: Rule[] = [[`e:${email}`, 3, 3600], [`i:${install}`, 6, 3600], ["codes", CODES_PER_DAY, 86400]];
+    if (ip) rules.unshift([`pr:${ip}`, 10, 3600]);
+    if (await limited(d, env.HMAC_SECRET, rules)) return json({ error: "rate" }, 429);
     const lang = TEXT[String(b.lang)] ? String(b.lang) : "en";
     const code = await codeFor(env.HMAC_SECRET, email, install, win);
     const r = await d.fetch("https://api.brevo.com/v3/smtp/email", {
@@ -64,9 +60,10 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
   }
 
   if (b.action === "verify") {
-    // Keyed on the email too: otherwise a new install ID per guess gives unlimited tries at the 6-digit code.
-    if (limited(d, `v:${install}`, 10, 3600_000) || limited(d, `ve:${email}`, 10, 3600_000) ||
-        limited(d, `vip:${ip}`, 20, 3600_000)) return json({ error: "rate" }, 429);
+    // Limited per address as well: the caller picks the install ID, so a new one per guess must not help.
+    const rules: Rule[] = [[`ve:${email}`, 10, 3600], [`v:${install}`, 10, 3600]];
+    if (ip) rules.unshift([`pv:${ip}`, 60, 3600]);
+    if (await limited(d, env.HMAC_SECRET, rules)) return json({ error: "rate" }, 429);
     const given = String(b.code ?? "");
     const ok = (await codeFor(env.HMAC_SECRET, email, install, win)) === given || (await codeFor(env.HMAC_SECRET, email, install, win - 1)) === given;
     if (!ok) return json({ error: "code" }, 403);
@@ -80,5 +77,5 @@ const D = (globalThis as any).Deno;
 if (D) {
   const hits = new Map<string, number[]>();
   D.serve((req: Request) =>
-    handle(req, { HMAC_SECRET: D.env.get("HMAC_SECRET")!, BREVO_API_KEY: D.env.get("BREVO_API_KEY")!, SENDER_EMAIL: D.env.get("SENDER_EMAIL")! }, { now: Date.now, fetch, hits }));
+    handle(req, { HMAC_SECRET: D.env.get("HMAC_SECRET")!, BREVO_API_KEY: D.env.get("BREVO_API_KEY")!, SENDER_EMAIL: D.env.get("SENDER_EMAIL")! }, { now: Date.now, fetch, hits, store: dbStore((n) => D.env.get(n)) }));
 }
