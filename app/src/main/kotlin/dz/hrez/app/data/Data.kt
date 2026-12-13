@@ -184,6 +184,20 @@ object Images {
         return out
     }
 
+    /** The largest power-of-two sample that keeps the long side at least [minSide] pixels (1 = full size). */
+    fun sampleFor(longSide: Int, minSide: Int): Int {
+        var s = 1
+        while (minSide > 0 && longSide / (s * 2) >= minSide) s *= 2
+        return s
+    }
+
+    /** Decodes no bigger than needed for a [minSide]-pixel copy, so a 32 MP front camera does not run out of memory. */
+    fun decodeAtLeast(bytes: ByteArray, minSide: Int, rotation: Int = 0): Bitmap? {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+        return decode(bytes, sampleFor(maxOf(o.outWidth, o.outHeight), minSide), rotation)
+    }
+
     fun decode(bytes: ByteArray, sample: Int = 1, rotation: Int = 0): Bitmap? {
         val b = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
             ?: return null

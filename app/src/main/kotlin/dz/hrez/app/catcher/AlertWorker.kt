@@ -33,7 +33,9 @@ class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
         val item = IntruderStore(c).list().firstOrNull { it.ts == ts } ?: return Result.failure()
         return try {
             val lang = Prefs.lang(c) ?: java.util.Locale.getDefault().language
-            Relay.sendAlert(v, Prefs.installId(c), lang, item.ts, item.lat, item.lng, jpegFor(item))
+            // A photo that cannot be read must not block the alert: time and location still go out.
+            val photo = try { jpegFor(item) } catch (e: Exception) { null } catch (e: OutOfMemoryError) { null }
+            Relay.sendAlert(v, Prefs.installId(c), lang, item.ts, item.lat, item.lng, photo)
             Prefs.setMailResult(c, true)
             Result.success()
         } catch (e: RelayException) {
@@ -47,7 +49,7 @@ class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
 
     /** Applies the camera rotation so the photo is upright in the email, and keeps it small. */
     private fun jpegFor(i: Intruder): ByteArray {
-        val bmp = Images.decode(IntruderStore(applicationContext).read(i), sample = 1, rotation = i.rotation) ?: error("decode")
+        val bmp = Images.decodeAtLeast(IntruderStore(applicationContext).read(i), 1280, rotation = i.rotation) ?: error("decode")
         val scale = minOf(1f, 1280f / maxOf(bmp.width, bmp.height))
         val small = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true) else bmp
         return ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
