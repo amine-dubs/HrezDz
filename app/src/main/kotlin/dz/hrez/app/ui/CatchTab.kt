@@ -128,6 +128,8 @@ fun CatchTab() {
         store.list().firstOrNull { it.ts == photoToDelete }?.let(store::delete)
         viewing = null; rev++
     }
+    // The whole sound list is behind the lock: choosing a silent file would mute the alarm.
+    val openSounds = rememberLockGate { showSounds = true }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Title(stringResource(R.string.catch_title))
@@ -180,7 +182,7 @@ fun CatchTab() {
                 Muted(stringResource(R.string.alarm_current))
                 Text(stringResource(AlarmSounds.builtIn.firstOrNull { it.id == sound }?.label ?: R.string.snd_custom), fontWeight = FontWeight.SemiBold)
             }
-            OutlinedButton(onClick = { showSounds = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.alarm_pick)) }
+            OutlinedButton(onClick = openSounds, Modifier.fillMaxWidth()) { Text(stringResource(R.string.alarm_pick)) }
             var details by remember { mutableStateOf(false) }
             Row(Modifier.fillMaxWidth().clickable { details = !details }, verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.alarm_details), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -407,6 +409,8 @@ private fun EmailCard(tick: Int, rev: Int) {
     var mailRev by remember { mutableIntStateOf(0) }
     val last = remember(tick, rev, mailRev) { P2.mailResult(ctx) }
     val installId = remember { P2.installId(ctx) }
+    // Removing the address would stop the alerts reaching the owner.
+    val changeEmail = rememberLockGate { AlertStore.clear(ctx); verified = null; codeSent = false; code = "" }
     val lang = remember { P2.lang(ctx) ?: java.util.Locale.getDefault().language }
     fun toast(id: Int) = android.widget.Toast.makeText(ctx, id, android.widget.Toast.LENGTH_LONG).show()
 
@@ -430,7 +434,7 @@ private fun EmailCard(tick: Int, rev: Int) {
                     },
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.em_test)) }
-                OutlinedButton(onClick = { AlertStore.clear(ctx); verified = null; codeSent = false; code = "" }) { Text(stringResource(R.string.em_change)) }
+                OutlinedButton(onClick = changeEmail) { Text(stringResource(R.string.em_change)) }
             }
         } else {
             androidx.compose.material3.OutlinedTextField(
