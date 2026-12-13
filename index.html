@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hrez – Download for Android</title>
+<meta name="description" content="Hrez is an anti-theft app for Android: thief alarm, intruder photo and IMEI vault. Download the APK. English, Français, العربية.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<script>
+// Pick the language before the page draws: #fr or #ar in the address, then the last choice, then the phone's language.
+// Without JavaScript all three languages show, one after the other.
+(function () {
+  var all = ['en', 'fr', 'ar'], pick = location.hash.slice(1);
+  if (all.indexOf(pick) < 0) { try { pick = localStorage.getItem('lang'); } catch (e) {} }
+  if (all.indexOf(pick) < 0) {
+    pick = (navigator.languages || [navigator.language || 'en'])
+      .map(function (l) { return l.slice(0, 2); })
+      .filter(function (l) { return all.indexOf(l) >= 0; })[0] || 'en';
+  }
+  var root = document.documentElement;
+  root.lang = pick;
+  root.dir = pick === 'ar' ? 'rtl' : 'ltr';
+  root.className = 'js';
+})();
+</script>
+<style>
+:root{
+  --green:#10261F; --amber:#E8A33D; --paper:#F6F1E7; --ink:#17211D;
+  --card:#FFFDF8; --line:#DDD3C0; --link:#0B5A44;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --paper:#0D1613; --ink:#E9E4D8; --card:#13211C; --line:#2A3F36; --link:#F0B45A; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic",sans-serif;overflow-wrap:break-word}
+[lang="ar"]{line-height:1.85}
+.wrap{max-width:40rem;margin-inline:auto;padding-inline:1.25rem}
+a{color:var(--link);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+html.js[lang="en"] [data-l]:not([data-l="en"]),
+html.js[lang="fr"] [data-l]:not([data-l="fr"]),
+html.js[lang="ar"] [data-l]:not([data-l="ar"]),
+html:not(.js) .langs{display:none}
+
+/* Top of the page: what it is, and the file */
+.hero{background:var(--green);color:#F6F1E7;padding-block:1rem 2rem;border-block-end:4px solid var(--amber)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1rem}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.25rem}
+.brand img{display:block;border-radius:11px;border:1px solid #2F4B41}
+.langs{display:flex;gap:.25rem}
+.langs button{font:inherit;font-size:.95rem;line-height:1.3;color:inherit;background:none;border:1px solid transparent;border-radius:999px;padding:.4rem .7rem;min-height:2.5rem;cursor:pointer}
+.langs button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+h1{font-size:clamp(1.9rem,8.5vw,2.75rem);line-height:1.12;letter-spacing:-.02em;margin:1.75rem 0 .75rem;text-wrap:balance}
+h1[lang="ar"]{line-height:1.4;letter-spacing:0}
+.lead{margin:0 0 1.5rem;color:#D5DDD8}
+
+/* Download block. Green on green with one amber button. */
+.get{display:block;text-align:center;background:var(--amber);color:var(--green);font-weight:800;text-decoration:none;border-radius:14px;padding:.95rem 1rem}
+.soon{margin:0;border:2px dashed var(--amber);border-radius:14px;padding:.85rem 1rem}
+.release[data-released="no"] .get,
+.release[data-released="yes"] .soon{display:none}
+.note{margin:.85rem 0 0;font-size:.95rem;color:#D5DDD8}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:.15rem 1rem;margin:1.25rem 0 0;font-size:.95rem}
+.facts dt{color:#A9BAB2}
+.facts dd{margin:0}
+.sha{display:block;font:.82rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all;background:#0A1914;border:1px solid #2F4B41;border-radius:10px;padding:.6rem .75rem;margin-block-start:.35rem;user-select:all}
+.release[data-released="no"] .hash{display:none}
+
+/* Body */
+main{padding-block:.5rem 2rem}
+h2{font-size:1.4rem;line-height:1.3;margin:2.5rem 0 1rem}
+p,ul,ol,dl{margin:0 0 1rem}
+ul{padding-inline-start:1.25rem}
+li{margin-block-end:.4rem}
+b{font-weight:700}
+
+/* Install steps, numbered inside the eight-pointed star from the logo */
+.steps{list-style:none;padding:0;counter-reset:step}
+.steps li{counter-increment:step;position:relative;padding-inline-start:3.4rem;margin-block-end:1.4rem;min-height:2.6rem}
+.steps li::before{content:counter(step);position:absolute;inset-inline-start:0;inset-block-start:0;width:2.6rem;height:2.6rem;display:grid;place-items:center;background:var(--amber);color:var(--green);font-weight:800;line-height:1;
+  clip-path:polygon(50% 0,64.6% 14.6%,85.4% 14.6%,85.4% 35.4%,100% 50%,85.4% 64.6%,85.4% 85.4%,64.6% 85.4%,50% 100%,35.4% 85.4%,14.6% 85.4%,14.6% 64.6%,0 50%,14.6% 35.4%,14.6% 14.6%,35.4% 14.6%)}
+.steps h3{font-size:1.1rem;line-height:1.4;margin:0 0 .25rem;padding-block-start:.55rem}
+.steps p{margin:0 0 .5rem}
+
+.blocked{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--amber);border-radius:12px;padding:1rem 1.1rem;margin-block:1.5rem}
+.blocked h3{font-size:1.1rem;line-height:1.4;margin:0 0 .4rem}
+.blocked p:last-child{margin:0}
+
+.asks dt{font-weight:700}
+.asks dd{margin:0 0 .85rem}
+
+details{border-block:1px solid var(--line);padding-block:.25rem;margin-block:2.5rem 0}
+details + details{border-block-start:0;margin-block-start:0}
+summary{cursor:pointer;font-weight:700;padding-block:.75rem}
+pre{direction:ltr;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.7rem .85rem;margin:0 0 1rem;overflow-x:auto;font:.85rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+
+footer{background:var(--green);color:#F6F1E7;padding-block:1.75rem 2.25rem}
+footer a{color:var(--amber)}
+footer h2{margin:0 0 .5rem;font-size:1.2rem}
+.contacts{list-style:none;padding:0;margin:0}
+.contacts li{margin:0;padding-block:.3rem}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><img src="logo.svg" width="44" height="44" alt=""><span><bdi>Hrez</bdi> <bdi lang="ar">حرز</bdi></span></div>
+      <nav class="langs" aria-label="Language / Langue / اللغة">
+        <button type="button" lang="en" data-set="en">English</button>
+        <button type="button" lang="fr" data-set="fr">Français</button>
+        <button type="button" lang="ar" data-set="ar">العربية</button>
+      </nav>
+    </div>
+
+    <h1 data-l="en" lang="en" dir="ltr">Three wrong codes, and your phone shouts “thief”</h1>
+    <h1 data-l="fr" lang="fr" dir="ltr">Trois mauvais codes, et votre téléphone crie «&nbsp;voleur&nbsp;»</h1>
+    <h1 data-l="ar" lang="ar" dir="rtl">ثلاثة رموز خاطئة، فيصرخ هاتفك «سارق»</h1>
+
+    <p class="lead" data-l="en" lang="en" dir="ltr">Hrez is a small anti-theft app for Android. It can also photograph whoever is trying to unlock your phone, and keeps your IMEI ready for a police report.</p>
+    <p class="lead" data-l="fr" lang="fr" dir="ltr">Hrez est une petite application antivol pour Android. Elle peut aussi photographier la personne qui essaie de déverrouiller votre téléphone, et garde votre IMEI prêt pour une déclaration à la police.</p>
+    <p class="lead" data-l="ar" lang="ar" dir="rtl"><bdi>Hrez</bdi> تطبيق صغير لأندرويد ضد السرقة. يمكنه أيضاً تصوير من يحاول فتح هاتفك، ويحفظ رقم <bdi>IMEI</bdi> جاهزاً للتبليغ لدى الشرطة.</p>
+
+    <!--
+      RELEASE, only after the phone test has passed. This block is the only place to edit.
+      1. On GitHub, publish a release and attach dist/Hrez-direct.apk (keep that exact file name).
+      2. Get the hash in PowerShell:  (Get-FileHash dist\Hrez-direct.apk).Hash.ToLower()
+      3. Below: paste it between the <code class="sha"> tags, check the version and size,
+         then change data-released="no" to data-released="yes".
+    -->
+    <div class="release" data-released="no">
+      <a class="get" href="https://github.com/amine-dubs/HrezDz/releases/latest/download/Hrez-direct.apk">
+        <span data-l="en" lang="en">Download Hrez (APK)</span>
+        <span data-l="fr" lang="fr">Télécharger Hrez (APK)</span>
+        <span data-l="ar" lang="ar" dir="rtl">تنزيل <bdi>Hrez</bdi> (ملف <bdi>APK</bdi>)</span>
+      </a>
+      <p class="soon">
+        <span data-l="en" lang="en">The download is not open yet. The file will appear here when it is released.</span>
+        <span data-l="fr" lang="fr">Le téléchargement n’est pas encore ouvert. Le fichier apparaîtra ici à sa publication.</span>
+        <span data-l="ar" lang="ar" dir="rtl">التنزيل غير متاح بعد. سيظهر الملف هنا عند نشره.</span>
+      </p>
+
+      <p class="note" data-l="en" lang="en" dir="ltr">Free, with ads. Watching 3 short ads unlocks the thief alarm, the intruder photo and the email alert for 7 days.</p>
+      <p class="note" data-l="fr" lang="fr" dir="ltr">Gratuit, avec publicités. Regarder 3 courtes publicités débloque pendant 7 jours l’alarme anti-voleur, la photo de l’intrus et l’alerte e-mail.</p>
+      <p class="note" data-l="ar" lang="ar" dir="rtl">مجاني مع إعلانات. مشاهدة 3 إعلانات قصيرة تفتح لمدة 7 أيام إنذار السارق وصورة المتسلل وتنبيه البريد.</p>
+
+      <dl class="facts">
+        <dt><span data-l="en" lang="en">Version</span><span data-l="fr" lang="fr">Version</span><span data-l="ar" lang="ar">الإصدار</span></dt>
+        <dd><bdi dir="ltr">0.2.0</bdi></dd>
+        <dt><span data-l="en" lang="en">Size</span><span data-l="fr" lang="fr">Taille</span><span data-l="ar" lang="ar">الحجم</span></dt>
+        <dd><span data-l="en" lang="en">4.3 MB</span><span data-l="fr" lang="fr">4,3 Mo</span><span data-l="ar" lang="ar">4.3 ميغابايت</span></dd>
+        <dt><span data-l="en" lang="en">Needs</span><span data-l="fr" lang="fr">Requis</span><span data-l="ar" lang="ar">يتطلب</span></dt>
+        <dd><span data-l="en" lang="en">Android 8.0 or later</span><span data-l="fr" lang="fr">Android 8.0 ou plus récent</span><span data-l="ar" lang="ar" dir="rtl">أندرويد 8.0 أو أحدث</span></dd>
+      </dl>
+
+      <div class="hash">
+        <p class="note">
+          <span data-l="en" lang="en"><bdi>SHA-256</bdi> of the file</span>
+          <span data-l="fr" lang="fr"><bdi>SHA-256</bdi> du fichier</span>
+          <span data-l="ar" lang="ar" dir="rtl">بصمة <bdi>SHA-256</bdi> للملف</span>
+        </p>
+        <code class="sha" dir="ltr"></code>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- English -->
+<article data-l="en" lang="en" dir="ltr">
+  <h2>Install it</h2>
+  <p>This file does not come from an app store, so Android asks you to allow it once. Do this on the phone you want to protect.</p>
+  <ol class="steps">
+    <li>
+      <h3>Download the file</h3>
+      <p>Tap the download button above. If your browser warns that this type of file can be harmful, choose <b>Download anyway</b>.</p>
+    </li>
+    <li>
+      <h3>Allow your browser to install it</h3>
+      <p>Open <b>Hrez-direct.apk</b>. Android says your phone may not install unknown apps from this source. Tap <b>Settings</b>, turn on <b>Allow from this source</b>, then go back.</p>
+    </li>
+    <li>
+      <h3>Install</h3>
+      <p>Tap <b>Install</b>. If Play Protect offers to scan the app, let it. If it shows a warning, read it, and continue (<b>More details</b>, then <b>Install anyway</b>) only if you downloaded the file from this page.</p>
+    </li>
+    <li>
+      <h3>Close the door again</h3>
+      <p>Go back to the same setting and turn <b>Allow from this source</b> off.</p>
+    </li>
+    <li>
+      <h3>Set up Hrez</h3>
+      <p>Open Hrez and go to the <b>Catch</b> tab. Unlock Premium with the 3 short ads, go through the <b>Setup</b> list, then turn on the thief alarm and the intruder photo. Then lock your phone and enter 3 wrong codes to check that it works.</p>
+    </li>
+  </ol>
+  <p>Names of menus differ a little from one phone to another.</p>
+
+  <div class="blocked">
+    <h3>If Android says “Restricted setting”</h3>
+    <p>Android 13 and later can block some settings for an app installed from a file. Try the setting once, then open <b>Settings › Apps › Hrez</b>, tap <b>More (⋮)</b>, choose <b>Allow restricted settings</b>, and try the setting again.</p>
+  </div>
+  <div class="blocked">
+    <h3>If a Samsung phone blocks the install</h3>
+    <p><b>Auto Blocker</b> can stop apps from outside the stores. Turn it off in <b>Settings › Security and privacy › Auto Blocker</b>, install, then turn it back on.</p>
+  </div>
+
+  <h2>What Hrez does</h2>
+  <ul>
+    <li><b>Thief alarm:</b> after 3 wrong attempts, a siren and a voice shouting “thief”. It stops when the right code is entered, or after 2 minutes.</li>
+    <li><b>Intruder photo:</b> the front camera takes a photo and notes the location. You can also get it by email.</li>
+    <li><b>Phone vault:</b> your IMEI and proof of purchase, encrypted on your phone.</li>
+    <li><b>Stolen phone guide:</b> who to call and what to block, with Algeria’s emergency numbers, and a checklist.</li>
+  </ul>
+  <p>Only a wrong PIN, pattern or password counts. A refused fingerprint or face does not. No app can promise that you will get a stolen phone back.</p>
+
+  <h2>What it asks for, and why</h2>
+  <dl class="asks">
+    <dt>Device administrator</dt>
+    <dd>So Android can tell Hrez that an unlock attempt failed. Hrez cannot lock your phone, erase it or change your code.</dd>
+    <dt>Camera</dt>
+    <dd>For the intruder photo.</dd>
+    <dt>Location (optional)</dt>
+    <dd>Adds the place to each photo.</dd>
+    <dt>Notifications</dt>
+    <dd>Android shows a notice during the few seconds the photo is taken.</dd>
+    <dt>Display over other apps</dt>
+    <dd>Helps the camera start on a locked screen on some phones.</dd>
+    <dt>Autostart and battery (Xiaomi, Oppo, Vivo, Huawei and similar)</dt>
+    <dd>Switch Hrez on in the autostart list and remove its battery limit, or the alarm and photo can be blocked.</dd>
+  </dl>
+
+  <h2>Your privacy</h2>
+  <p>There is no account. Your IMEI and photos stay on your phone, encrypted. If you turn on email alerts, the photo passes through our relay and an email provider. Ads come from Google AdMob.</p>
+  <p><a href="privacy.html">Read the privacy policy</a></p>
+
+  <details>
+    <summary>Check that the file is the right one</summary>
+    <p>Copy the file to a computer and compute its SHA-256. It must match the one at the top of this page. If it does not, delete the file and tell us.</p>
+    <p>Windows (PowerShell):</p>
+    <pre>Get-FileHash Hrez-direct.apk</pre>
+    <p>macOS:</p>
+    <pre>shasum -a 256 Hrez-direct.apk</pre>
+  </details>
+  <details>
+    <summary>Update or remove Hrez</summary>
+    <p>This version does not update itself. Download the newer file from this page and install it over the old one.</p>
+    <p>To remove it, first turn off device administrator for Hrez (search “device admin” in your phone’s settings), then uninstall it. This deletes everything Hrez saved on the phone.</p>
+  </details>
+</article>
+
+<!-- Français -->
+<article data-l="fr" lang="fr" dir="ltr">
+  <h2>Installer</h2>
+  <p>Ce fichier ne vient pas d’une boutique d’applications&nbsp;: Android vous demande donc de l’autoriser une fois. Faites-le sur le téléphone à protéger.</p>
+  <ol class="steps">
+    <li>
+      <h3>Téléchargez le fichier</h3>
+      <p>Touchez le bouton de téléchargement ci-dessus. Si le navigateur signale que ce type de fichier peut être dangereux, choisissez <b>Télécharger quand même</b>.</p>
+    </li>
+    <li>
+      <h3>Autorisez le navigateur à l’installer</h3>
+      <p>Ouvrez <b>Hrez-direct.apk</b>. Android indique que le téléphone ne peut pas installer d’applis inconnues depuis cette source. Touchez <b>Paramètres</b>, activez <b>Autoriser cette source</b>, puis revenez en arrière.</p>
+    </li>
+    <li>
+      <h3>Installez</h3>
+      <p>Touchez <b>Installer</b>. Si Play Protect propose d’analyser l’application, acceptez. S’il affiche un avertissement, lisez-le et ne continuez (<b>Plus de détails</b>, puis <b>Installer quand même</b>) que si vous avez téléchargé le fichier depuis cette page.</p>
+    </li>
+    <li>
+      <h3>Refermez la porte</h3>
+      <p>Retournez au même réglage et désactivez <b>Autoriser cette source</b>.</p>
+    </li>
+    <li>
+      <h3>Configurez Hrez</h3>
+      <p>Ouvrez Hrez et allez dans l’onglet <b>Intrus</b>. Débloquez Premium avec les 3 courtes publicités, suivez la liste <b>Configuration</b>, puis activez l’alarme anti-voleur et la photo d’intrus. Verrouillez ensuite le téléphone et saisissez 3 mauvais codes pour vérifier que tout marche.</p>
+    </li>
+  </ol>
+  <p>Le nom des menus change un peu d’un téléphone à l’autre.</p>
+
+  <div class="blocked">
+    <h3>Si Android affiche «&nbsp;Paramètre restreint&nbsp;»</h3>
+    <p>Android 13 et plus récent peut bloquer certains réglages pour une application installée depuis un fichier. Essayez le réglage une fois, puis ouvrez <b>Paramètres › Applications › Hrez</b>, touchez <b>Plus (⋮)</b>, choisissez <b>Autoriser les paramètres restreints</b> et réessayez.</p>
+  </div>
+  <div class="blocked">
+    <h3>Si un téléphone Samsung bloque l’installation</h3>
+    <p>Le <b>Blocage automatique</b> (Auto Blocker) peut empêcher les applications hors boutique. Désactivez-le dans <b>Paramètres › Sécurité et confidentialité › Blocage automatique</b>, installez, puis réactivez-le.</p>
+  </div>
+
+  <h2>Ce que fait Hrez</h2>
+  <ul>
+    <li><b>Alarme anti-voleur&nbsp;:</b> après 3 essais ratés, une sirène et une voix qui crie «&nbsp;voleur&nbsp;». Elle s’arrête avec le bon code, ou après 2 minutes.</li>
+    <li><b>Photo de l’intrus&nbsp;:</b> la caméra avant prend une photo et note la position. Vous pouvez aussi la recevoir par e-mail.</li>
+    <li><b>Coffre du téléphone&nbsp;:</b> votre IMEI et votre preuve d’achat, chiffrés sur votre téléphone.</li>
+    <li><b>Guide en cas de vol&nbsp;:</b> qui appeler et quoi bloquer, avec les numéros d’urgence de l’Algérie, et une liste de contrôle.</li>
+  </ul>
+  <p>Seul un code, schéma ou mot de passe faux compte. Une empreinte ou un visage refusé ne compte pas. Aucune application ne peut promettre que vous retrouverez un téléphone volé.</p>
+
+  <h2>Ce qu’elle demande, et pourquoi</h2>
+  <dl class="asks">
+    <dt>Administrateur de l’appareil</dt>
+    <dd>Pour qu’Android signale à Hrez un échec de déverrouillage. Hrez ne peut ni verrouiller votre téléphone, ni l’effacer, ni changer votre code.</dd>
+    <dt>Caméra</dt>
+    <dd>Pour la photo de l’intrus.</dd>
+    <dt>Position (facultatif)</dt>
+    <dd>Ajoute le lieu à chaque photo.</dd>
+    <dt>Notifications</dt>
+    <dd>Android affiche un avis pendant les quelques secondes de la prise de vue.</dd>
+    <dt>Affichage par-dessus les autres applis</dt>
+    <dd>Aide la caméra à démarrer écran verrouillé sur certains téléphones.</dd>
+    <dt>Démarrage automatique et batterie (Xiaomi, Oppo, Vivo, Huawei et similaires)</dt>
+    <dd>Activez Hrez dans la liste de démarrage automatique et retirez sa limite de batterie, sinon l’alarme et la photo peuvent être bloquées.</dd>
+  </dl>
+
+  <h2>Votre vie privée</h2>
+  <p>Aucun compte. Votre IMEI et vos photos restent sur votre téléphone, chiffrés. Si vous activez l’alerte e-mail, la photo passe par notre serveur relais et un prestataire d’e-mail. Les publicités viennent de Google AdMob.</p>
+  <p><a href="privacy.html#fr">Lire la politique de confidentialité</a></p>
+
+  <details>
+    <summary>Vérifier que c’est le bon fichier</summary>
+    <p>Copiez le fichier sur un ordinateur et calculez son SHA-256. Il doit être identique à celui en haut de cette page. Sinon, supprimez le fichier et prévenez-nous.</p>
+    <p>Windows (PowerShell)&nbsp;:</p>
+    <pre>Get-FileHash Hrez-direct.apk</pre>
+    <p>macOS&nbsp;:</p>
+    <pre>shasum -a 256 Hrez-direct.apk</pre>
+  </details>
+  <details>
+    <summary>Mettre à jour ou supprimer Hrez</summary>
+    <p>Cette version ne se met pas à jour toute seule. Téléchargez le fichier plus récent depuis cette page et installez-le par-dessus l’ancien.</p>
+    <p>Pour la supprimer, désactivez d’abord l’administrateur de l’appareil pour Hrez (cherchez «&nbsp;administrateur&nbsp;» dans les paramètres du téléphone), puis désinstallez-la. Tout ce que Hrez a enregistré sur le téléphone est effacé.</p>
+  </details>
+</article>
+
+<!-- العربية -->
+<article data-l="ar" lang="ar" dir="rtl">
+  <h2>التثبيت</h2>
+  <p>هذا الملف لا يأتي من متجر تطبيقات، لذلك يطلب منك أندرويد السماح به مرة واحدة. قم بذلك على الهاتف الذي تريد حمايته.</p>
+  <ol class="steps">
+    <li>
+      <h3>نزّل الملف</h3>
+      <p>اضغط زر التنزيل في أعلى الصفحة. إذا حذّرك المتصفح من أن هذا النوع من الملفات قد يكون ضاراً، اختر <b>التنزيل على أي حال</b>.</p>
+    </li>
+    <li>
+      <h3>اسمح للمتصفح بتثبيته</h3>
+      <p>افتح <b><bdi>Hrez-direct.apk</bdi></b>. يُعلمك أندرويد أن الهاتف لا يسمح بتثبيت تطبيقات غير معروفة من هذا المصدر. اضغط <b>الإعدادات</b>، وفعّل <b>السماح من هذا المصدر</b>، ثم ارجع.</p>
+    </li>
+    <li>
+      <h3>ثبّت</h3>
+      <p>اضغط <b>تثبيت</b>. إذا عرض <bdi>Play Protect</bdi> فحص التطبيق فاقبل. وإذا ظهر تحذير فاقرأه، ولا تتابع (<b>المزيد من التفاصيل</b> ثم <b>التثبيت على أي حال</b>) إلا إذا نزّلت الملف من هذه الصفحة.</p>
+    </li>
+    <li>
+      <h3>أغلق الباب من جديد</h3>
+      <p>ارجع إلى نفس الإعداد وأوقف <b>السماح من هذا المصدر</b>.</p>
+    </li>
+    <li>
+      <h3>أعدّ <bdi>Hrez</bdi></h3>
+      <p>افتح <bdi>Hrez</bdi> واذهب إلى تبويب <b>المتسلل</b>. افتح <bdi>Premium</bdi> بمشاهدة الإعلانات القصيرة الثلاثة، وأكمل قائمة <b>الإعداد</b>، ثم شغّل إنذار السارق وصورة المتسلل. ثم اقفل هاتفك وأدخل 3 رموز خاطئة لتتأكد أنه يعمل.</p>
+    </li>
+  </ol>
+  <p>تختلف أسماء القوائم قليلاً من هاتف إلى آخر.</p>
+
+  <div class="blocked">
+    <h3>إذا ظهرت رسالة «إعداد محظور»</h3>
+    <p>قد يحظر أندرويد 13 وما بعده بعض الإعدادات على تطبيق مثبّت من ملف. جرّب تفعيل الإعداد مرة، ثم افتح <b>الإعدادات › التطبيقات › <bdi>Hrez</bdi></b>، واضغط <b>المزيد (⋮)</b>، واختر <b>السماح بالإعدادات المحظورة</b>، ثم أعد المحاولة.</p>
+  </div>
+  <div class="blocked">
+    <h3>إذا منع هاتف سامسونج التثبيت</h3>
+    <p>قد تمنع ميزة <b>الحظر التلقائي</b> <bdi>(Auto&nbsp;Blocker)</bdi> التطبيقات القادمة من خارج المتاجر. أوقفها من <b>الإعدادات › الأمان والخصوصية › الحظر التلقائي</b>، ثم ثبّت التطبيق، وأعد تشغيلها.</p>
+  </div>
+
+  <h2>ماذا يفعل <bdi>Hrez</bdi></h2>
+  <ul>
+    <li><b>إنذار السارق:</b> بعد 3 محاولات خاطئة تنطلق صفارة وصوت يصرخ «سارق». يتوقف عند إدخال الرمز الصحيح أو بعد دقيقتين.</li>
+    <li><b>صورة المتسلل:</b> تلتقط الكاميرا الأمامية صورة وتسجّل الموقع. يمكنك أيضاً استلامها بالبريد الإلكتروني.</li>
+    <li><b>خزنة الهاتف:</b> رقم <bdi>IMEI</bdi> وإثبات الشراء مشفّرين على هاتفك.</li>
+    <li><b>دليل الهاتف المسروق:</b> بمن تتصل وما الذي تحظره، مع أرقام النجدة في الجزائر، وقائمة مراجعة.</li>
+  </ul>
+  <p>لا يُحتسب إلا رمز أو نمط أو كلمة مرور خاطئة. بصمة الإصبع أو الوجه المرفوضة لا تُحتسب. لا يمكن لأي تطبيق أن يعدك باسترجاع هاتف مسروق.</p>
+
+  <h2>ما الذي يطلبه، ولماذا</h2>
+  <dl class="asks">
+    <dt>مشرف الجهاز</dt>
+    <dd>ليخبر أندرويد تطبيق <bdi>Hrez</bdi> عند فشل محاولة فتح القفل. لا يستطيع <bdi>Hrez</bdi> قفل هاتفك ولا مسحه ولا تغيير رمزك.</dd>
+    <dt>الكاميرا</dt>
+    <dd>لصورة المتسلل.</dd>
+    <dt>الموقع (اختياري)</dt>
+    <dd>يضيف المكان إلى كل صورة.</dd>
+    <dt>الإشعارات</dt>
+    <dd>يعرض أندرويد إشعاراً خلال الثواني القليلة لالتقاط الصورة.</dd>
+    <dt>العرض فوق التطبيقات الأخرى</dt>
+    <dd>يساعد الكاميرا على العمل والشاشة مقفلة في بعض الهواتف.</dd>
+    <dt>التشغيل التلقائي والبطارية (شاومي وأوبو وفيفو وهواوي وأمثالها)</dt>
+    <dd>فعّل <bdi>Hrez</bdi> في قائمة التشغيل التلقائي وأزل قيود البطارية عنه، وإلا قد يُمنع الإنذار والتقاط الصورة.</dd>
+  </dl>
+
+  <h2>خصوصيتك</h2>
+  <p>لا يوجد حساب. يبقى رقم <bdi>IMEI</bdi> وصورك مشفّرة على هاتفك. إذا فعّلت تنبيه البريد، تمرّ الصورة عبر خادمنا الوسيط ومزوّد بريد. الإعلانات من <bdi>Google AdMob</bdi>.</p>
+  <p><a href="privacy.html#ar">اقرأ سياسة الخصوصية</a></p>
+
+  <details>
+    <summary>تأكّد أنه الملف الصحيح</summary>
+    <p>انسخ الملف إلى حاسوب واحسب بصمة <bdi>SHA-256</bdi>. يجب أن تطابق البصمة في أعلى هذه الصفحة. إن لم تطابقها فاحذف الملف وأخبرنا.</p>
+    <p><bdi>Windows (PowerShell)</bdi>:</p>
+    <pre>Get-FileHash Hrez-direct.apk</pre>
+    <p><bdi>macOS</bdi>:</p>
+    <pre>shasum -a 256 Hrez-direct.apk</pre>
+  </details>
+  <details>
+    <summary>تحديث <bdi>Hrez</bdi> أو حذفه</summary>
+    <p>هذه النسخة لا تحدّث نفسها. نزّل الملف الأحدث من هذه الصفحة وثبّته فوق القديم.</p>
+    <p>لحذفه، أوقف أولاً مشرف الجهاز الخاص بـ <bdi>Hrez</bdi> (ابحث عن «مشرف الجهاز» في إعدادات الهاتف)، ثم ألغِ تثبيته. يُمحى بذلك كل ما حفظه <bdi>Hrez</bdi> على الهاتف.</p>
+  </details>
+</article>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>
+      <span data-l="en" lang="en">Questions, bugs and ideas</span>
+      <span data-l="fr" lang="fr">Questions, bogues et idées</span>
+      <span data-l="ar" lang="ar" dir="rtl">الأسئلة والأعطال والاقتراحات</span>
+    </h2>
+    <ul class="contacts">
+      <li><a href="mailto:hrezappofficial@gmail.com"><bdi>hrezappofficial@gmail.com</bdi></a></li>
+      <li><bdi>GitHub</bdi>: <a href="https://github.com/amine-dubs/HrezDz"><bdi>amine-dubs/HrezDz</bdi></a></li>
+      <li><bdi>Instagram</bdi>: <a href="https://instagram.com/aminedubs"><bdi>aminedubs</bdi></a></li>
+      <li><bdi>Telegram</bdi>: <a href="https://t.me/aminedubs"><bdi>aminedubs</bdi></a></li>
+    </ul>
+    <p class="note" data-l="en" lang="en" dir="ltr">The source code is public, so you can check what Hrez does.</p>
+    <p class="note" data-l="fr" lang="fr" dir="ltr">Le code source est public&nbsp;: vous pouvez vérifier ce que fait Hrez.</p>
+    <p class="note" data-l="ar" lang="ar" dir="rtl">الشيفرة المصدرية منشورة، فيمكنك التحقق مما يفعله <bdi>Hrez</bdi>.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var titles = { en: 'Hrez – Download for Android', fr: 'Hrez – Télécharger pour Android', ar: 'حرز – تنزيل لأندرويد' };
+  var buttons = document.querySelectorAll('.langs button');
+  function show(lang) {
+    root.lang = lang;
+    root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = titles[lang];
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === lang)); });
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var lang = b.dataset.set;
+      show(lang);
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+      history.replaceState(null, '', '#' + lang);
+    });
+  });
+  window.addEventListener('hashchange', function () {
+    var lang = location.hash.slice(1);
+    if (titles[lang]) show(lang);
+  });
+  show(root.lang);
+})();
+</script>
+</body>
+</html>
