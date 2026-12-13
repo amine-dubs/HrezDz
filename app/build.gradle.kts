@@ -70,6 +70,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // The language is chosen inside the app, so every language must be installed. Split by language,
+    // Play would install only the phone's system languages and show English instead of the chosen one.
+    bundle { language { enableSplit = false } }
     lint { abortOnError = false }
     testOptions { unitTests.isReturnDefaultValues = true }
 }
