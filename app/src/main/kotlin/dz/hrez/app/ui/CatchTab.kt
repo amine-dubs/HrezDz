@@ -461,7 +461,7 @@ private fun EmailCard(tick: Int, rev: Int) {
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword),
                 )
                 Button(
-                    enabled = !busy && code.length >= 6, modifier = Modifier.fillMaxWidth(),
+                    enabled = !busy && code.length == 8, modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         busy = true
                         scope.launch {
