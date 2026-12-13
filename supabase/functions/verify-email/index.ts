@@ -1,7 +1,7 @@
 // Confirms that a user controls an email address. Stores no address, only short-lived counters (see _shared/limit.ts).
 // code  = 8 digits derived from HMAC(secret, email|install|10-minute window)
 // token = HMAC(secret, email|install), returned only after the right code; send-alert checks it.
-import { dbStore, limited, type LimitDeps, type Rule } from "../_shared/limit.ts";
+import { dbStore, ipOf, limited, mailbox, type LimitDeps, type Rule } from "../_shared/limit.ts";
 
 const enc = new TextEncoder();
 // Code emails a day, for everyone together: well under the mail quota, so intruder alerts always have room.
@@ -30,8 +30,6 @@ const TEXT: Record<string, { subject: string; body: (c: string) => string }> = {
 export type Env = { HMAC_SECRET: string; BREVO_API_KEY: string; SENDER_EMAIL: string };
 export type Deps = LimitDeps & { fetch: typeof fetch };
 
-// The caller's network address, used only for an in-memory rate limit. The install ID is chosen by the caller, so it cannot be the only limit.
-const ipOf = (req: Request) => req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
 
 export async function handle(req: Request, env: Env, d: Deps): Promise<Response> {
@@ -42,10 +40,11 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
   const install = String(b.install_id ?? "");
   if (!EMAIL.test(email) || email.length > 254 || !INSTALL.test(install)) return json({ error: "input" }, 400);
   const win = Math.floor(d.now() / WINDOW);
-  const ip = ipOf(req);
+  const ip = ipOf(req); // the install ID is chosen by the caller, so it cannot be the only limit
+  const box = mailbox(email);
 
   if (b.action === "request") {
-    const rules: Rule[] = [[`e:${email}`, 3, 3600], [`i:${install}`, 6, 3600], ["codes", CODES_PER_DAY, 86400]];
+    const rules: Rule[] = [[`e:${box}`, 3, 3600], [`i:${install}`, 6, 3600], ["codes", CODES_PER_DAY, 86400]];
     if (ip) rules.unshift([`pr:${ip}`, 10, 3600]);
     if (await limited(d, env.HMAC_SECRET, rules)) return json({ error: "rate" }, 429);
     const lang = TEXT[String(b.lang)] ? String(b.lang) : "en";
@@ -61,7 +60,7 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
 
   if (b.action === "verify") {
     // Limited per address as well: the caller picks the install ID, so a new one per guess must not help.
-    const rules: Rule[] = [[`ve:${email}`, 10, 3600], [`v:${install}`, 10, 3600]];
+    const rules: Rule[] = [[`ve:${box}`, 10, 3600], [`v:${install}`, 10, 3600]];
     if (ip) rules.unshift([`pv:${ip}`, 60, 3600]);
     if (await limited(d, env.HMAC_SECRET, rules)) return json({ error: "rate" }, 429);
     const given = String(b.code ?? "");

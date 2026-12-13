@@ -1,5 +1,5 @@
 // Relays one intruder alert to the owner's verified email. Stores no address or content, only short-lived counters.
-import { dbStore, limited, type LimitDeps } from "../_shared/limit.ts";
+import { dbStore, ipOf, limited, mailbox, type LimitDeps, type Rule } from "../_shared/limit.ts";
 
 const enc = new TextEncoder();
 const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
@@ -38,7 +38,12 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
   if (!same(expected, String(b.token ?? ""))) return json({ error: "token" }, 403);
 
   // Limited per install and per address: one person can hold tokens for many install IDs.
-  if (await limited(d, env.HMAC_SECRET, [[`s:${install}`, 20, 3600], [`se:${email}`, 30, 3600], [`sd:${email}`, 40, 86400]])) {
+  // Aliases of one inbox count together, and one network address has a daily cap, so a few verified addresses
+  // cannot use up the day's mail quota and leave real alerts without room.
+  const box = mailbox(email), ip = ipOf(req);
+  const rules: Rule[] = [[`s:${install}`, 20, 3600], [`se:${box}`, 30, 3600], [`sd:${box}`, 40, 86400]];
+  if (ip) rules.unshift([`ps:${ip}`, 60, 86400]);
+  if (await limited(d, env.HMAC_SECRET, rules)) {
     return json({ error: "rate" }, 429);
   }
 

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as V from "../functions/verify-email/index.ts";
 import * as S from "../functions/send-alert/index.ts";
-import { dbStore, limited } from "../functions/_shared/limit.ts";
+import { dbStore, limited, mailbox } from "../functions/_shared/limit.ts";
 
 const env = { HMAC_SECRET: "s3cret", BREVO_API_KEY: "k", SENDER_EMAIL: "from@x.dz" };
 const sent: any[] = [];
@@ -125,5 +125,34 @@ test("send-alert takes only JPEG photos, survives a silly time and limits each a
   const d = mkDeps();
   const r: number[] = [];
   for (let i = 0; i < 32; i++) r.push((await S.handle(post({ email: "a@b.com", install_id: ids(i), token: await V.tokenFor(env.HMAC_SECRET, "a@b.com", ids(i)) }), env, d)).status);
+  assert.equal(r.filter((s) => s === 429).length, 2);
+});
+
+test("aliases of one inbox share its limits", async () => {
+  assert.equal(mailbox("j.o.e+x1@googlemail.com"), "joe@gmail.com");
+  assert.equal(mailbox("joe+tag@outlook.com"), "joe@outlook.com");
+  assert.equal(mailbox("j.oe@outlook.com"), "j.oe@outlook.com"); // only Gmail ignores dots
+  const d = mkDeps();
+  const r: number[] = [];
+  for (let i = 0; i < 4; i++) r.push((await V.handle(post({ action: "request", email: `joe+${i}@gmail.com`, install_id: ids(i) }), env, d)).status);
+  assert.deepEqual(r, [200, 200, 200, 429]);
+  const a: number[] = [];
+  for (let i = 0; i < 42; i++) {
+    const email = `joe+${i}@gmail.com`, install_id = ids(i);
+    const d2 = { ...d, now: () => 1_800_000_000_000 + i * 3_600_000 / 20 }; // spread over the day, under the hourly caps
+    a.push((await S.handle(post({ email, install_id, token: await V.tokenFor(env.HMAC_SECRET, email, install_id) }), env, d2)).status);
+  }
+  assert.equal(a.filter((s) => s === 429).length, 2); // 40 a day for the whole inbox, not 40 per alias
+});
+
+test("one network address cannot send endless alerts with many verified inboxes", async () => {
+  const d = mkDeps();
+  const r: number[] = [];
+  for (let i = 0; i < 62; i++) {
+    const email = `u${i}@b.com`, install_id = ids(i);
+    const req = new Request("http://x", { method: "POST", headers: { "x-forwarded-for": "203.0.113.7" },
+      body: JSON.stringify({ email, install_id, token: await V.tokenFor(env.HMAC_SECRET, email, install_id) }) });
+    r.push((await S.handle(req, env, d)).status);
+  }
   assert.equal(r.filter((s) => s === 429).length, 2);
 });
