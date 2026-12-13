@@ -33,6 +33,11 @@ Status after the follow-up work the same day.
 | 11 | Low | Premium is decided on the phone, so a rooted phone can fake it. A clock set ahead and then corrected locks Premium until real time catches up. | Accepted (see `docs/decisions.md`). |
 | 12 | Low | The email token never expires; changing `HMAC_SECRET` revokes all tokens. | Accepted for now. |
 | 13 | Info | Commits show the author's personal email address publicly. | Open: use a GitHub no-reply address for new commits. |
+| 14 | Medium | Three wrong PINs on a "confirm your PIN" screen of an unlocked phone (Hrez's own lock prompt, Settings, a banking app) started the alarm service, which stopped before going foreground, so Android closed the app. | Fixed: no alarm while the phone is unlocked, and the service goes foreground before any early exit. The intruder photo still runs in that case. |
+| 15 | Medium | Play bundle language splits: a language chosen in the app but missing from the phone's system languages showed English. | Fixed: the bundle ships all three languages. |
+| 16 | Medium | The email alert decoded the full-size photo; a 32 MP front camera could run out of memory and the alert was lost. | Fixed: decoded at reduced size, and the alert goes out without the photo if it cannot be read. |
+| 17 | Low | A few verified addresses (or aliases like name+1@) could use up the day's mail quota with alerts. | Fixed and deployed: aliases of one inbox share limits; 60 alerts a day per network address. |
+| 18 | Low | The privacy page said settings were encrypted and that nothing remained on the server; the Catch tab said everything stays on the phone. | Fixed: wording matches what the app and relay do. |
 
 ## Release checklist
 1. Test the API 36 build on a real phone: intruder photo, thief alarm with the app closed, proof photo while rotating.

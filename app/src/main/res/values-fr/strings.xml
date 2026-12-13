@@ -111,7 +111,7 @@
     <string name="sheet_note">Brouillon préparé avec Hrez. Ce n\'est pas un formulaire officiel.</string>
     <string name="tab_catch">Intrus</string>
     <string name="catch_title">Photo d\'intrus</string>
-    <string name="catch_sub">Après des échecs de déverrouillage, la caméra avant prend une photo et note la position. Tout reste sur ce téléphone.</string>
+    <string name="catch_sub">Après des échecs de déverrouillage, la caméra avant prend une photo et note la position. Tout reste sur ce téléphone, sauf si vous activez l\'alerte par e-mail.</string>
     <string name="catch_enable">Activer la capture d\'intrus</string>
     <string name="catch_threshold">Photo après ce nombre d\'échecs</string>
     <string name="attempts_fmt">%1$d</string>

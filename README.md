@@ -15,9 +15,9 @@ Languages: Arabic (RTL), French, English.
 - **Public source code:** the app and its server are all in this repository, so you can check what they do.
 
 ## Privacy by design
-Your data stays on your phone, encrypted with a key that never leaves it. There are no accounts and no user database.
+Your vault, photos and alert email stay on your phone, encrypted with a key that never leaves it. A photo leaves the phone only if you turn on the email alert. There are no accounts and no user database.
 The only server is a tiny relay (`supabase/functions`) that forwards an alert email. It stores no photo, location or address: only request
-counters under a scrambled (keyed hash) form of the address, for up to a day, to limit abuse.
+counters under a scrambled (keyed hash) form of the address, network address and random install ID, for up to a day, to limit abuse.
 The email itself goes through Brevo, a delivery service with its own privacy policy. Ads come from Google AdMob.
 Read the code to check this: `app/src/main/kotlin/dz/hrez/app/data`, `catcher`, and `supabase/functions`.
 The privacy policy is in `website/privacy.html`.

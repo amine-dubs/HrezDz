@@ -111,7 +111,7 @@
     <string name="sheet_note">Draft prepared with Hrez. Not an official form.</string>
     <string name="tab_catch">Catch</string>
     <string name="catch_title">Intruder photo</string>
-    <string name="catch_sub">After wrong unlock attempts, the front camera takes a photo and notes the location. Everything stays on this phone.</string>
+    <string name="catch_sub">After wrong unlock attempts, the front camera takes a photo and notes the location. It all stays on this phone unless you turn on the email alert.</string>
     <string name="catch_enable">Turn on intruder capture</string>
     <string name="catch_threshold">Photo after this many failed unlocks</string>
     <string name="attempts_fmt">%1$d</string>

@@ -111,7 +111,7 @@
     <string name="sheet_note">مسودة أُعدّت بواسطة Hrez. ليست نموذجاً رسمياً.</string>
     <string name="tab_catch">المتسلل</string>
     <string name="catch_title">صورة المتسلل</string>
-    <string name="catch_sub">بعد محاولات فتح فاشلة تلتقط الكاميرا الأمامية صورة وتسجّل الموقع. كل شيء يبقى على هذا الهاتف.</string>
+    <string name="catch_sub">بعد محاولات فتح فاشلة تلتقط الكاميرا الأمامية صورة وتسجّل الموقع. كل شيء يبقى على هذا الهاتف إلا إذا فعّلت التنبيه بالبريد الإلكتروني.</string>
     <string name="catch_enable">تفعيل التقاط المتسلل</string>
     <string name="catch_threshold">صورة بعد هذا العدد من المحاولات الفاشلة</string>
     <string name="attempts_fmt">%1$d</string>
