@@ -51,7 +51,11 @@ class AdminReceiver : DeviceAdminReceiver() {
         if (wrong >= 3) {
             if (!dz.hrez.app.data.Entitlement.isPremium(context)) Prefs.alarmLog(context, "alarm needs Premium")
             else if (!Prefs.alarmEnabled(context)) Prefs.alarmLog(context, "alarm switch is off")
-            else {
+            // A wrong code typed on an unlocked phone (a "confirm your PIN" screen, Hrez's own lock prompt) is the
+            // owner's typo far more often than a thief's: no siren then. The intruder photo below still runs.
+            else if (!context.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) {
+                Prefs.alarmLog(context, "phone is unlocked: no alarm")
+            } else {
                 val pending = goAsync()
                 if (AlarmService.start(context)) pending.finish() else AlarmFallback.play(context, pending)
             }

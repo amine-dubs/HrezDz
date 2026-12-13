@@ -41,6 +41,9 @@ class AlarmService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Foreground first, before any early return: Android closes the app if a service started this way
+        // stops before calling startForeground().
+        goForeground()
         if (player != null || tone != null) return START_NOT_STICKY  // already sounding
         Prefs.alarmLog(this, "service started")
         if (!getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
@@ -48,6 +51,11 @@ class AlarmService : Service() {
             shutDown()
             return START_NOT_STICKY
         }
+        audio = getSystemService(AudioManager::class.java)
+        return startSound()
+    }
+
+    private fun goForeground() {
         try {
             val text = Locales.wrap(this)
             getSystemService(NotificationManager::class.java).createNotificationChannel(
@@ -65,7 +73,9 @@ class AlarmService : Service() {
             // Keep going: the siren can still play for a while even if Android refused the foreground status.
             Prefs.alarmLog(this, "foreground refused: " + e.javaClass.simpleName)
         }
-        audio = getSystemService(AudioManager::class.java)
+    }
+
+    private fun startSound(): Int {
         runCatching {
             val am = audio!!
             oldVolume = am.getStreamVolume(AudioManager.STREAM_ALARM)
