@@ -23,7 +23,7 @@ Status after the follow-up work the same day.
 | 1 | High | Anyone could use up the daily mail quota with code emails: limits were in memory and keyed on values the caller chooses. | Fixed and deployed: limits per address, network address and install, a cap of 100 code emails a day, counters kept in Postgres. |
 | 2 | High | Unlimited guesses at the 6-digit code by sending a new install ID each time; a guessed token could send mail to the victim. | Fixed and deployed: 10 guesses an hour per address, 8-digit codes, JPEG attachments only, daily cap per address. |
 | 3 | Medium | A release build used the debug key when the keystore was missing. | Fixed: the output is left unsigned. |
-| 4 | Medium | No app lock: anyone holding the unlocked phone can open Hrez, turn the alarm off, delete photos or erase. | Open: ask for the screen lock before those actions. |
+| 4 | Medium | No app lock: anyone holding the unlocked phone can open Hrez, turn the alarm off, delete photos or erase. | Fixed, not yet tested on a phone: the screen lock is asked for before turning the alarm or intruder photo off, deleting an intruder photo, removing device admin and erasing. A phone with no screen lock is not asked. |
 | 5 | Medium | A proof photo could stay unencrypted in the cache, and be lost, if the screen was recreated while the camera was open. | Fixed: screen state is saved, leftovers are removed at start. |
 | 6 | Medium | A thief could turn the alarm down with the volume button. | Fixed: volume is put back to maximum while it sounds. |
 | 7 | Low | Plain HTTP was allowed on Android 8.0 and 8.1. | Fixed: network security config, HTTPS only. |

@@ -219,4 +219,6 @@
     <string name="about_title">آراؤكم والشيفرة المصدرية</string>
     <string name="about_body">حرز تطبيق خفيف وشيفرته المصدرية منشورة، ليتمكن أي شخص من التحقق مما يفعله. وجدت خللاً أو لديك فكرة؟ راسلنا.</string>
     <string name="about_email">البريد</string>
+    <string name="lock_title">أكّد أنك أنت</string>
+    <string name="lock_body">استعمل قفل الشاشة لإجراء هذا التغيير في Hrez.</string>
 </resources>

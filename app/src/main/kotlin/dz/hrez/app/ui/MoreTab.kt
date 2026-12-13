@@ -45,6 +45,15 @@ fun MoreTab(onLanguageChanged: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
     val current = Prefs.lang(ctx)
     val options = listOf<Pair<String?, String>>(null to stringResource(R.string.lang_system), "en" to "English", "fr" to "Français", "ar" to "العربية")
+    val eraseAll = rememberLockGate {
+        runCatching {
+            (ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager)
+                .removeActiveAdmin(ComponentName(ctx, AdminReceiver::class.java))
+        }
+        Wipe.all(ctx)
+        Toast.makeText(ctx, R.string.wiped, Toast.LENGTH_SHORT).show()
+        onLanguageChanged()
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Title(stringResource(R.string.more_title))
@@ -85,16 +94,7 @@ fun MoreTab(onLanguageChanged: () -> Unit) {
             onDismissRequest = { confirm = false },
             text = { Text(stringResource(R.string.wipe_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
-                    confirm = false
-                    runCatching {
-                        (ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager)
-                            .removeActiveAdmin(ComponentName(ctx, AdminReceiver::class.java))
-                    }
-                    Wipe.all(ctx)
-                    Toast.makeText(ctx, R.string.wiped, Toast.LENGTH_SHORT).show()
-                    onLanguageChanged()
-                }) { Text(stringResource(R.string.del), color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = { confirm = false; eraseAll() }) { Text(stringResource(R.string.del), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
         )

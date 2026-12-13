@@ -41,9 +41,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -116,6 +118,17 @@ fun CatchTab() {
     val reqNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { rev++ }
     val reqAdmin = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { rev++ }
 
+    // Weakening the protection needs the phone's screen lock. Turning things on does not.
+    val stopCapture = rememberLockGate { Prefs.setCaptureEnabled(ctx, false); enabled = false }
+    val removeAdmin = rememberLockGate { dpm.removeActiveAdmin(admin); Prefs.setCaptureEnabled(ctx, false); rev++ }
+    // Saved, so the right photo is still deleted if the screen is recreated behind the lock.
+    var photoToDelete by rememberSaveable { mutableLongStateOf(0L) }
+    val deletePhoto = rememberLockGate {
+        val store = IntruderStore(ctx)
+        store.list().firstOrNull { it.ts == photoToDelete }?.let(store::delete)
+        viewing = null; rev++
+    }
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Title(stringResource(R.string.catch_title))
         Muted(stringResource(R.string.catch_sub))
@@ -127,8 +140,9 @@ fun CatchTab() {
                 Switch(
                     checked = enabled && adminOn && cameraOn && premium,
                     onCheckedChange = { on ->
-                        if (on && !(adminOn && cameraOn && premium)) return@Switch  // premium and the setup list come first
-                        Prefs.setCaptureEnabled(ctx, on); enabled = on
+                        if (!on) { stopCapture(); return@Switch }
+                        if (!(adminOn && cameraOn && premium)) return@Switch  // premium and the setup list come first
+                        Prefs.setCaptureEnabled(ctx, true); enabled = true
                     },
                 )
             }
@@ -142,18 +156,20 @@ fun CatchTab() {
 
         HrezCard {
             var alarmOn by remember { mutableStateOf(Prefs.alarmEnabled(ctx)) }
+            val stopAlarm = rememberLockGate { Prefs.setAlarmEnabled(ctx, false); alarmOn = false }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.alarm_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Switch(checked = alarmOn && adminOn && premium, onCheckedChange = { on ->
-                    if (on && !premium) {
+                    if (!on) { stopAlarm(); return@Switch }
+                    if (!premium) {
                         android.widget.Toast.makeText(ctx, R.string.alarm_locked, android.widget.Toast.LENGTH_LONG).show()
                         return@Switch
                     }
-                    if (on && !adminOn) {
+                    if (!adminOn) {
                         android.widget.Toast.makeText(ctx, R.string.alarm_needs, android.widget.Toast.LENGTH_LONG).show()
                         return@Switch
                     }
-                    Prefs.setAlarmEnabled(ctx, on); alarmOn = on
+                    Prefs.setAlarmEnabled(ctx, true); alarmOn = true
                 })
             }
             Muted(stringResource(R.string.alarm_sub))
@@ -208,7 +224,7 @@ fun CatchTab() {
             }
             if (setupOpen) {
             SetupRow(R.string.setup_admin, R.string.setup_admin_body, adminOn, if (adminOn) R.string.btn_remove else R.string.btn_allow) {
-                if (adminOn) { dpm.removeActiveAdmin(admin); Prefs.setCaptureEnabled(ctx, false); rev++ } else showDisclosure = true
+                if (adminOn) removeAdmin() else showDisclosure = true
             }
             SetupRow(R.string.setup_camera, R.string.setup_camera_body, cameraOn, R.string.btn_allow) { reqCamera.launch(Manifest.permission.CAMERA) }
             SetupRow(R.string.setup_location, R.string.setup_location_body, locationOn, R.string.btn_allow) {
@@ -279,7 +295,7 @@ fun CatchTab() {
             dismissButton = { TextButton(onClick = { showDisclosure = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
-    viewing?.let { p -> IntruderDialog(p, onClose = { viewing = null }, onDelete = { IntruderStore(ctx).delete(p); viewing = null; rev++ }) }
+    viewing?.let { p -> IntruderDialog(p, onClose = { viewing = null }, onDelete = { photoToDelete = p.ts; deletePhoto() }) }
 }
 
 @Composable

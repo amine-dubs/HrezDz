@@ -219,4 +219,6 @@
     <string name="about_title">Avis et code source</string>
     <string name="about_body">Hrez est léger et son code source est public : chacun peut vérifier ce qu\'il fait. Un bug, une idée ? Écrivez-nous.</string>
     <string name="about_email">E-mail</string>
+    <string name="lock_title">Confirmez que c\'est vous</string>
+    <string name="lock_body">Utilisez le verrouillage de l\'écran pour faire ce changement dans Hrez.</string>
 </resources>
