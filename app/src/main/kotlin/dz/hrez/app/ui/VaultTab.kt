@@ -1,6 +1,8 @@
 package dz.hrez.app.ui
 
 import android.Manifest
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -17,6 +19,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -43,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -58,6 +64,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -66,14 +75,19 @@ import androidx.core.content.FileProvider
 import dz.hrez.app.R
 import dz.hrez.app.data.Images
 import dz.hrez.app.data.Imei
+import dz.hrez.app.data.Inputs
 import dz.hrez.app.data.Phone
 import dz.hrez.app.data.Proof
 import dz.hrez.app.data.ProofStore
 import dz.hrez.app.data.VaultStore
+import dz.hrez.app.data.ltr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.UUID
 
 private sealed interface V {
@@ -111,16 +125,25 @@ fun VaultTab() {
     var rev by remember { mutableIntStateOf(0) }
     val phones = remember(rev) { store.load() }
     var screen by rememberSaveable(stateSaver = ScreenSaver) { mutableStateOf<V>(V.List) }
-    val scroll = rememberScrollState()
+    val scroll = key(screen) { rememberScrollState() }  // each screen opens at its top
+    // System Back steps back inside the vault instead of leaving the app.
+    androidx.activity.compose.BackHandler(enabled = screen != V.List) {
+        screen = when (val s = screen) {
+            is V.Decl -> V.Detail(s.id)
+            is V.Form -> if (s.id != null) V.Detail(s.id) else V.List
+            else -> V.List
+        }
+    }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         when (val s = screen) {
-            V.List -> VaultList(phones, onAdd = { screen = V.Form(null) }, onOpen = { screen = V.Detail(it) })
+            V.List -> VaultList(phones, onRestored = { rev++ }, onAdd = { screen = V.Form(null) }, onOpen = { screen = V.Detail(it) })
             is V.Form -> PhoneForm(
                 phones.firstOrNull { it.id == s.id },
+                otherImeis = phones.filter { it.id != s.id }.flatMap { listOf(it.imei1, it.imei2) }.filter { it.isNotEmpty() },
                 onSave = { store.upsert(it); rev++; screen = V.Detail(it.id) },
                 onCancel = { screen = if (s.id != null) V.Detail(s.id) else V.List },
             )
@@ -140,10 +163,9 @@ fun VaultTab() {
 }
 
 @Composable
-private fun VaultList(phones: List<Phone>, onAdd: () -> Unit, onOpen: (String) -> Unit) {
+private fun VaultList(phones: List<Phone>, onRestored: () -> Unit, onAdd: () -> Unit, onOpen: (String) -> Unit) {
     val ctx = LocalContext.current
-    Title(stringResource(R.string.vault_title))
-    Muted(stringResource(R.string.vault_sub))
+    TitleWithHelp(stringResource(R.string.vault_title), HelpTopic.VAULT)
     Button(onClick = onAdd, Modifier.fillMaxWidth()) {
         Icon(Icons.Filled.Add, null); Text("  " + stringResource(R.string.add_phone))
     }
@@ -157,6 +179,7 @@ private fun VaultList(phones: List<Phone>, onAdd: () -> Unit, onOpen: (String) -
             if (Imei.state(p.imei1) == Imei.State.OK) Text("✓ " + stringResource(R.string.imei_ok), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
         }
     }
+    BackupCard(phones.isNotEmpty(), onRestored)
     HrezCard {
         Text(stringResource(R.string.imei_help))
         OutlinedButton(onClick = { ctx.dial("*#06#") }) {
@@ -166,7 +189,7 @@ private fun VaultList(phones: List<Phone>, onAdd: () -> Unit, onOpen: (String) -
 }
 
 @Composable
-private fun PhoneForm(existing: Phone?, onSave: (Phone) -> Unit, onCancel: () -> Unit) {
+private fun PhoneForm(existing: Phone?, otherImeis: List<String>, onSave: (Phone) -> Unit, onCancel: () -> Unit) {
     val ctx = LocalContext.current
     var name by rememberSaveable { mutableStateOf(existing?.name ?: "") }
     var imei1 by rememberSaveable { mutableStateOf(existing?.imei1 ?: "") }
@@ -180,17 +203,23 @@ private fun PhoneForm(existing: Phone?, onSave: (Phone) -> Unit, onCancel: () ->
         OutlinedTextField(name, { name = it.take(60) }, label = { Text(stringResource(R.string.f_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         ImeiField(imei1, { imei1 = it }, stringResource(R.string.f_imei1))
         ImeiField(imei2, { imei2 = it }, stringResource(R.string.f_imei2))
-        OutlinedTextField(serial, { serial = it.take(40) }, label = { Text(stringResource(R.string.f_serial)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(purchase, { purchase = it.take(10) }, label = { Text(stringResource(R.string.f_purchase) + " (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(serial, { serial = Inputs.reference(it, 40) }, label = { Text(stringResource(R.string.f_serial)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        PickField(
+            purchase, stringResource(R.string.f_purchase), isError = purchase.isNotEmpty() && Inputs.day(purchase) == null,
+            onClear = { purchase = "" },
+        ) { pickDay(ctx, Inputs.day(purchase)) { purchase = it.toString() } }
         OutlinedTextField(note, { note = it.take(120) }, label = { Text(stringResource(R.string.f_note)) }, modifier = Modifier.fillMaxWidth())
         OutlinedButton(onClick = { ctx.dial("*#06#") }) { Icon(Icons.Filled.Phone, null); Text("  " + stringResource(R.string.dial_now)) }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(
                 onClick = {
                     when {
-                        name.isBlank() -> Toast.makeText(ctx, R.string.need_name, Toast.LENGTH_SHORT).show()
+                        !Inputs.hasText(name) -> Toast.makeText(ctx, R.string.need_name, Toast.LENGTH_SHORT).show()
                         Imei.state(imei1) != Imei.State.OK || (imei2.isNotEmpty() && Imei.state(imei2) != Imei.State.OK) ->
                             Toast.makeText(ctx, R.string.need_imei, Toast.LENGTH_SHORT).show()
+                        imei1 == imei2 -> Toast.makeText(ctx, R.string.imei_same, Toast.LENGTH_SHORT).show()
+                        imei1 in otherImeis || imei2 in otherImeis -> Toast.makeText(ctx, R.string.imei_saved, Toast.LENGTH_SHORT).show()
+                        purchase.isNotEmpty() && Inputs.day(purchase) == null -> Toast.makeText(ctx, R.string.bad_date, Toast.LENGTH_SHORT).show()
                         else -> onSave(
                             Phone(existing?.id ?: UUID.randomUUID().toString(), name.trim(), imei1, imei2, serial.trim(), purchase.trim(), note.trim(), existing?.created ?: System.currentTimeMillis()),
                         )
@@ -200,6 +229,29 @@ private fun PhoneForm(existing: Phone?, onSave: (Phone) -> Unit, onCancel: () ->
             ) { Text(stringResource(R.string.save)) }
             OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
         }
+    }
+}
+
+private fun pickDay(ctx: Context, start: LocalDate?, onPick: (LocalDate) -> Unit) {
+    val s = start ?: LocalDate.now()
+    DatePickerDialog(ctx, { _, y, m, d -> onPick(LocalDate.of(y, m + 1, d)) }, s.year, s.monthValue - 1, s.dayOfMonth).apply {
+        datePicker.minDate = Inputs.FIRST_DAY.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        datePicker.maxDate = System.currentTimeMillis()
+    }.show()
+}
+
+/** A field filled from a picker: a typed date can be impossible, a picked one cannot. */
+@Composable
+private fun PickField(value: String, label: String, isError: Boolean, onClear: () -> Unit, onPick: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            OutlinedTextField(
+                ltr(value), {}, readOnly = true, label = { Text(label) }, singleLine = true, isError = isError, modifier = Modifier.fillMaxWidth(),
+                trailingIcon = { Icon(Icons.Filled.DateRange, null) },
+            )
+            Box(Modifier.matchParentSize().clickable(role = Role.Button, onClick = onPick).semantics { contentDescription = "$label $value" })
+        }
+        if (value.isNotEmpty()) IconButton(onClick = onClear) { Icon(Icons.Filled.Close, stringResource(R.string.del)) }
     }
 }
 
@@ -222,6 +274,7 @@ private fun ImeiField(value: String, onChange: (String) -> Unit, label: String) 
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PhoneDetail(p: Phone, onBack: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit, onDecl: () -> Unit) {
     val ctx = LocalContext.current
@@ -231,10 +284,10 @@ private fun PhoneDetail(p: Phone, onBack: () -> Unit, onEdit: () -> Unit, onDele
         Title(p.name)
         Field(stringResource(R.string.f_imei1), Imei.format(p.imei1))
         if (p.imei2.isNotEmpty()) Field(stringResource(R.string.f_imei2), Imei.format(p.imei2))
-        if (p.serial.isNotEmpty()) Field(stringResource(R.string.f_serial), p.serial)
-        if (p.purchase.isNotEmpty()) Field(stringResource(R.string.f_purchase), p.purchase)
+        if (p.serial.isNotEmpty()) Field(stringResource(R.string.f_serial), ltr(p.serial))
+        if (p.purchase.isNotEmpty()) Field(stringResource(R.string.f_purchase), ltr(p.purchase))
         if (p.note.isNotEmpty()) Field(stringResource(R.string.f_note), p.note)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { ctx.copyText(listOf(p.imei1, p.imei2).filter { it.isNotEmpty() }.joinToString("\n")) }) { Text(stringResource(R.string.copy_all)) }
             TextButton(onClick = onEdit) { Text(stringResource(R.string.edit)) }
             TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.del), color = MaterialTheme.colorScheme.error) }
@@ -260,6 +313,7 @@ private fun Field(label: String, value: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ProofSection(phoneId: String) {
     val ctx = LocalContext.current
@@ -293,14 +347,13 @@ private fun ProofSection(phoneId: String) {
 
     HrezCard {
         Text(stringResource(R.string.proof), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Muted(stringResource(R.string.proof_sub))
         proofs.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { pr -> ProofThumb(pr, Modifier.weight(1f), onDelete = { store.delete(pr); rev++ }) }
                 repeat(3 - row.size) { Box(Modifier.weight(1f)) }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             kinds.forEach { (k, label) -> FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(label)) }) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -341,8 +394,11 @@ private fun printHtml(ctx: Context, html: String) {
     printHolder = wv
     wv.webViewClient = object : WebViewClient() {
         override fun onPageFinished(view: WebView, url: String?) {
-            val pm = ctx.getSystemService(Context.PRINT_SERVICE) as PrintManager
-            pm.print("Hrez-declaration", view.createPrintDocumentAdapter("Hrez-declaration"), PrintAttributes.Builder().build())
+            // Some phones have no print service.
+            runCatching {
+                val pm = ctx.getSystemService(Context.PRINT_SERVICE) as PrintManager
+                pm.print("Hrez-declaration", view.createPrintDocumentAdapter("Hrez-declaration"), PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build())
+            }.onFailure { Toast.makeText(ctx, R.string.print_fail, Toast.LENGTH_LONG).show() }
         }
     }
     wv.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
@@ -356,19 +412,32 @@ private fun Declaration(p: Phone, onBack: () -> Unit) {
     var whenT by rememberSaveable { mutableStateOf("") }
     var whereT by rememberSaveable { mutableStateOf("") }
     var what by rememberSaveable { mutableStateOf("") }
+    var tried by rememberSaveable { mutableStateOf(false) }  // marks the fields still missing after a first Print
+    val ownerOk = Inputs.hasLetter(owner)
+    val whenOk = Inputs.moment(whenT) != null
+    val whereOk = Inputs.hasText(whereT)
 
     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
     Title(stringResource(R.string.decl_title))
     Muted(stringResource(R.string.decl_sub))
     HrezCard {
-        OutlinedTextField(owner, { owner = it.take(80) }, label = { Text(stringResource(R.string.d_owner)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(idNo, { idNo = it.take(30) }, label = { Text(stringResource(R.string.d_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(whenT, { whenT = it.take(40) }, label = { Text(stringResource(R.string.d_when) + " (YYYY-MM-DD HH:mm)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(whereT, { whereT = it.take(120) }, label = { Text(stringResource(R.string.d_where)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(owner, { owner = it.take(80) }, label = { Text(stringResource(R.string.d_owner)) }, isError = tried && !ownerOk, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(idNo, { idNo = Inputs.reference(it, 30) }, label = { Text(stringResource(R.string.d_id)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        PickField(whenT, stringResource(R.string.d_when), isError = tried && !whenOk, onClear = { whenT = "" }) {
+            val start = Inputs.moment(whenT) ?: LocalDateTime.now()
+            pickDay(ctx, start.toLocalDate()) { day ->
+                TimePickerDialog(ctx, { _, h, m ->
+                    val t = Inputs.format(day.atTime(h, m))
+                    if (Inputs.moment(t) != null) whenT = t else Toast.makeText(ctx, R.string.bad_date, Toast.LENGTH_LONG).show()
+                }, start.hour, start.minute, true).show()
+            }
+        }
+        OutlinedTextField(whereT, { whereT = it.take(120) }, label = { Text(stringResource(R.string.d_where)) }, isError = tried && !whereOk, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(what, { what = it.take(400) }, label = { Text(stringResource(R.string.d_what)) }, modifier = Modifier.fillMaxWidth())
         Button(
             onClick = {
-                if (owner.isBlank() || whenT.isBlank() || whereT.isBlank()) { Toast.makeText(ctx, R.string.need_decl, Toast.LENGTH_SHORT).show(); return@Button }
+                tried = true
+                if (!ownerOk || !whenOk || !whereOk) { Toast.makeText(ctx, R.string.need_decl, Toast.LENGTH_SHORT).show(); return@Button }
                 val rtl = ctx.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
                 val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(java.util.Date())
                 fun row(k: Int, v: String) = if (v.isBlank()) "" else "<tr><th>${esc(ctx.getString(k))}</th><td>${esc(v)}</td></tr>"
@@ -377,11 +446,11 @@ private fun Declaration(p: Phone, onBack: () -> Unit) {
                     th{text-align:start;width:35%;vertical-align:top;padding:2mm 0} td{padding:2mm 0} .sign{margin-top:18mm;display:flex;justify-content:space-between}
                     .note{margin-top:10mm;font-size:10pt;color:#444}</style></head><body>
                     <h1>${esc(ctx.getString(R.string.sheet_title))}</h1><table>
-                    ${row(R.string.sheet_owner, owner)}${row(R.string.sheet_id, idNo)}${row(R.string.sheet_phone, p.name)}
-                    ${row(R.string.sheet_imei1, Imei.format(p.imei1))}${row(R.string.sheet_imei2, Imei.format(p.imei2))}${row(R.string.sheet_serial, p.serial)}
-                    ${row(R.string.sheet_bought, p.purchase)}${row(R.string.sheet_when, whenT)}${row(R.string.sheet_where, whereT)}${row(R.string.sheet_what, what)}
+                    ${row(R.string.sheet_owner, owner)}${row(R.string.sheet_id, ltr(idNo))}${row(R.string.sheet_phone, p.name)}
+                    ${row(R.string.sheet_imei1, Imei.format(p.imei1))}${row(R.string.sheet_imei2, Imei.format(p.imei2))}${row(R.string.sheet_serial, ltr(p.serial))}
+                    ${row(R.string.sheet_bought, if (Inputs.day(p.purchase) != null) ltr(p.purchase) else "")}${row(R.string.sheet_when, ltr(whenT))}${row(R.string.sheet_where, whereT)}${row(R.string.sheet_what, what)}
                     </table><p style="margin-top:8mm">${esc(ctx.getString(R.string.sheet_body))}</p>
-                    <div class="sign"><span>${esc(ctx.getString(R.string.sheet_signed))} $today</span><span>${esc(ctx.getString(R.string.sheet_sig))} : ____________</span></div>
+                    <div class="sign"><span>${esc(ctx.getString(R.string.sheet_signed))} ${ltr(today)}</span><span>${esc(ctx.getString(R.string.sheet_sig))} : ____________</span></div>
                     <p class="note">${esc(ctx.getString(R.string.sheet_note))}</p></body></html>"""
                 printHtml(ctx, html)
             },

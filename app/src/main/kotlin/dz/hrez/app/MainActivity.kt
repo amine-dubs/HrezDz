@@ -10,7 +10,11 @@ import dz.hrez.app.ui.HrezApp
 import dz.hrez.app.ui.HrezTheme
 
 class MainActivity : ComponentActivity() {
-    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Locales.wrap(newBase))
+    // Not Locales.wrap: printing only works from a context that belongs to the activity, and a wrapped one does not.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        Locales.override(newBase)?.let(::applyOverrideConfiguration)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,5 +24,11 @@ class MainActivity : ComponentActivity() {
         dz.hrez.app.data.Entitlement.load(this)
         dz.hrez.app.ads.Ads.init(this)
         setContent { HrezTheme { HrezApp(onLanguageChanged = { recreate() }) } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Hrez cannot open over the lock screen, so whoever sees it has unlocked the phone: start counting again.
+        dz.hrez.app.data.Prefs.resetAttempts(this)
     }
 }

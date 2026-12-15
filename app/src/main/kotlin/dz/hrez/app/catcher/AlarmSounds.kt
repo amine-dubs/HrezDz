@@ -21,6 +21,10 @@ object AlarmSounds {
         Sound("fr", R.string.snd_fr, R.raw.alarm_fr),
         Sound("en", R.string.snd_en, R.raw.alarm_en),
         Sound("siren", R.string.snd_siren, R.raw.alarm_siren),
+        // Made by tools/make-sirens.py.
+        Sound("yelp", R.string.snd_yelp, R.raw.alarm_yelp),
+        Sound("hilo", R.string.snd_hilo, R.raw.alarm_hilo),
+        Sound("beeps", R.string.snd_beeps, R.raw.alarm_beeps),
     )
 
     fun customFile(c: Context) = File(c.filesDir, "alarm_custom")

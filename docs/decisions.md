@@ -30,3 +30,9 @@ Email codes are 8 digits and the relay limits guesses per address: with 6 digits
 "Erase everything" keeps Premium and ad-free time with its install ID, so a paid code is not lost.
 Relay limits are stored in Postgres as keyed hashes with counts (no addresses), so they survive restarts.
 Both builds target API 36, which Play requires for new apps.
+
+## Vault backup (December 2026)
+The vault key cannot leave the phone, so a stolen phone took the vault with it. The owner can now make one backup file, locked with a password (AES-256-GCM, PBKDF2-HMAC-SHA256 with 600,000 rounds), and restore it in Hrez on any Android phone. It is free.
+No server: holding IMEIs and invoices would mean accounts, legal duties and a leak risk.
+A file saved on the phone itself does not count as backed up. Only known cloud apps do, or a copy the owner says was sent.
+A forgotten password cannot be recovered. Restoring only adds: phones already in the vault are not changed.

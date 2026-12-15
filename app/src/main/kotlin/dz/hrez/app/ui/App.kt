@@ -45,6 +45,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -79,7 +81,28 @@ fun HrezTheme(content: @Composable () -> Unit) {
 
 @Composable
 fun HrezApp(onLanguageChanged: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var intro by rememberSaveable { mutableStateOf(!dz.hrez.app.data.Prefs.onboarded(ctx)) }
+    var helpOpen by rememberSaveable { mutableStateOf(false) }
+    var helpTopic by rememberSaveable { mutableStateOf<HelpTopic?>(null) }
+    if (intro) {
+        Onboarding(onLanguageChanged) { dz.hrez.app.data.Prefs.setOnboarded(ctx); intro = false }
+        return
+    }
+    Box(Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalOpenHelp provides { t -> helpTopic = t; helpOpen = true }) {
+            HrezScaffold(onLanguageChanged)
+        }
+        if (helpOpen) HelpScreen(helpTopic, onShowIntro = { helpOpen = false; intro = true }, onClose = { helpOpen = false })
+    }
+}
+
+@Composable
+private fun HrezScaffold(onLanguageChanged: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    // Back on another tab returns to the first one; Back there leaves the app.
+    androidx.activity.compose.BackHandler(enabled = tab != 0) { tab = 0 }
+    val openHelp = LocalOpenHelp.current
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -94,11 +117,19 @@ fun HrezApp(onLanguageChanged: () -> Unit) {
                     Spacer(Modifier.width(10.dp))
                     Wordmark()
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.IconButton(onClick = { openHelp(null) }) {
+                    Box(
+                        Modifier.size(30.dp).border(2.dp, MaterialTheme.colorScheme.primary, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) { Text("?", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
+                }
                 Button(
                     onClick = { tab = 1 },
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
                 ) { Text(stringResource(R.string.sos), fontWeight = FontWeight.ExtraBold) }
+                }
             }
         },
         bottomBar = { HrezNavBar(tab) { tab = it } },

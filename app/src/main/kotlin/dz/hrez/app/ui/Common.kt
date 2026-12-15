@@ -176,7 +176,26 @@ fun Context.openExactAlarmSettings() {
     openSafely(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
 }
 
-/** Phone makers that add their own "autostart" switch. Android cannot tell us if it is on, so the app only points to it. */
+/**
+ * Whether the maker's autostart switch is on, or null where it cannot be read.
+ * Xiaomi, Redmi and Poco keep it as app-op 10008, readable through a hidden method; if Android
+ * blocks that method the answer is simply null. Other makers give apps no way to read it.
+ */
+fun Context.autostartOn(): Boolean? {
+    val m = android.os.Build.MANUFACTURER.lowercase()
+    if (listOf("xiaomi", "redmi", "poco").none { it in m }) return null
+    return try {
+        val ops = getSystemService(android.app.AppOpsManager::class.java)
+        val check = android.app.AppOpsManager::class.java.getMethod(
+            "checkOpNoThrow", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java,
+        )
+        (check.invoke(ops, 10008, applicationInfo.uid, packageName) as Int) == android.app.AppOpsManager.MODE_ALLOWED
+    } catch (e: Throwable) {
+        null
+    }
+}
+
+/** Phone makers that add their own "autostart" switch. Most cannot be read (see autostartOn), so the app points to it. */
 fun hasAutostartScreen(): Boolean = android.os.Build.MANUFACTURER.lowercase().let { m ->
     listOf("xiaomi", "redmi", "poco", "huawei", "honor", "oppo", "realme", "oneplus", "vivo", "iqoo", "asus", "meizu", "letv", "tecno", "infinix", "itel").any { it in m }
 }
@@ -188,6 +207,12 @@ fun Context.openAutostartSettings() {
         Intent("miui.intent.action.APP_PERM_EDITOR").setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity").putExtra("extra_pkgname", packageName),
         c("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
         c("com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"),
+        c("com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+        c("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"),
+        c("com.oplus.safecenter", "com.oplus.safecenter.startupapp.view.StartupAppListActivity"),
+        c("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.PurviewTabActivity"),
+        c("com.meizu.safe", "com.meizu.safe.permission.SmartBGActivity"),
+        c("com.letv.android.letvsafe", "com.letv.android.letvsafe.AutobootManageActivity"),
         c("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
         c("com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"),
         c("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"),

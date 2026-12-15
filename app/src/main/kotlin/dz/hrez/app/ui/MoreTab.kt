@@ -76,9 +76,11 @@ fun MoreTab(onLanguageChanged: () -> Unit) {
                 onClick = { ctx.findActivity()?.let { dz.hrez.app.ads.Ads.showPrivacyOptions(it) } }, Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.privacy_options)) }
         }
+        val openHelp = LocalOpenHelp.current
         HrezCard {
-            Text(stringResource(R.string.privacy_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Muted(stringResource(R.string.privacy_body))
+            Text(stringResource(R.string.help_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            androidx.compose.material3.OutlinedButton(onClick = { openHelp(null) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.help_open)) }
+            androidx.compose.material3.OutlinedButton(onClick = { openHelp(HelpTopic.PRIVACY) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.privacy_title)) }
         }
         HrezCard {
             Muted(stringResource(R.string.wipe_note))

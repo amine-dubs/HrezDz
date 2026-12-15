@@ -14,6 +14,10 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.KeyStore
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.ResolverStyle
 import java.util.Locale
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -55,8 +59,12 @@ object Crypto {
     }
 }
 
+/** Keeps numbers and dates reading left to right inside Arabic text, which would otherwise reverse their groups. */
+fun ltr(s: String) = if (s.isEmpty()) s else "\u2066$s\u2069"
+
 object Imei {
-    fun digits(s: String) = s.filter { it.isDigit() }
+    /** Only the digits, as 0-9: an Arabic keyboard can type ٠-٩. */
+    fun digits(s: String) = s.mapNotNull { c -> Character.digit(c, 10).takeIf { it >= 0 } }.joinToString("")
 
     fun luhn(s: String): Boolean {
         var sum = 0
@@ -75,15 +83,46 @@ object Imei {
         return when {
             d.isEmpty() -> State.EMPTY
             d.length != 15 -> State.LENGTH
+            d.all { it == d[0] } -> State.BAD  // 000000000000000 passes the checksum
             luhn(d) -> State.OK
             else -> State.BAD
         }
     }
 
+    /** For showing and printing only: copy the plain digits. */
     fun format(raw: String): String {
         val d = digits(raw)
-        return if (d.length == 15) "${d.substring(0, 2)} ${d.substring(2, 8)} ${d.substring(8, 14)} ${d.substring(14)}" else d
+        return ltr(if (d.length == 15) "${d.substring(0, 2)} ${d.substring(2, 8)} ${d.substring(8, 14)} ${d.substring(14)}" else d)
     }
+}
+
+/** Checks for what the owner fills in. */
+object Inputs {
+    val FIRST_DAY: LocalDate = LocalDate.of(2000, 1, 1)
+    private val MOMENT = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm", Locale.ROOT).withResolverStyle(ResolverStyle.STRICT)
+
+    /** A real day between 2000 and today, written 2026-12-14; null otherwise. */
+    fun day(s: String, today: LocalDate = LocalDate.now()): LocalDate? =
+        runCatching { LocalDate.parse(s) }.getOrNull()?.takeIf { it in FIRST_DAY..today }
+
+    /** A real moment between 2000 and now, written 2026-12-14 21:30; null otherwise. */
+    fun moment(s: String, now: LocalDateTime = LocalDateTime.now()): LocalDateTime? =
+        runCatching { LocalDateTime.parse(s, MOMENT) }.getOrNull()?.takeIf { it >= FIRST_DAY.atStartOfDay() && it <= now }
+
+    fun format(t: LocalDateTime): String = MOMENT.format(t)
+
+    /** Serial and ID card numbers: letters, digits and - / . or space. */
+    fun reference(s: String, max: Int) = s.mapNotNull { c ->
+        val d = Character.digit(c, 10)
+        when {
+            c.isDigit() && d >= 0 -> '0' + d
+            c.isLetter() || c in "-/. " -> c
+            else -> null
+        }
+    }.joinToString("").take(max)
+
+    fun hasLetter(s: String) = s.any { it.isLetter() }
+    fun hasText(s: String) = s.any { it.isLetterOrDigit() }
 }
 
 data class Phone(
@@ -123,6 +162,8 @@ class VaultStore(private val ctx: Context) {
         file.writeBytes(Crypto.encrypt(arr.toString().toByteArray()))
     }
 
+    fun addAll(new: List<Phone>) = write(load() + new)
+
     fun upsert(p: Phone) = write(load().filter { it.id != p.id } + p)
 
     fun delete(id: String) {
@@ -131,18 +172,22 @@ class VaultStore(private val ctx: Context) {
     }
 }
 
-data class Proof(val file: File, val kind: String)
+data class Proof(val file: File, val kind: String, val ts: Long)
 
-/** Ownership-proof photos: compressed to about 300 KB, encrypted, never uploaded. */
+/** Ownership-proof photos: compressed to about 300 KB, encrypted. They leave the phone only in a backup the owner makes. */
 class ProofStore(private val ctx: Context) {
     private val dir get() = File(ctx.filesDir, "proof").apply { mkdirs() }
 
     fun list(phoneId: String): List<Proof> =
         dir.listFiles { f -> f.name.startsWith("$phoneId.") }.orEmpty().sortedBy { it.name }
-            .map { Proof(it, it.name.split(".").getOrElse(1) { "other" }) }
+            .map { f -> f.name.split(".").let { Proof(f, it.getOrElse(1) { "other" }, it.getOrNull(2)?.toLongOrNull() ?: 0L) } }
 
-    fun add(phoneId: String, kind: String, jpeg: ByteArray) {
-        File(dir, "$phoneId.$kind.${System.currentTimeMillis()}.enc").writeBytes(Crypto.encrypt(jpeg))
+    /** False if this very photo is already here (a backup restored twice). */
+    fun add(phoneId: String, kind: String, jpeg: ByteArray, ts: Long = System.currentTimeMillis()): Boolean {
+        val f = File(dir, "$phoneId.$kind.$ts.enc")
+        if (f.exists()) return false
+        f.writeBytes(Crypto.encrypt(jpeg))
+        return true
     }
 
     fun read(p: Proof): ByteArray = Crypto.decrypt(p.file.readBytes())
@@ -279,6 +324,13 @@ object Prefs {
 
     fun fails(c: Context) = sp(c).getInt("fails", 0)
     fun setFails(c: Context, v: Int) = sp(c).edit().putInt("fails", v).apply()
+    /** The owner got in (any unlock, or opened Hrez): the next wrong attempt counts as the first. */
+    fun resetAttempts(c: Context) = sp(c).edit().putInt("fails", 0).putInt("alarmFails", 0).apply()
+    fun onboarded(c: Context) = sp(c).getBoolean("onboarded", false)
+    fun setOnboarded(c: Context) = sp(c).edit().putBoolean("onboarded", true).apply()
+    /** For phones that cannot report their autostart switch: the owner said it is on. */
+    fun autostartConfirmed(c: Context) = sp(c).getBoolean("autostartConfirmed", false)
+    fun setAutostartConfirmed(c: Context, v: Boolean) = sp(c).edit().putBoolean("autostartConfirmed", v).apply()
 
     /** "ok" or "fail:<reason>", plus the time of the attempt. */
     fun setResult(c: Context, ok: Boolean, reason: String = "") =
@@ -290,6 +342,13 @@ object Prefs {
         sp(c).edit().putString("mail", if (ok) "ok" else "fail:$reason").putLong("mailAt", System.currentTimeMillis()).apply()
 
     fun mailResult(c: Context): Pair<String, Long>? = sp(c).getString("mail", null)?.let { it to sp(c).getLong("mailAt", 0) }
+
+    class LastBackup(val mark: String, val away: Boolean, val at: Long)
+    /** The last vault backup: the vault's [VaultBackup.mark] at that moment, and whether the file is somewhere other than this phone. */
+    fun setBackup(c: Context, mark: String, away: Boolean) =
+        sp(c).edit().putString("backupMark", mark).putBoolean("backupAway", away).putLong("backupAt", System.currentTimeMillis()).apply()
+    fun backup(c: Context): LastBackup? =
+        sp(c).getString("backupMark", null)?.let { LastBackup(it, sp(c).getBoolean("backupAway", false), sp(c).getLong("backupAt", 0)) }
 
     fun ticks(c: Context, key: String): Set<Int> =
         sp(c).getString(key, "")!!.split(",").mapNotNull { it.toIntOrNull() }.toSet()
@@ -303,6 +362,13 @@ object Prefs {
 }
 
 object Locales {
+    /** The same choice as a configuration holding only the language, for the activity. Null = follow the system. */
+    fun override(base: Context): Configuration? {
+        val loc = Locale(Prefs.lang(base) ?: return null)
+        Locale.setDefault(loc)
+        return Configuration().apply { fontScale = 0f; setLocale(loc); setLayoutDirection(loc) }  // 0 = keep the phone's text size
+    }
+
     /** Applies the language chosen in the app (null = follow the system), including right-to-left for Arabic. */
     fun wrap(base: Context): Context {
         val l = Prefs.lang(base) ?: return base

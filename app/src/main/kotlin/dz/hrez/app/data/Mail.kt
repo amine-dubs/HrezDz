@@ -37,7 +37,7 @@ class RelayException(val status: Int, message: String) : IOException(message) {
  * Only the public project URL and publishable key are in the app.
  */
 object Relay {
-    val EMAIL = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+    val EMAIL = Regex("^(?!\\.)(?!.*\\.\\.)[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
     private fun post(fn: String, body: JSONObject): JSONObject {
         val conn = URL("${BuildConfig.SUPABASE_URL}/functions/v1/$fn").openConnection() as HttpURLConnection

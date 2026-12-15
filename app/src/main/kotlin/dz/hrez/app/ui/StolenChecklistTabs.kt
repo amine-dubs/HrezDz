@@ -48,7 +48,7 @@ fun StolenTab() {
     val phones = remember { VaultStore(ctx).load() }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Title(stringResource(R.string.stolen_title))
+        TitleWithHelp(stringResource(R.string.stolen_title), HelpTopic.STOLEN)
         Muted(stringResource(R.string.stolen_sub))
         Progress(done.size, STEPS.size)
         Muted(stringResource(R.string.emergency_note))
@@ -107,6 +107,7 @@ private val CHECKS = listOf(
     Triple(R.string.check_5_title, R.string.check_5_body, Go.VAULT),
     Triple(R.string.check_6_title, R.string.check_6_body, Go.VAULT),
     Triple(R.string.check_7_title, R.string.check_7_body, Go.BATTERY),
+    Triple(R.string.check_8_title, R.string.check_8_body, Go.VAULT),
 )
 
 @Composable

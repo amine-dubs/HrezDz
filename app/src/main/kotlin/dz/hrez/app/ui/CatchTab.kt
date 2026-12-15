@@ -43,6 +43,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -96,6 +98,12 @@ fun CatchTab() {
     }
     val overlayOn = remember(tick, rev) { Settings.canDrawOverlays(ctx) }
     val exactOn = remember(tick, rev) { ctx.canScheduleExactAlarms() }
+    // Xiaomi phones report their autostart switch. Other makers with such a switch do not, so the owner is asked.
+    val autostartRead = remember(tick, rev) { ctx.autostartOn() }
+    val autostartScreen = remember { hasAutostartScreen() }
+    var autostartSaid by remember { mutableStateOf(Prefs.autostartConfirmed(ctx)) }
+    var autostartAsk by remember { mutableStateOf(false) }
+    val autostartOn = autostartRead ?: if (autostartScreen) autostartSaid else null
     val batteryOn = remember(tick, rev) { ctx.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName) }
     var enabled by remember(tick) { mutableStateOf(Prefs.captureEnabled(ctx)) }
     var threshold by remember(tick) { mutableIntStateOf(Prefs.threshold(ctx)) }
@@ -120,7 +128,13 @@ fun CatchTab() {
 
     // Weakening the protection needs the phone's screen lock. Turning things on does not.
     val stopCapture = rememberLockGate { Prefs.setCaptureEnabled(ctx, false); enabled = false }
-    val removeAdmin = rememberLockGate { dpm.removeActiveAdmin(admin); Prefs.setCaptureEnabled(ctx, false); rev++ }
+    // Android removes the admin a moment later and throws if it is already gone, so refresh until the row shows it.
+    var adminRemoved by remember { mutableIntStateOf(0) }
+    LaunchedEffect(adminRemoved) { if (adminRemoved > 0) repeat(6) { kotlinx.coroutines.delay(500); rev++ } }
+    val removeAdmin = rememberLockGate {
+        runCatching { dpm.removeActiveAdmin(admin) }
+        Prefs.setCaptureEnabled(ctx, false); rev++; adminRemoved++
+    }
     // Saved, so the right photo is still deleted if the screen is recreated behind the lock.
     var photoToDelete by rememberSaveable { mutableLongStateOf(0L) }
     val deletePhoto = rememberLockGate {
@@ -132,8 +146,7 @@ fun CatchTab() {
     val openSounds = rememberLockGate { showSounds = true }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Title(stringResource(R.string.catch_title))
-        Muted(stringResource(R.string.catch_sub))
+        TitleWithHelp(stringResource(R.string.catch_title), HelpTopic.PHOTO)
         PremiumCard()
 
         HrezCard {
@@ -144,7 +157,7 @@ fun CatchTab() {
                     onCheckedChange = { on ->
                         if (!on) { stopCapture(); return@Switch }
                         if (!(adminOn && cameraOn && premium)) return@Switch  // premium and the setup list come first
-                        Prefs.setCaptureEnabled(ctx, true); enabled = true
+                        Prefs.setCaptureEnabled(ctx, true); enabled = true; Prefs.resetAttempts(ctx)
                     },
                 )
             }
@@ -161,6 +174,7 @@ fun CatchTab() {
             val stopAlarm = rememberLockGate { Prefs.setAlarmEnabled(ctx, false); alarmOn = false }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.alarm_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                HelpButton(HelpTopic.ALARM)
                 Switch(checked = alarmOn && adminOn && premium, onCheckedChange = { on ->
                     if (!on) { stopAlarm(); return@Switch }
                     if (!premium) {
@@ -171,11 +185,9 @@ fun CatchTab() {
                         android.widget.Toast.makeText(ctx, R.string.alarm_needs, android.widget.Toast.LENGTH_LONG).show()
                         return@Switch
                     }
-                    Prefs.setAlarmEnabled(ctx, true); alarmOn = true
+                    Prefs.setAlarmEnabled(ctx, true); alarmOn = true; Prefs.resetAttempts(ctx)
                 })
             }
-            Muted(stringResource(R.string.alarm_sub))
-            Muted(stringResource(R.string.alarm_counts))
             if (!premium) Muted(stringResource(R.string.alarm_locked))
             else if (!adminOn) Muted(stringResource(R.string.alarm_needs))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -213,7 +225,7 @@ fun CatchTab() {
         }
 
         HrezCard {
-            val ready = listOf(adminOn, cameraOn, locationOn, notifOn, overlayOn, exactOn)
+            val ready = listOfNotNull(adminOn, cameraOn, locationOn, notifOn, overlayOn, exactOn, autostartOn)
             var setupOpen by remember { mutableStateOf(!ready.all { it }) }
             Row(Modifier.fillMaxWidth().clickable { setupOpen = !setupOpen }, verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.setup_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -222,7 +234,8 @@ fun CatchTab() {
                     color = if (ready.all { it }) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Text(if (setupOpen) "▲" else "▼", Modifier.padding(start = 10.dp), color = MaterialTheme.colorScheme.primary)
+                HelpButton(HelpTopic.SETUP)
+                Text(if (setupOpen) "▲" else "▼", Modifier.padding(start = 4.dp), color = MaterialTheme.colorScheme.primary)
             }
             if (setupOpen) {
             SetupRow(R.string.setup_admin, R.string.setup_admin_body, adminOn, if (adminOn) R.string.btn_remove else R.string.btn_allow) {
@@ -239,7 +252,26 @@ fun CatchTab() {
                 ctx.openSafely(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")))
             }
             SetupRow(R.string.setup_exact, R.string.setup_exact_body, exactOn, R.string.btn_allow) { ctx.openExactAlarmSettings() }
-            if (hasAutostartScreen()) SetupRow(R.string.setup_autostart, R.string.setup_autostart_body, null, R.string.btn_open) { ctx.openAutostartSettings() }
+            if (autostartScreen) {
+                SetupRow(R.string.setup_autostart, R.string.setup_autostart_body, autostartOn, R.string.btn_open) {
+                    ctx.openAutostartSettings(); if (autostartRead == null) autostartAsk = true
+                }
+                if (autostartRead == null) {
+                    if (autostartAsk && !autostartSaid) {
+                        Text(stringResource(R.string.setup_autostart_ask), fontWeight = FontWeight.SemiBold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { Prefs.setAutostartConfirmed(ctx, true); autostartSaid = true; autostartAsk = false }) {
+                                Text(stringResource(R.string.setup_autostart_yes))
+                            }
+                            OutlinedButton(onClick = { autostartAsk = false }) { Text(stringResource(R.string.setup_autostart_no)) }
+                        }
+                    }
+                    Muted(stringResource(if (autostartSaid) R.string.setup_autostart_said else R.string.setup_autostart_unknown))
+                    if (autostartSaid) TextButton(onClick = { Prefs.setAutostartConfirmed(ctx, false); autostartSaid = false }) {
+                        Text(stringResource(R.string.setup_autostart_undo))
+                    }
+                }
+            }
             SetupRow(R.string.setup_battery, R.string.setup_battery_body, batteryOn, R.string.btn_open) {
                 ctx.openAppBatterySettings()
             }
@@ -255,14 +287,29 @@ fun CatchTab() {
                 else -> stringResource(R.string.result_fail) + ": " + r.first.removePrefix("fail:")
             }
             Muted(line + (if (r != null) "  ·  " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(r.second)) else ""))
+            // The capture waits up to 10 s for a good location, so look again until its result lands.
+            var testingSince by remember { mutableStateOf(0L) }
+            LaunchedEffect(testingSince) {
+                if (testingSince == 0L) return@LaunchedEffect
+                while (System.currentTimeMillis() - testingSince < 20_000L) {
+                    kotlinx.coroutines.delay(1_000L)
+                    rev++
+                    if ((Prefs.result(ctx)?.second ?: 0L) >= testingSince) break
+                }
+                testingSince = 0L
+            }
             Button(
                 onClick = {
+                    testingSince = System.currentTimeMillis()
                     runCatching { ContextCompat.startForegroundService(ctx, Intent(ctx, CaptureService::class.java)) }
                         .onFailure { Prefs.setResult(ctx, false, it.javaClass.simpleName) }
                     rev++
                 },
-                enabled = cameraOn && premium, modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.test_capture)) }
+                enabled = cameraOn && premium && testingSince == 0L, modifier = Modifier.fillMaxWidth(),
+            ) {
+                if (testingSince != 0L) androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                else Text(stringResource(R.string.test_capture))
+            }
         }
 
         EmailCard(tick, rev)
@@ -360,7 +407,7 @@ private fun SetupRow(title: Int, body: Int, on: Boolean?, action: Int, onClick: 
             )
             if (on != true || action == R.string.btn_remove) OutlinedButton(onClick = onClick) { Text(stringResource(action)) }
         }
-        Muted(stringResource(body))
+        if (on != true) Muted(stringResource(body))  // a done step needs no explanation
     }
 }
 
@@ -409,16 +456,21 @@ private fun EmailCard(tick: Int, rev: Int) {
     var mailRev by remember { mutableIntStateOf(0) }
     val last = remember(tick, rev, mailRev) { P2.mailResult(ctx) }
     val installId = remember { P2.installId(ctx) }
-    // Removing the address would stop the alerts reaching the owner.
-    val changeEmail = rememberLockGate { AlertStore.clear(ctx); verified = null; codeSent = false; code = "" }
+    // The old address keeps getting alerts until a new one is verified; Cancel, or leaving the screen, keeps it.
+    // Behind the lock because a new address would redirect the alerts.
+    var editing by remember { mutableStateOf(false) }
+    val changeEmail = rememberLockGate { editing = true; email = ""; codeSent = false; code = "" }
+    fun cancelChange() { editing = false; email = verified?.email ?: ""; codeSent = false; code = "" }
     val lang = remember { P2.lang(ctx) ?: java.util.Locale.getDefault().language }
     fun toast(id: Int) = android.widget.Toast.makeText(ctx, id, android.widget.Toast.LENGTH_LONG).show()
 
     HrezCard {
-        Text(stringResource(R.string.em_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Muted(stringResource(R.string.em_sub))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.em_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            HelpButton(HelpTopic.EMAIL)
+        }
         val v = verified
-        if (v != null) {
+        if (v != null && !editing) {
             Text(stringResource(R.string.em_verified, v.email), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
@@ -437,8 +489,9 @@ private fun EmailCard(tick: Int, rev: Int) {
                 OutlinedButton(onClick = changeEmail) { Text(stringResource(R.string.em_change)) }
             }
         } else {
+            if (v != null) Muted(stringResource(R.string.em_keeps_old, v.email))
             androidx.compose.material3.OutlinedTextField(
-                email, { email = it.trim(); codeSent = false }, label = { Text(stringResource(R.string.em_address)) }, singleLine = true,
+                email, { email = it.trim().take(254); codeSent = false }, enabled = !busy, label = { Text(stringResource(R.string.em_address)) }, singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email),
             )
@@ -456,7 +509,7 @@ private fun EmailCard(tick: Int, rev: Int) {
             ) { Text(stringResource(R.string.em_send_code)) }
             if (codeSent) {
                 androidx.compose.material3.OutlinedTextField(
-                    code, { code = it.filter(Char::isDigit).take(8) }, label = { Text(stringResource(R.string.em_code)) }, singleLine = true,
+                    code, { code = dz.hrez.app.data.Imei.digits(it).take(8) }, enabled = !busy, label = { Text(stringResource(R.string.em_code)) }, singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword),
                 )
@@ -471,12 +524,13 @@ private fun EmailCard(tick: Int, rev: Int) {
                             when {
                                 res.isFailure -> toast(R.string.em_failed)
                                 token == null -> toast(R.string.em_bad_code)
-                                else -> { VerifiedEmail(email, token).also { AlertStore.save(ctx, it); verified = it }; code = "" }
+                                else -> { VerifiedEmail(email, token).also { AlertStore.save(ctx, it); verified = it }; code = ""; editing = false }
                             }
                         }
                     },
                 ) { Text(stringResource(R.string.em_verify)) }
             }
+            if (v != null) OutlinedButton(onClick = ::cancelChange, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel)) }
         }
         val line = when {
             last == null -> stringResource(R.string.em_not_set)

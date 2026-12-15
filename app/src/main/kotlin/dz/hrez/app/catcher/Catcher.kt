@@ -70,7 +70,7 @@ class AdminReceiver : DeviceAdminReceiver() {
         }
         Prefs.setFails(context, 0)
         try {
-            ContextCompat.startForegroundService(context, Intent(context, CaptureService::class.java))
+            ContextCompat.startForegroundService(context, Intent(context, CaptureService::class.java).putExtra(CaptureService.REAL, true))
         } catch (e: Exception) {
             // Android refused to start the camera service from the background; the Catch screen shows why.
             Prefs.setResult(context, false, e.javaClass.simpleName)
@@ -86,16 +86,27 @@ class AdminReceiver : DeviceAdminReceiver() {
 
 /** Runs for a few seconds: one front-camera photo, last known location, encrypted save, then stops itself. */
 class CaptureService : LifecycleService() {
+    companion object {
+        /** Set when a wrong unlock started the capture (not the "test" button): the owner then gets a notice. */
+        const val REAL = "real"
+        private const val FIX_WAIT_MS = 10_000L
+    }
     private val handler = Handler(Looper.getMainLooper())
     private var overlay: View? = null
     private var provider: ProcessCameraProvider? = null
     private var busy = false
     private var done = false
+    private var real = false
+    private val fixes = mutableListOf<Location>()
+    private val fixRequests = mutableListOf<android.os.CancellationSignal>()
+    private var startedAt = 0L
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         if (busy) return START_NOT_STICKY
         busy = true
+        real = intent?.getBooleanExtra(REAL, false) == true
+        startedAt = System.currentTimeMillis()
         val text = Locales.wrap(this)
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
@@ -118,6 +129,7 @@ class CaptureService : LifecycleService() {
         }
         addOverlay()
         handler.postDelayed({ finish(false, "timeout") }, 20_000)
+        askFreshLocation()
         capture()
         return START_NOT_STICKY
     }
@@ -175,30 +187,91 @@ class CaptureService : LifecycleService() {
         }, ContextCompat.getMainExecutor(this))
     }
 
-    private fun lastLocation(): Location? {
-        if (!hasLocation()) return null
+    /**
+     * The "last known" position can be minutes old and only cell-tower accurate, so a fresh fix is asked from
+     * every location source at once (satellite, network, and the combined one on Android 12+), in parallel with the photo.
+     */
+    @android.annotation.SuppressLint("MissingPermission")  // hasLocation() is checked first
+    private fun askFreshLocation() {
+        if (!hasLocation() || android.os.Build.VERSION.SDK_INT < 30) return
         val lm = getSystemService(LocationManager::class.java)
-        return runCatching {
-            lm.getProviders(true).mapNotNull { lm.getLastKnownLocation(it) }.maxByOrNull { it.time }
-        }.getOrNull()
+        val sources = buildList {
+            if (android.os.Build.VERSION.SDK_INT >= 31) add(LocationManager.FUSED_PROVIDER)
+            add(LocationManager.GPS_PROVIDER); add(LocationManager.NETWORK_PROVIDER)
+        }
+        for (p in sources) runCatching {
+            if (lm.isProviderEnabled(p)) {
+                val signal = android.os.CancellationSignal().also { fixRequests += it }
+                lm.getCurrentLocation(p, signal, ContextCompat.getMainExecutor(this)) { loc -> if (loc != null) fixes += loc }
+            }
+        }
     }
 
+    /** Picks the most accurate position from the last two minutes, fresh fixes first; else the newest one known. */
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun bestLocation(): Location? {
+        if (!hasLocation()) return null
+        val lm = getSystemService(LocationManager::class.java)
+        val known = runCatching { lm.getProviders(true).mapNotNull { lm.getLastKnownLocation(it) } }.getOrDefault(emptyList())
+        val all = fixes + known
+        val recent = all.filter { System.currentTimeMillis() - it.time < 2 * 60_000L }
+        return recent.minByOrNull { if (it.hasAccuracy()) it.accuracy else Float.MAX_VALUE } ?: all.maxByOrNull { it.time }
+    }
+
+    /** Waits for a precise fix (at most FIX_WAIT_MS from the start), then saves the photo with the best position. */
     private fun save(bytes: ByteArray, rotation: Int) {
+        val precise = fixes.any { it.hasAccuracy() && it.accuracy <= 50f }
+        if (!precise && hasLocation() && System.currentTimeMillis() - startedAt < FIX_WAIT_MS && !done) {
+            handler.postDelayed({ if (!done) save(bytes, rotation) }, 500)
+            return
+        }
         try {
-            val loc = lastLocation()
+            val loc = bestLocation()
             val ts = System.currentTimeMillis()
             IntruderStore(this).save(ts, bytes, rotation, loc?.latitude, loc?.longitude)
             AlertWorker.enqueue(this, ts)  // emails it as soon as the phone has internet
+            if (real) notifyOwner()
             finish(true, "")
         } catch (e: Exception) {
             finish(false, e.javaClass.simpleName)
         }
     }
 
+    /**
+     * Tells the owner a new photo is stored. Hidden on the lock screen, so the person holding the phone does not see it.
+     */
+    private fun notifyOwner() = runCatching {
+        if (!androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()) return@runCatching
+        val text = Locales.wrap(this)
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(
+            NotificationChannel("photos", text.getString(R.string.notif_photo_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                lockscreenVisibility = Notification.VISIBILITY_SECRET
+            },
+        )
+        val open = android.app.PendingIntent.getActivity(
+            this, 0,
+            Intent(this, dz.hrez.app.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        nm.notify(
+            2,
+            NotificationCompat.Builder(this, "photos")
+                .setSmallIcon(android.R.drawable.ic_menu_camera)
+                .setContentTitle(text.getString(R.string.notif_photo_title))
+                .setContentText(text.getString(R.string.notif_photo_text))
+                .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
     private fun finish(ok: Boolean, reason: String) {
         if (done) return
         done = true
         handler.removeCallbacksAndMessages(null)
+        fixRequests.forEach { runCatching { it.cancel() } }
         Prefs.setResult(this, ok, reason)
         runCatching { provider?.unbindAll() }
         overlay?.let { v -> runCatching { getSystemService(WindowManager::class.java).removeView(v) } }
