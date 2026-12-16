@@ -25,6 +25,26 @@ const TEXT: Record<string, { subject: string; body: (c: string) => string }> = {
   en: { subject: "Your Hrez verification code", body: (c) => `Your Hrez code is ${c}. It expires in 10 minutes. If you did not ask for it, ignore this email.` },
   fr: { subject: "Votre code de vérification Hrez", body: (c) => `Votre code Hrez est ${c}. Il expire dans 10 minutes. Si vous ne l'avez pas demandé, ignorez cet e-mail.` },
   ar: { subject: "رمز التحقق من Hrez", body: (c) => `رمزك في Hrez هو ${c}. ينتهي خلال 10 دقائق. إذا لم تطلبه فتجاهل هذه الرسالة.` },
+  es: { subject: "Tu código de verificación de Hrez", body: (c) => `Tu código de Hrez es ${c}. Caduca en 10 minutos. Si no lo pediste, ignora este correo.` },
+  pt: { subject: "Seu código de verificação do Hrez", body: (c) => `Seu código do Hrez é ${c}. Ele expira em 10 minutos. Se você não o pediu, ignore este e-mail.` },
+  de: { subject: "Dein Hrez-Bestätigungscode", body: (c) => `Dein Hrez-Code ist ${c}. Er läuft in 10 Minuten ab. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail.` },
+  it: { subject: "Il tuo codice di verifica Hrez", body: (c) => `Il tuo codice Hrez è ${c}. Scade tra 10 minuti. Se non l'hai richiesto, ignora questa email.` },
+  tr: { subject: "Hrez doğrulama kodunuz", body: (c) => `Hrez kodunuz: ${c}. 10 dakika içinde geçersiz olur. Siz istemediyseniz bu e-postayı yok sayın.` },
+  ur: { subject: "آپ کا Hrez تصدیقی کوڈ", body: (c) => `آپ کا Hrez کوڈ ${c} ہے۔ یہ 10 منٹ میں ختم ہو جائے گا۔ اگر آپ نے نہیں مانگا تو اس ای میل کو نظر انداز کریں۔` },
+  hi: { subject: "आपका Hrez पुष्टि कोड", body: (c) => `आपका Hrez कोड ${c} है। यह 10 मिनट में ख़त्म हो जाएगा। अगर आपने नहीं माँगा, तो इस ईमेल को अनदेखा करें।` },
+  bn: { subject: "আপনার Hrez যাচাই কোড", body: (c) => `আপনার Hrez কোড ${c}। এর মেয়াদ ১০ মিনিট। আপনি না চেয়ে থাকলে এই ইমেইল উপেক্ষা করুন।` },
+  fil: { subject: "Ang verification code mo sa Hrez", body: (c) => `Ang Hrez code mo ay ${c}. Mag-e-expire ito sa loob ng 10 minuto. Kung hindi mo ito hiningi, huwag pansinin ang email na ito.` },
+  id: { subject: "Kode verifikasi Hrez Anda", body: (c) => `Kode Hrez Anda adalah ${c}. Berlaku selama 10 menit. Jika Anda tidak memintanya, abaikan email ini.` },
+  zh: { subject: "您的 Hrez 验证码", body: (c) => `您的 Hrez 验证码是 ${c}，10 分钟内有效。如果不是您本人请求的，请忽略此邮件。` },
+  ru: { subject: "Ваш код подтверждения Hrez", body: (c) => `Ваш код Hrez: ${c}. Он действует 10 минут. Если вы его не запрашивали, не обращайте внимания на это письмо.` },
+  ja: { subject: "Hrez の確認コード", body: (c) => `Hrez の確認コードは ${c} です。有効期限は 10 分です。心当たりがない場合は、このメールを無視してください。` },
+  ko: { subject: "Hrez 인증 코드", body: (c) => `Hrez 코드는 ${c}입니다. 10분 후 만료됩니다. 요청하지 않았다면 이 이메일을 무시하세요.` },
+  vi: { subject: "Mã xác minh Hrez của bạn", body: (c) => `Mã Hrez của bạn là ${c}. Mã hết hạn sau 10 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.` },
+  fa: { subject: "کد تأیید Hrez شما", body: (c) => `کد Hrez شما ${c} است. این کد تا ۱۰ دقیقه معتبر است. اگر شما درخواست نکرده‌اید، این ایمیل را نادیده بگیرید.` },
+  th: { subject: "รหัสยืนยัน Hrez ของคุณ", body: (c) => `รหัส Hrez ของคุณคือ ${c} รหัสจะหมดอายุใน 10 นาที หากคุณไม่ได้ขอรหัสนี้ โปรดละเว้นอีเมลนี้` },
+  pl: { subject: "Twój kod weryfikacyjny Hrez", body: (c) => `Twój kod Hrez to ${c}. Wygasa za 10 minut. Jeśli to nie Twoja prośba, zignoruj ten e-mail.` },
+  nl: { subject: "Je Hrez-verificatiecode", body: (c) => `Je Hrez-code is ${c}. De code verloopt over 10 minuten. Heb je er niet om gevraagd? Negeer dan deze e-mail.` },
+  sw: { subject: "Msimbo wako wa uthibitisho wa Hrez", body: (c) => `Msimbo wako wa Hrez ni ${c}. Muda wake unaisha baada ya dakika 10. Ikiwa hukuuomba, puuza barua pepe hii.` },
 };
 
 export type Env = { HMAC_SECRET: string; BREVO_API_KEY: string; SENDER_EMAIL: string };
@@ -47,7 +67,8 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
     const rules: Rule[] = [[`e:${box}`, 3, 3600], [`i:${install}`, 6, 3600], ["codes", CODES_PER_DAY, 86400]];
     if (ip) rules.unshift([`pr:${ip}`, 10, 3600]);
     if (await limited(d, env.HMAC_SECRET, rules)) return json({ error: "rate" }, 429);
-    const lang = TEXT[String(b.lang)] ? String(b.lang) : "en";
+    const asked = String(b.lang) === "in" ? "id" : String(b.lang);  // older Androids call Indonesian "in"
+    const lang = TEXT[asked] ? asked : "en";
     const code = await codeFor(env.HMAC_SECRET, email, install, win);
     const r = await d.fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
