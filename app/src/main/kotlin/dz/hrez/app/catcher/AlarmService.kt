@@ -67,7 +67,7 @@ class AlarmService : Service() {
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setOngoing(true)
                 .build()
-            ServiceCompat.startForeground(this, 2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            ServiceCompat.startForeground(this, NoticeId.ALARM, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
             Prefs.alarmLog(this, "foreground ok")
         } catch (e: Exception) {
             // Keep going: the siren can still play for a while even if Android refused the foreground status.

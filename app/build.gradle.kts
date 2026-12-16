@@ -24,7 +24,7 @@ android {
         targetSdk = 36  // Play requires 36 for new apps since 31 August 2026
         versionCode = 2
         versionName = "0.2.0"
-        resourceConfigurations += listOf("en", "fr", "ar")
+        resourceConfigurations += listOf("en", "fr", "ar", "es", "pt", "de", "it", "tr", "ur", "hi", "bn", "fil", "in", "zh", "ru", "ja", "ko", "vi", "fa", "th", "pl", "nl", "sw")  // "in" is Indonesian
 
         // Public by design (a publishable key is safe in an app). No secret ever goes here.
         buildConfigField("String", "SUPABASE_URL", "\"${prop("SUPABASE_URL")}\"")

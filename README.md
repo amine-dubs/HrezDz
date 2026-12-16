@@ -4,9 +4,9 @@ Prepare, catch, act. Hrez helps you before and after a phone is stolen.
 
 - **Prepare:** an encrypted vault for your IMEI numbers, proof-of-purchase photos, a printable declaration and a checklist.
 - **Catch:** after wrong unlock attempts, a front-camera photo and the last known location, an optional email alert, and a loud "thief" alarm (Premium).
-- **Act:** a step-by-step guide for a stolen phone, with Algeria's Police (1548, 17) and Gendarmerie (1055) numbers.
+- **Act:** a step-by-step guide for a stolen phone, with police numbers for more than 200 countries and territories.
 
-Languages: Arabic (RTL), French, English.
+Languages: Arabic, Urdu and Persian (RTL), English, French, Spanish, Portuguese, German, Italian, Turkish, Hindi, Bengali, Filipino, Indonesian, Chinese, Russian, Japanese, Korean, Vietnamese, Thai, Polish, Dutch and Swahili.
 
 ## Light, and open to check
 - **Small:** one Android app of only a few megabytes, plus a tiny email relay.

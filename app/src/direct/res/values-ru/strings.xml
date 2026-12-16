@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">Хотите версию без рекламы?</string>
+    <string name="contact_body">Напишите мне, чтобы оплатить и получить код активации. Укажите в сообщении свой ID установки.</string>
+    <string name="contact_whatsapp">WhatsApp</string>
+    <string name="contact_telegram">Telegram</string>
+    <string name="contact_email">Почта</string>
+    <string name="contact_message">Здравствуйте, хочу версию Hrez без рекламы. Мой ID установки: %1$s</string>
+    <string name="activation_title">Код активации</string>
+    <string name="activation_install_id">Ваш ID установки</string>
+    <string name="activation_hint">Вставьте код активации</string>
+    <string name="activation_apply">Активировать</string>
+    <string name="act_ok">Активировано</string>
+    <string name="act_invalid">Этот код недействителен.</string>
+    <string name="act_other_device">Этот код для другой установки.</string>
+    <string name="act_used">Этот код уже использован.</string>
+</resources>

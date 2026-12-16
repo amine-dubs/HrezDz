@@ -35,7 +35,7 @@ fun ActivationCard() {
         Text(stringResource(R.string.activation_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Muted(stringResource(R.string.activation_install_id))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text(shown, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            OneLineText(shown, MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), Modifier.weight(1f))
             OutlinedButton(onClick = { ctx.copyText(shown) }) { Text(stringResource(R.string.copy)) }
         }
         OutlinedTextField(code, { code = it }, label = { Text(stringResource(R.string.activation_hint)) }, modifier = Modifier.fillMaxWidth(), maxLines = 3)

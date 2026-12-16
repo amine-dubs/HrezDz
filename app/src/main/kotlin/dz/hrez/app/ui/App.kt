@@ -60,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.unit.dp
 import dz.hrez.app.R
+import dz.hrez.app.catcher.AlarmSounds
 
 private val LightScheme = lightColorScheme(
     primary = Green, onPrimary = Paper, background = Paper, onBackground = Ink,
@@ -85,6 +86,7 @@ fun HrezApp(onLanguageChanged: () -> Unit) {
     var intro by rememberSaveable { mutableStateOf(!dz.hrez.app.data.Prefs.onboarded(ctx)) }
     var helpOpen by rememberSaveable { mutableStateOf(false) }
     var helpTopic by rememberSaveable { mutableStateOf<HelpTopic?>(null) }
+    androidx.compose.runtime.LaunchedEffect(PhotoToOpen.ts) { if (PhotoToOpen.ts != 0L) helpOpen = false }
     if (intro) {
         Onboarding(onLanguageChanged) { dz.hrez.app.data.Prefs.setOnboarded(ctx); intro = false }
         return
@@ -100,6 +102,7 @@ fun HrezApp(onLanguageChanged: () -> Unit) {
 @Composable
 private fun HrezScaffold(onLanguageChanged: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(PhotoToOpen.ts) { if (PhotoToOpen.ts != 0L) tab = 2 }
     // Back on another tab returns to the first one; Back there leaves the app.
     androidx.activity.compose.BackHandler(enabled = tab != 0) { tab = 0 }
     val openHelp = LocalOpenHelp.current
@@ -190,9 +193,9 @@ private fun HrezNavBar(selected: Int, onSelect: (Int) -> Unit) {
                             ) { Icon(item.icon, null, tint = if (on) c.onPrimary else c.onSurfaceVariant) }
                             Spacer(Modifier.height(3.dp))
                         }
-                        Text(
-                            stringResource(item.label), maxLines = 1, style = MaterialTheme.typography.labelSmall,
-                            color = if (on) c.primary else c.onSurfaceVariant, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                        OneLineText(
+                            stringResource(item.label), color = if (on) c.primary else c.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Normal),
                         )
                     }
                 }
@@ -203,7 +206,13 @@ private fun HrezNavBar(selected: Int, onSelect: (Int) -> Unit) {
 }
 
 
-/** "Hrez" with the Arabic "حرز" beneath it, stretched with a kashida (tatweel) so both lines are the same width. */
+/** An intruder photo the owner asked for by tapping its notification, or 0. Cleared by the Catch tab once shown. */
+object PhotoToOpen {
+    const val EXTRA = "photo"
+    var ts by androidx.compose.runtime.mutableLongStateOf(0L)
+}
+
+/** "Hrez", and for Arab users the Arabic "حرز" beneath it, stretched with a kashida (tatweel) so both lines are the same width. */
 @Composable
 private fun Wordmark() {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
@@ -219,8 +228,11 @@ private fun Wordmark() {
         }
         best
     }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val language = ctx.resources.configuration.locales[0].language
+    val forArabs = AlarmSounds.arabicFirst(language, AlarmSounds.suggested(dz.hrez.app.data.Country.of(ctx), language))
     Column {
         Text(name, style = latin)
-        Text(arabic, style = arabicStyle, maxLines = 1, softWrap = false)
+        if (forArabs) Text(arabic, style = arabicStyle, maxLines = 1, softWrap = false)
     }
 }

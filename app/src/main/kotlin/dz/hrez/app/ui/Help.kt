@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +54,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dz.hrez.app.R
-import dz.hrez.app.data.Prefs
 import dz.hrez.app.data.Rules
 import kotlinx.coroutines.launch
 
@@ -105,7 +103,7 @@ private fun TopicBody(topic: HelpTopic) {
                 Pair(R.string.setup_overlay, R.string.setup_overlay_body); Pair(R.string.setup_exact, R.string.setup_exact_body)
                 Pair(R.string.setup_autostart, R.string.setup_autostart_body); Pair(R.string.setup_battery, R.string.setup_battery_body)
             }
-            HelpTopic.STOLEN -> { P(R.string.stolen_sub); P(R.string.emergency_note) }
+            HelpTopic.STOLEN -> { P(R.string.stolen_sub); P(R.string.step_1_body) }
             HelpTopic.PREMIUM -> Text(stringResource(R.string.prem_ads_note, Rules.ADS_NEEDED), style = MaterialTheme.typography.bodyMedium)
             HelpTopic.PRIVACY -> { P(R.string.privacy_body) }
         }
@@ -152,7 +150,6 @@ private data class Page(val title: Int, val body: Int, val icon: (@Composable ()
 /** First start: four short pages, then the app. Can be shown again from Help. */
 @Composable
 fun Onboarding(onLanguageChanged: () -> Unit, onDone: () -> Unit) {
-    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     @Composable fun Disc(content: @Composable () -> Unit) = Box(
         Modifier.size(120.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
@@ -190,14 +187,14 @@ fun Onboarding(onLanguageChanged: () -> Unit, onDone: () -> Unit) {
                 if (i == 0) {
                     // Language first, so the rest of the pages are read in the right one.
                     Spacer(Modifier.height(24.dp))
-                    val current = Prefs.lang(ctx)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("ar" to "العربية", "fr" to "Français", "en" to "English").forEach { (code, label) ->
-                            FilterChip(selected = current == code, onClick = {
-                                if (current != code) { Prefs.setLang(ctx, code); onLanguageChanged() }
-                            }, label = { Text(label) })
-                        }
-                    }
+                    LanguageButton(onLanguageChanged)
+                    Spacer(Modifier.height(20.dp))
+                    Text(
+                        stringResource(R.string.ob_country), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    CountryButton()
                 }
             }
             if (wideShort) {

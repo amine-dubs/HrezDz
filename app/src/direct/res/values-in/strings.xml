@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">Ingin versi bebas iklan?</string>
+    <string name="contact_body">Kirim pesan kepada saya untuk membayar dan mendapatkan kode aktivasi. Sertakan ID pemasangan Anda.</string>
+    <string name="contact_whatsapp">WhatsApp</string>
+    <string name="contact_telegram">Telegram</string>
+    <string name="contact_email">Email</string>
+    <string name="contact_message">Halo, saya ingin versi Hrez bebas iklan. ID pemasangan saya: %1$s</string>
+    <string name="activation_title">Kode aktivasi</string>
+    <string name="activation_install_id">ID pemasangan Anda</string>
+    <string name="activation_hint">Tempel kode aktivasi Anda</string>
+    <string name="activation_apply">Aktifkan</string>
+    <string name="act_ok">Aktif</string>
+    <string name="act_invalid">Kode ini tidak valid.</string>
+    <string name="act_other_device">Kode ini untuk pemasangan lain.</string>
+    <string name="act_used">Kode ini sudah dipakai.</string>
+</resources>

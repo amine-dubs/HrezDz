@@ -4,10 +4,8 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,7 +15,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -35,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import dz.hrez.app.BuildConfig
 import dz.hrez.app.R
 import dz.hrez.app.catcher.AdminReceiver
-import dz.hrez.app.data.Prefs
 import dz.hrez.app.data.Wipe
 import dz.hrez.app.ads.findActivity
 
@@ -43,8 +38,6 @@ import dz.hrez.app.ads.findActivity
 fun MoreTab(onLanguageChanged: () -> Unit) {
     val ctx = LocalContext.current
     var confirm by remember { mutableStateOf(false) }
-    val current = Prefs.lang(ctx)
-    val options = listOf<Pair<String?, String>>(null to stringResource(R.string.lang_system), "en" to "English", "fr" to "Français", "ar" to "العربية")
     val eraseAll = rememberLockGate {
         runCatching {
             (ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager)
@@ -59,15 +52,7 @@ fun MoreTab(onLanguageChanged: () -> Unit) {
         Title(stringResource(R.string.more_title))
         HrezCard {
             Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            options.forEach { (code, label) ->
-                Row(
-                    Modifier.fillMaxWidth().clickable { if (code != current) { Prefs.setLang(ctx, code); onLanguageChanged() } },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = code == current, onClick = { if (code != current) { Prefs.setLang(ctx, code); onLanguageChanged() } })
-                    Text(label)
-                }
-            }
+            LanguageButton(onLanguageChanged)
         }
         ContactSection()
         AboutCard()

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">Wil je de versie zonder advertenties?</string>
+    <string name="contact_body">Stuur me een bericht om te betalen en je activeringscode te krijgen. Vermeld je installatie-ID.</string>
+    <string name="contact_whatsapp">WhatsApp</string>
+    <string name="contact_telegram">Telegram</string>
+    <string name="contact_email">E-mail</string>
+    <string name="contact_message">Hallo, ik wil de versie van Hrez zonder advertenties. Mijn installatie-ID: %1$s</string>
+    <string name="activation_title">Activeringscode</string>
+    <string name="activation_install_id">Je installatie-ID</string>
+    <string name="activation_hint">Plak je activeringscode</string>
+    <string name="activation_apply">Activeren</string>
+    <string name="act_ok">Geactiveerd</string>
+    <string name="act_invalid">Deze code is niet geldig.</string>
+    <string name="act_other_device">Deze code is voor een andere installatie.</string>
+    <string name="act_used">Deze code is al gebruikt.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">Möchtest du die werbefreie Version?</string>
+    <string name="contact_body">Schreib mir, um zu bezahlen und deinen Aktivierungscode zu bekommen. Schicke deine Installations-ID mit.</string>
+    <string name="contact_whatsapp">WhatsApp</string>
+    <string name="contact_telegram">Telegram</string>
+    <string name="contact_email">E-Mail</string>
+    <string name="contact_message">Hallo, ich möchte die werbefreie Version von Hrez. Meine Installations-ID: %1$s</string>
+    <string name="activation_title">Aktivierungscode</string>
+    <string name="activation_install_id">Deine Installations-ID</string>
+    <string name="activation_hint">Aktivierungscode einfügen</string>
+    <string name="activation_apply">Aktivieren</string>
+    <string name="act_ok">Aktiviert</string>
+    <string name="act_invalid">Dieser Code ist ungültig.</string>
+    <string name="act_other_device">Dieser Code gehört zu einer anderen Installation.</string>
+    <string name="act_used">Dieser Code wurde schon verwendet.</string>
+</resources>

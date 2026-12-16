@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">広告なし版をご希望ですか？</string>
+    <string name="contact_body">お支払いとアクティベーションコードの受け取りは、メッセージでご連絡ください。インストール ID を添えてください。</string>
+    <string name="contact_whatsapp">WhatsApp</string>
+    <string name="contact_telegram">Telegram</string>
+    <string name="contact_email">メール</string>
+    <string name="contact_message">こんにちは。Hrez の広告なし版を希望します。インストール ID：%1$s</string>
+    <string name="activation_title">アクティベーションコード</string>
+    <string name="activation_install_id">インストール ID</string>
+    <string name="activation_hint">アクティベーションコードを貼り付け</string>
+    <string name="activation_apply">有効にする</string>
+    <string name="act_ok">有効になりました</string>
+    <string name="act_invalid">このコードは無効です。</string>
+    <string name="act_other_device">このコードは別のインストール用です。</string>
+    <string name="act_used">このコードはすでに使われています。</string>
+</resources>

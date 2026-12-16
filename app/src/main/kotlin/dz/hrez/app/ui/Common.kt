@@ -235,3 +235,13 @@ fun Context.copyText(text: String) {
     getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("hrez", text))
     Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
 }
+
+/** One line of text that gets smaller when it does not fit, for tab names and the install ID. */
+@Composable
+fun OneLineText(text: String, style: androidx.compose.ui.text.TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
+    var scale by remember(text, style) { androidx.compose.runtime.mutableFloatStateOf(1f) }
+    Text(
+        text, modifier, color = color, style = style.copy(fontSize = style.fontSize * scale, letterSpacing = style.letterSpacing * scale),
+        maxLines = 1, softWrap = false, onTextLayout = { if (it.hasVisualOverflow && scale > 0.6f) scale -= 0.05f },
+    )
+}

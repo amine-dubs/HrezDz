@@ -4,18 +4,22 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dz.hrez.app.R
+import dz.hrez.app.data.Country
 import dz.hrez.app.data.Imei
 import dz.hrez.app.data.Prefs
 import dz.hrez.app.data.VaultStore
@@ -41,6 +46,7 @@ private val STEPS = listOf(
     R.string.step_6_title to R.string.step_6_body,
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StolenTab() {
     val ctx = LocalContext.current
@@ -51,21 +57,7 @@ fun StolenTab() {
         TitleWithHelp(stringResource(R.string.stolen_title), HelpTopic.STOLEN)
         Muted(stringResource(R.string.stolen_sub))
         Progress(done.size, STEPS.size)
-        Muted(stringResource(R.string.emergency_note))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("1548" to R.string.police, "17" to R.string.police, "1055" to R.string.gendarmerie).forEach { (num, label) ->
-                Button(
-                    onClick = { ctx.dial(num) }, Modifier.weight(1f).padding(vertical = 2.dp),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(num, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(stringResource(label), fontSize = 11.sp)
-                    }
-                }
-            }
-        }
+        PoliceNumbers()
         STEPS.forEachIndexed { i, (h, b) ->
             HrezCard {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -73,7 +65,7 @@ fun StolenTab() {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(h), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Muted(stringResource(b))
-                        if (i == 0) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (i == 0) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(onClick = { ctx.openUrl("https://www.google.com/android/find") }) { Text(stringResource(R.string.open_find)) }
                             OutlinedButton(onClick = { ctx.openUrl("https://smartthingsfind.samsung.com") }) { Text(stringResource(R.string.open_samsung)) }
                         }
@@ -94,6 +86,86 @@ fun StolenTab() {
             }
         }
     }
+}
+
+/** Big buttons with the police numbers of the country the phone is in, which the owner can change. */
+@Composable
+private fun PoliceNumbers() {
+    val ctx = LocalContext.current
+    var country by remember { mutableStateOf(Country.of(ctx)) }
+    var choosing by remember { mutableStateOf(false) }
+    val locale = ctx.resources.configuration.locales[0]
+    val numbers = Country.police[country]
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            if (numbers != null) stringResource(R.string.police_in, Country.name(country, locale)) else stringResource(R.string.police_unknown),
+            Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = { choosing = true }) { Text(stringResource(R.string.change_country)) }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        (numbers ?: listOf("112" to Country.Force.POLICE)).forEach { (num, force) ->
+            Button(
+                onClick = { ctx.dial(num) }, Modifier.weight(1f).padding(vertical = 2.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(num, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        stringResource(
+                            when (force) {
+                                Country.Force.POLICE -> R.string.police
+                                Country.Force.GENDARMERIE -> R.string.gendarmerie
+                                Country.Force.NATIONAL_GUARD -> R.string.national_guard
+                            },
+                        ),
+                        fontSize = 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                }
+            }
+        }
+    }
+    if (choosing) CountryDialog(
+        selected = Prefs.country(ctx), locale = locale, onDismiss = { choosing = false },
+        onPick = { Prefs.setCountry(ctx, it); country = Country.of(ctx); choosing = false },
+    )
+}
+
+/** All countries in alphabetical order with a search box. An empty code means "follow the mobile network". */
+@Composable
+internal fun CountryDialog(selected: String, locale: java.util.Locale, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    val ctx = LocalContext.current
+    var search by remember { mutableStateOf("") }
+    val countries = remember(locale) { Country.sorted(locale) }
+    val shown = countries.filter { Country.plain(search) in Country.plain(it.second) }
+    val here = Country.detect(ctx)
+    val auto = stringResource(R.string.country_auto) + if (here.isEmpty()) "" else " (${Country.name(here, locale)})"
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.change_country)) },
+        text = {
+            Column {
+                androidx.compose.material3.OutlinedTextField(
+                    search, { search = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
+                    label = { Text(stringResource(R.string.country_search)) },
+                )
+                androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false)) {
+                    val rows = if (search.isBlank()) listOf("" to auto) + shown else shown
+                    items(rows.size, key = { rows[it].first }) { i ->
+                        val (code, name) = rows[i]
+                        TextButton(onClick = { onPick(code) }, Modifier.fillMaxWidth()) {
+                            Text(name, Modifier.weight(1f), fontWeight = if (code == selected) FontWeight.Bold else FontWeight.Normal)
+                            Country.police[code]?.let { Text(it.first().first, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        }
+                    }
+                }
+                if (shown.isEmpty()) Text(stringResource(R.string.country_none), Modifier.padding(top = 12.dp))
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 private enum class Go { SETTINGS, SECURITY, FIND, SAMSUNG, VAULT, BATTERY }

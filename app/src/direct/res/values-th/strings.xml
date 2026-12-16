@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">ต้องการเวอร์ชันไม่มีโฆษณาไหม</string>
+    <string name="contact_body">ส่งข้อความถึงฉันเพื่อชำระเงินและรับรหัสเปิดใช้งาน พร้อมแนบรหัสการติดตั้งของคุณ</string>
+    <string name="contact_whatsapp">WhatsApp</string>
+    <string name="contact_telegram">Telegram</string>
+    <string name="contact_email">อีเมล</string>
+    <string name="contact_message">สวัสดี ฉันต้องการ Hrez เวอร์ชันไม่มีโฆษณา รหัสการติดตั้งของฉัน: %1$s</string>
+    <string name="activation_title">รหัสเปิดใช้งาน</string>
+    <string name="activation_install_id">รหัสการติดตั้งของคุณ</string>
+    <string name="activation_hint">วางรหัสเปิดใช้งาน</string>
+    <string name="activation_apply">เปิดใช้งาน</string>
+    <string name="act_ok">เปิดใช้งานแล้ว</string>
+    <string name="act_invalid">รหัสนี้ไม่ถูกต้อง</string>
+    <string name="act_other_device">รหัสนี้ใช้กับการติดตั้งอื่น</string>
+    <string name="act_used">รหัสนี้ถูกใช้ไปแล้ว</string>
+</resources>

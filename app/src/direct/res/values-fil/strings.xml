@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">Gusto mo ba ng bersyong walang ad?</string>
+    <string name="contact_body">Mag-message sa akin para magbayad at makuha ang activation code mo. Isama ang install ID mo sa mensahe.</string>
+    <string name="contact_whatsapp">WhatsApp</string>
+    <string name="contact_telegram">Telegram</string>
+    <string name="contact_email">Email</string>
+    <string name="contact_message">Hello, gusto ko ng bersyon ng Hrez na walang ad. Ang install ID ko: %1$s</string>
+    <string name="activation_title">Activation code</string>
+    <string name="activation_install_id">Install ID mo</string>
+    <string name="activation_hint">I-paste ang activation code mo</string>
+    <string name="activation_apply">I-activate</string>
+    <string name="act_ok">Na-activate na</string>
+    <string name="act_invalid">Hindi valid ang code na ito.</string>
+    <string name="act_other_device">Para sa ibang install ang code na ito.</string>
+    <string name="act_used">Nagamit na ang code na ito.</string>
+</resources>

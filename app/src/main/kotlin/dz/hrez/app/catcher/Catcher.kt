@@ -32,6 +32,9 @@ import dz.hrez.app.data.IntruderStore
 import dz.hrez.app.data.Locales
 import dz.hrez.app.data.Prefs
 
+/** One number per notification. A shared number makes one replace the other, and the end of a service then removes both. */
+object NoticeId { const val CAPTURE = 1; const val ALARM = 2; const val PHOTO = 3 }
+
 /**
  * Android calls this only when an unlock attempt fails. Nothing runs in between,
  * so there is no battery cost while the phone is just sitting in a pocket.
@@ -122,7 +125,7 @@ class CaptureService : LifecycleService() {
         var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
         if (hasLocation()) types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
         try {
-            ServiceCompat.startForeground(this, 1, notification, types)
+            ServiceCompat.startForeground(this, NoticeId.CAPTURE, notification, types)
         } catch (e: Exception) {
             finish(false, e.javaClass.simpleName)
             return START_NOT_STICKY
@@ -230,7 +233,7 @@ class CaptureService : LifecycleService() {
             val ts = System.currentTimeMillis()
             IntruderStore(this).save(ts, bytes, rotation, loc?.latitude, loc?.longitude)
             AlertWorker.enqueue(this, ts)  // emails it as soon as the phone has internet
-            if (real) notifyOwner()
+            if (real) notifyOwner(ts)
             finish(true, "")
         } catch (e: Exception) {
             finish(false, e.javaClass.simpleName)
@@ -240,7 +243,7 @@ class CaptureService : LifecycleService() {
     /**
      * Tells the owner a new photo is stored. Hidden on the lock screen, so the person holding the phone does not see it.
      */
-    private fun notifyOwner() = runCatching {
+    private fun notifyOwner(ts: Long) = runCatching {
         if (!androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()) return@runCatching
         val text = Locales.wrap(this)
         val nm = getSystemService(NotificationManager::class.java)
@@ -251,11 +254,12 @@ class CaptureService : LifecycleService() {
         )
         val open = android.app.PendingIntent.getActivity(
             this, 0,
-            Intent(this, dz.hrez.app.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            Intent(this, dz.hrez.app.MainActivity::class.java).putExtra(dz.hrez.app.ui.PhotoToOpen.EXTRA, ts)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
         )
         nm.notify(
-            2,
+            NoticeId.PHOTO,
             NotificationCompat.Builder(this, "photos")
                 .setSmallIcon(android.R.drawable.ic_menu_camera)
                 .setContentTitle(text.getString(R.string.notif_photo_title))

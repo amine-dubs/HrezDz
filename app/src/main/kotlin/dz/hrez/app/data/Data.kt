@@ -1,6 +1,8 @@
 package dz.hrez.app.data
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -23,6 +25,7 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import dz.hrez.app.catcher.AlarmSounds
 
 /** AES-256-GCM with a non-exportable Android Keystore key. Needs no unlock, so capture works on a locked phone. */
 object Crypto {
@@ -312,7 +315,14 @@ object Prefs {
     }
     fun alarmLogLines(c: Context): List<String> = (sp(c).getString("alarmLog", "") ?: "").split("\n").filter { it.isNotBlank() }
     fun alarmResult(c: Context): Pair<String, Long>? = sp(c).getString("alarmRes", null)?.let { it to sp(c).getLong("alarmResAt", 0) }
-    fun alarmSound(c: Context) = sp(c).getString("alarmSound", "ar_thief") ?: "ar_thief"
+    fun alarmSound(c: Context): String = AlarmSounds.known(sp(c).getString("alarmSound", null))
+        ?: AlarmSounds.suggested(Country.of(c), Locales.wrap(c).resources.configuration.locales[0].language)
+
+    /** The country chosen on the Stolen! tab, or "" to detect it. */
+    fun country(c: Context): String { countryChanges; return sp(c).getString("country", "") ?: "" }
+    fun setCountry(c: Context, code: String) { sp(c).edit().putString("country", code).apply(); countryChanges++ }
+    /** Read by [country], so a screen that shows something for the country is drawn again when it changes. */
+    private var countryChanges by androidx.compose.runtime.mutableIntStateOf(0)
     fun setAlarmSound(c: Context, id: String) = sp(c).edit().putString("alarmSound", id).apply()
     fun setLastFail(c: Context, count: Int) = sp(c).edit().putInt("lastFailN", count).putLong("lastFailAt", System.currentTimeMillis()).apply()
     fun lastFail(c: Context): Pair<Int, Long>? = sp(c).getLong("lastFailAt", 0).takeIf { it > 0 }?.let { sp(c).getInt("lastFailN", 0) to it }
@@ -362,6 +372,14 @@ object Prefs {
 }
 
 object Locales {
+    /** The languages of the app, each with the name its speakers use. Every one needs its own values-xx folder and a line in build.gradle.kts. */
+    val all = listOf(
+        "ar" to "العربية", "en" to "English", "fr" to "Français", "es" to "Español", "pt" to "Português", "de" to "Deutsch", "it" to "Italiano",
+        "tr" to "Türkçe", "ur" to "اردو", "hi" to "हिन्दी", "bn" to "বাংলা", "fil" to "Filipino", "id" to "Indonesia",
+        "zh" to "中文", "ru" to "Русский", "ja" to "日本語", "ko" to "한국어", "vi" to "Tiếng Việt", "fa" to "فارسی", "th" to "ไทย", "pl" to "Polski",
+        "nl" to "Nederlands", "sw" to "Kiswahili",
+    )
+
     /** The same choice as a configuration holding only the language, for the activity. Null = follow the system. */
     fun override(base: Context): Configuration? {
         val loc = Locale(Prefs.lang(base) ?: return null)
@@ -369,7 +387,7 @@ object Locales {
         return Configuration().apply { fontScale = 0f; setLocale(loc); setLayoutDirection(loc) }  // 0 = keep the phone's text size
     }
 
-    /** Applies the language chosen in the app (null = follow the system), including right-to-left for Arabic. */
+    /** Applies the language chosen in the app (null = follow the system), including right-to-left for Arabic, Urdu and Persian. */
     fun wrap(base: Context): Context {
         val l = Prefs.lang(base) ?: return base
         val loc = Locale(l)

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">Bạn muốn bản không quảng cáo?</string>
+    <string name="contact_body">Nhắn cho tôi để thanh toán và nhận mã kích hoạt. Gửi kèm ID cài đặt của bạn.</string>
+    <string name="contact_whatsapp">WhatsApp</string>
+    <string name="contact_telegram">Telegram</string>
+    <string name="contact_email">Email</string>
+    <string name="contact_message">Xin chào, tôi muốn bản Hrez không quảng cáo. ID cài đặt của tôi: %1$s</string>
+    <string name="activation_title">Mã kích hoạt</string>
+    <string name="activation_install_id">ID cài đặt của bạn</string>
+    <string name="activation_hint">Dán mã kích hoạt</string>
+    <string name="activation_apply">Kích hoạt</string>
+    <string name="act_ok">Đã kích hoạt</string>
+    <string name="act_invalid">Mã này không hợp lệ.</string>
+    <string name="act_other_device">Mã này dành cho bản cài đặt khác.</string>
+    <string name="act_used">Mã này đã được dùng.</string>
+</resources>

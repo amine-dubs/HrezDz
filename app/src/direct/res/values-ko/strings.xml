@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">광고 없는 버전을 원하세요?</string>
+    <string name="contact_body">결제하고 활성화 코드를 받으려면 저에게 메시지를 보내 주세요. 설치 ID를 함께 적어 주세요.</string>
+    <string name="contact_whatsapp">WhatsApp</string>
+    <string name="contact_telegram">Telegram</string>
+    <string name="contact_email">이메일</string>
+    <string name="contact_message">안녕하세요, 광고 없는 Hrez를 원합니다. 제 설치 ID: %1$s</string>
+    <string name="activation_title">활성화 코드</string>
+    <string name="activation_install_id">내 설치 ID</string>
+    <string name="activation_hint">활성화 코드를 붙여넣으세요</string>
+    <string name="activation_apply">활성화</string>
+    <string name="act_ok">활성화됨</string>
+    <string name="act_invalid">올바르지 않은 코드입니다.</string>
+    <string name="act_other_device">다른 설치용 코드입니다.</string>
+    <string name="act_used">이미 사용된 코드입니다.</string>
+</resources>

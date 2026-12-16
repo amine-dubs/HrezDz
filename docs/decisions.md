@@ -36,3 +36,12 @@ The vault key cannot leave the phone, so a stolen phone took the vault with it. 
 No server: holding IMEIs and invoices would mean accounts, legal duties and a leak risk.
 A file saved on the phone itself does not count as backed up. Only known cloud apps do, or a copy the owner says was sent.
 A forgotten password cannot be recovered. Restoring only adds: phones already in the vault are not changed.
+
+## Alarm accents and countries (December 2026)
+Hrez is for the whole Arab world, with the Gulf first. Elsewhere it should not look like an Arab app: the Arabic accents open the sound list only when the app is in Arabic or the country's voice is Arabic. Everyone else sees the suggested voice, sirens, languages from A to Z, then the accents. The same rule decides whether حرز appears under the name at the top. The alarm speaks nine Arabic accents and standard Arabic. Until the owner picks one, the voice follows the main language of the country, taken from the mobile network, then the SIM, then the phone's region. Palestinian networks are reported by Android under Israel's code, so that code is read as Palestine; Israel is not in the list. If that language has no voice, the phone's own language is used, then English.
+The voice shouts "thief", then "this is not his phone", which stays true when the phone was only borrowed or lost.
+Police numbers come from `Country.kt`. Each was given by at least two of three sources: the UK government's travel advice, Wikipedia and libphonenumber. Where they disagree (Libya, for example), the app shows 112 instead of a guess.
+`tools/make-alarms.py` builds the sounds. The sirens are computed. The voices were made with a speech tool whose terms let us use the result in an app. Loudness comes from the pitch and the shouting, not from clipping: clipped versions were rejected as unpleasant.
+
+## App languages (December 2026)
+The app is in 23 languages: Arabic, English, French, Spanish, Brazilian Portuguese, German, Italian, Turkish, Urdu, Hindi, Bengali, Filipino, Indonesian, Chinese (simplified), Russian, Japanese, Korean, Vietnamese, Persian, Thai, Polish, Dutch and Swahili. The list is `Locales.all`, used by the menu and the first-start screen. A test checks that every language has every text with the same placeholders. Each of these languages also has an alarm voice.

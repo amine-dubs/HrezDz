@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_title">विज्ञापन-मुक्त वर्शन चाहिए?</string>
+    <string name="contact_body">भुगतान करने और एक्टिवेशन कोड पाने के लिए मुझे संदेश भेजें। संदेश में अपना इंस्टॉल ID लिखें।</string>
+    <string name="contact_whatsapp">WhatsApp</string>
+    <string name="contact_telegram">Telegram</string>
+    <string name="contact_email">ईमेल</string>
+    <string name="contact_message">नमस्ते, मुझे Hrez का विज्ञापन-मुक्त वर्शन चाहिए। मेरा इंस्टॉल ID: %1$s</string>
+    <string name="activation_title">एक्टिवेशन कोड</string>
+    <string name="activation_install_id">आपका इंस्टॉल ID</string>
+    <string name="activation_hint">अपना एक्टिवेशन कोड पेस्ट करें</string>
+    <string name="activation_apply">चालू करें</string>
+    <string name="act_ok">चालू हो गया</string>
+    <string name="act_invalid">यह कोड सही नहीं है।</string>
+    <string name="act_other_device">यह कोड किसी और इंस्टॉल के लिए है।</string>
+    <string name="act_used">यह कोड पहले ही इस्तेमाल हो चुका है।</string>
+</resources>

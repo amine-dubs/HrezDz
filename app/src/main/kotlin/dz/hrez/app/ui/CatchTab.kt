@@ -16,11 +16,14 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,12 +60,15 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import dz.hrez.app.R
 import dz.hrez.app.catcher.AdminReceiver
 import dz.hrez.app.catcher.AlarmSounds
+import dz.hrez.app.data.Country
 import dz.hrez.app.catcher.CaptureService
 import dz.hrez.app.data.AlertStore
 import dz.hrez.app.data.Entitlement
@@ -80,6 +86,7 @@ import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CatchTab() {
     val ctx = LocalContext.current
@@ -110,6 +117,13 @@ fun CatchTab() {
     var showDisclosure by remember { mutableStateOf(false) }
     val photos = remember(tick, rev) { IntruderStore(ctx).list() }
     var viewing by remember { mutableStateOf<Intruder?>(null) }
+    // Opened from the "new photo" notification: show that photo at once.
+    LaunchedEffect(PhotoToOpen.ts) {
+        if (PhotoToOpen.ts != 0L) {
+            viewing = IntruderStore(ctx).list().firstOrNull { it.ts == PhotoToOpen.ts }
+            PhotoToOpen.ts = 0L; rev++
+        }
+    }
 
     var sound by remember { mutableStateOf(Prefs.alarmSound(ctx)) }
     var showSounds by remember { mutableStateOf(false) }
@@ -192,7 +206,9 @@ fun CatchTab() {
             else if (!adminOn) Muted(stringResource(R.string.alarm_needs))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Muted(stringResource(R.string.alarm_current))
-                Text(stringResource(AlarmSounds.builtIn.firstOrNull { it.id == sound }?.label ?: R.string.snd_custom), fontWeight = FontWeight.SemiBold)
+                val now = AlarmSounds.find(sound)
+                Text(stringResource(now?.label ?: R.string.snd_custom), fontWeight = FontWeight.SemiBold)
+                if (now != null && now.words.isNotEmpty()) Muted(isolate("«${now.words}»"))
             }
             OutlinedButton(onClick = openSounds, Modifier.fillMaxWidth()) { Text(stringResource(R.string.alarm_pick)) }
             var details by remember { mutableStateOf(false) }
@@ -259,7 +275,7 @@ fun CatchTab() {
                 if (autostartRead == null) {
                     if (autostartAsk && !autostartSaid) {
                         Text(stringResource(R.string.setup_autostart_ask), fontWeight = FontWeight.SemiBold)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = { Prefs.setAutostartConfirmed(ctx, true); autostartSaid = true; autostartAsk = false }) {
                                 Text(stringResource(R.string.setup_autostart_yes))
                             }
@@ -347,9 +363,18 @@ fun CatchTab() {
     viewing?.let { p -> IntruderDialog(p, onClose = { viewing = null }, onDelete = { photoToDelete = p.ts; deletePhoto() }) }
 }
 
+/** Keeps the punctuation of a phrase on the right side when its language runs the other way from the app's. */
+private fun isolate(s: String) = "\u2068$s\u2069"
+
 @Composable
 private fun AlarmSoundDialog(current: String, onPick: (String) -> Unit, onPickFile: () -> Unit, onClose: () -> Unit) {
     val ctx = LocalContext.current
+    val locale = ctx.resources.configuration.locales[0]
+    val suggested = remember { AlarmSounds.suggested(Country.of(ctx), locale.language) }
+    // Arab users see the accents first. Everyone else: the suggested voice, sirens, languages from A to Z, then the accents.
+    val arabicFirst = AlarmSounds.arabicFirst(locale.language, suggested)
+    val groups = if (arabicFirst) AlarmSounds.Group.entries else listOf(AlarmSounds.Group.SIREN, AlarmSounds.Group.OTHER, AlarmSounds.Group.ARABIC)
+    val byName = compareBy<AlarmSounds.Sound, String>(java.text.Collator.getInstance(locale)) { ctx.getString(it.label) }
     var playing by remember { mutableStateOf<String?>(null) }
     val holder = remember { arrayOfNulls<MediaPlayer>(1) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { runCatching { holder[0]?.release() }; holder[0] = null } }
@@ -369,17 +394,27 @@ private fun AlarmSoundDialog(current: String, onPick: (String) -> Unit, onPickFi
         }.onFailure { stopPreview() }
     }
     @Composable
-    fun Row1(id: String, label: Int, canPlay: Boolean, extra: @Composable () -> Unit = {}) {
+    fun Row1(id: String, label: Int, canPlay: Boolean, words: String = "", extra: @Composable () -> Unit = {}) {
+        val playText = stringResource(if (playing == id) R.string.snd_stop else R.string.snd_play) + " " + stringResource(label)
         Row(
-            Modifier.fillMaxWidth().selectable(current == id, role = Role.RadioButton) {
-                if (id == AlarmSounds.CUSTOM && !AlarmSounds.hasCustom(ctx)) onPickFile() else onPick(id)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .background(if (current == id) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else androidx.compose.ui.graphics.Color.Transparent)
+                .padding(horizontal = 8.dp).selectable(current == id, role = Role.RadioButton) {
+                if (id == AlarmSounds.CUSTOM && !AlarmSounds.hasCustom(ctx)) onPickFile()
+                else { onPick(id); if (playing != id) preview(id) }  // choosing a sound also lets you hear it
             },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RadioButton(selected = current == id, onClick = null)
-            Text(stringResource(label), Modifier.weight(1f).padding(start = 10.dp, top = 10.dp, bottom = 10.dp))
+            Column(Modifier.weight(1f).padding(start = 10.dp, top = 8.dp, bottom = 8.dp)) {
+                Text(stringResource(label), fontWeight = if (current == id) FontWeight.Bold else FontWeight.Normal)
+                if (id == suggested) Text(stringResource(R.string.snd_suggested), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                if (words.isNotEmpty()) Text(isolate(words), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             extra()
-            if (canPlay) TextButton(onClick = { preview(id) }) { Text(if (playing == id) "■" else "▶") }
+            if (canPlay) TextButton(onClick = { preview(id) }, Modifier.semantics { contentDescription = playText }) {
+                Text(if (playing == id) "■" else "▶", style = MaterialTheme.typography.titleLarge)
+            }
         }
     }
     AlertDialog(
@@ -387,7 +422,21 @@ private fun AlarmSoundDialog(current: String, onPick: (String) -> Unit, onPickFi
         title = { Text(stringResource(R.string.alarm_choose)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                AlarmSounds.builtIn.forEach { sd -> Row1(sd.id, sd.label, canPlay = true) }
+                Muted(stringResource(R.string.snd_hint))
+                if (!arabicFirst) AlarmSounds.find(suggested)?.let { Row1(it.id, it.label, canPlay = true, words = it.words) }
+                groups.forEach { g ->
+                    Text(
+                        stringResource(if (g == AlarmSounds.Group.OTHER && !arabicFirst) R.string.snd_g_languages else g.label), Modifier.padding(top = 16.dp, bottom = 4.dp),
+                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
+                    )
+                    val inGroup = AlarmSounds.builtIn.filter { it.group == g }
+                    val shown = when {
+                        arabicFirst -> inGroup.sortedByDescending { it.id == suggested }
+                        g == AlarmSounds.Group.OTHER -> inGroup.filter { it.id != suggested }.sortedWith(byName)
+                        else -> inGroup
+                    }
+                    shown.forEach { sd -> Row1(sd.id, sd.label, canPlay = true, words = sd.words) }
+                }
                 Row1(AlarmSounds.CUSTOM, R.string.snd_custom, canPlay = AlarmSounds.hasCustom(ctx), extra = {
                     TextButton(onClick = onPickFile) { Text(stringResource(R.string.snd_custom_pick)) }
                 })
