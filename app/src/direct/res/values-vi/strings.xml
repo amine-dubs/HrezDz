@@ -14,4 +14,8 @@
     <string name="act_invalid">Mã này không hợp lệ.</string>
     <string name="act_other_device">Mã này dành cho bản cài đặt khác.</string>
     <string name="act_used">Mã này đã được dùng.</string>
+    <string name="update_title">Đã có phiên bản mới</string>
+    <string name="update_body">Phiên bản %1$s có trên trang web. Hãy cài đè lên bản này: dữ liệu của bạn vẫn còn.</string>
+    <string name="update_get">Tải xuống</string>
+    <string name="update_later">Để sau</string>
 </resources>

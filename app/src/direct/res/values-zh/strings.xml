@@ -14,4 +14,8 @@
     <string name="act_invalid">此激活码无效。</string>
     <string name="act_other_device">此激活码属于另一次安装。</string>
     <string name="act_used">此激活码已被使用。</string>
+    <string name="update_title">有新版本</string>
+    <string name="update_body">版本 %1$s 已在网站上发布。直接覆盖安装即可，您的数据会保留。</string>
+    <string name="update_get">下载</string>
+    <string name="update_later">稍后</string>
 </resources>

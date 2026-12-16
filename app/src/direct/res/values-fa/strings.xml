@@ -14,4 +14,8 @@
     <string name="act_invalid">این کد معتبر نیست.</string>
     <string name="act_other_device">این کد برای نصب دیگری است.</string>
     <string name="act_used">این کد قبلاً استفاده شده است.</string>
+    <string name="update_title">نسخهٔ جدید آماده است</string>
+    <string name="update_body">نسخهٔ %1$s در وب‌سایت است. آن را روی همین نسخه نصب کنید؛ داده‌های شما می‌ماند.</string>
+    <string name="update_get">دانلود</string>
+    <string name="update_later">بعداً</string>
 </resources>

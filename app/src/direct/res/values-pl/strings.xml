@@ -14,4 +14,8 @@
     <string name="act_invalid">Ten kod jest nieprawidłowy.</string>
     <string name="act_other_device">Ten kod jest dla innej instalacji.</string>
     <string name="act_used">Ten kod został już użyty.</string>
+    <string name="update_title">Dostępna jest nowa wersja</string>
+    <string name="update_body">Wersja %1$s jest na stronie. Zainstaluj ją na obecnej: Twoje dane zostaną.</string>
+    <string name="update_get">Pobierz</string>
+    <string name="update_later">Później</string>
 </resources>

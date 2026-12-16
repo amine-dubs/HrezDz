@@ -14,4 +14,8 @@
     <string name="act_invalid">Msimbo huu si sahihi.</string>
     <string name="act_other_device">Msimbo huu ni wa usakinishaji mwingine.</string>
     <string name="act_used">Msimbo huu umeshatumika.</string>
+    <string name="update_title">Toleo jipya linapatikana</string>
+    <string name="update_body">Toleo %1$s liko kwenye tovuti. Lisakinishe juu ya hili: data yako itabaki.</string>
+    <string name="update_get">Pakua</string>
+    <string name="update_later">Baadaye</string>
 </resources>

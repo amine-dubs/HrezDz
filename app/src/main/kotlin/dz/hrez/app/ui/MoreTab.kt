@@ -50,6 +50,7 @@ fun MoreTab(onLanguageChanged: () -> Unit) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Title(stringResource(R.string.more_title))
+        UpdateCard(canPostpone = false)
         HrezCard {
             Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             LanguageButton(onLanguageChanged)

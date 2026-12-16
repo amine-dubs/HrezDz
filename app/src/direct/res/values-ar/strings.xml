@@ -14,4 +14,8 @@
     <string name="act_invalid">هذا الرمز غير صالح.</string>
     <string name="act_other_device">هذا الرمز لتثبيت آخر.</string>
     <string name="act_used">هذا الرمز استُعمل من قبل.</string>
+    <string name="update_title">تتوفر نسخة جديدة</string>
+    <string name="update_body">الإصدار %1$s موجود على الموقع. ثبّته فوق هذا الإصدار، وستبقى بياناتك.</string>
+    <string name="update_get">تنزيل</string>
+    <string name="update_later">لاحقاً</string>
 </resources>

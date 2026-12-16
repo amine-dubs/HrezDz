@@ -166,6 +166,7 @@ fun VaultTab() {
 private fun VaultList(phones: List<Phone>, onRestored: () -> Unit, onAdd: () -> Unit, onOpen: (String) -> Unit) {
     val ctx = LocalContext.current
     TitleWithHelp(stringResource(R.string.vault_title), HelpTopic.VAULT)
+    UpdateCard(canPostpone = true)
     Button(onClick = onAdd, Modifier.fillMaxWidth()) {
         Icon(Icons.Filled.Add, null); Text("  " + stringResource(R.string.add_phone))
     }

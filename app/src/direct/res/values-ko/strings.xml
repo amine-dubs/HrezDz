@@ -14,4 +14,8 @@
     <string name="act_invalid">올바르지 않은 코드입니다.</string>
     <string name="act_other_device">다른 설치용 코드입니다.</string>
     <string name="act_used">이미 사용된 코드입니다.</string>
+    <string name="update_title">새 버전이 있습니다</string>
+    <string name="update_body">버전 %1$s이(가) 웹사이트에 있습니다. 지금 버전 위에 설치하면 데이터가 유지됩니다.</string>
+    <string name="update_get">다운로드</string>
+    <string name="update_later">나중에</string>
 </resources>

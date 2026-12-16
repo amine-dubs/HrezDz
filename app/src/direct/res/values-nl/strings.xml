@@ -14,4 +14,8 @@
     <string name="act_invalid">Deze code is niet geldig.</string>
     <string name="act_other_device">Deze code is voor een andere installatie.</string>
     <string name="act_used">Deze code is al gebruikt.</string>
+    <string name="update_title">Er is een nieuwe versie</string>
+    <string name="update_body">Versie %1$s staat op de website. Installeer die over deze heen: je gegevens blijven bewaard.</string>
+    <string name="update_get">Downloaden</string>
+    <string name="update_later">Later</string>
 </resources>

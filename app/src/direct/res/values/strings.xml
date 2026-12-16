@@ -14,4 +14,8 @@
     <string name="act_invalid">This code is not valid.</string>
     <string name="act_other_device">This code is for another install.</string>
     <string name="act_used">This code was already used.</string>
+    <string name="update_title">A new version is available</string>
+    <string name="update_body">Version %1$s is on the website. Install it over this one: your data stays.</string>
+    <string name="update_get">Download</string>
+    <string name="update_later">Later</string>
 </resources>

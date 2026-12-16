@@ -14,4 +14,8 @@
     <string name="act_invalid">Kode ini tidak valid.</string>
     <string name="act_other_device">Kode ini untuk pemasangan lain.</string>
     <string name="act_used">Kode ini sudah dipakai.</string>
+    <string name="update_title">Versi baru tersedia</string>
+    <string name="update_body">Versi %1$s ada di situs web. Pasang di atas versi ini: data Anda tetap ada.</string>
+    <string name="update_get">Unduh</string>
+    <string name="update_later">Nanti</string>
 </resources>

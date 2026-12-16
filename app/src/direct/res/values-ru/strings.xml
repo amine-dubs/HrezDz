@@ -14,4 +14,8 @@
     <string name="act_invalid">Этот код недействителен.</string>
     <string name="act_other_device">Этот код для другой установки.</string>
     <string name="act_used">Этот код уже использован.</string>
+    <string name="update_title">Доступна новая версия</string>
+    <string name="update_body">Версия %1$s есть на сайте. Установите её поверх этой: ваши данные сохранятся.</string>
+    <string name="update_get">Скачать</string>
+    <string name="update_later">Позже</string>
 </resources>

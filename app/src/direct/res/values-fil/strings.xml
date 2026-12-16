@@ -14,4 +14,8 @@
     <string name="act_invalid">Hindi valid ang code na ito.</string>
     <string name="act_other_device">Para sa ibang install ang code na ito.</string>
     <string name="act_used">Nagamit na ang code na ito.</string>
+    <string name="update_title">May bagong bersyon</string>
+    <string name="update_body">Nasa website ang bersyon %1$s. I-install ito sa ibabaw ng kasalukuyan: mananatili ang data mo.</string>
+    <string name="update_get">I-download</string>
+    <string name="update_later">Mamaya</string>
 </resources>

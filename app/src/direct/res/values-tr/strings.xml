@@ -14,4 +14,8 @@
     <string name="act_invalid">Bu kod geçerli değil.</string>
     <string name="act_other_device">Bu kod başka bir kurulum için.</string>
     <string name="act_used">Bu kod zaten kullanılmış.</string>
+    <string name="update_title">Yeni bir sürüm var</string>
+    <string name="update_body">%1$s sürümü web sitesinde. Bunun üzerine kurun: verileriniz korunur.</string>
+    <string name="update_get">İndir</string>
+    <string name="update_later">Daha sonra</string>
 </resources>

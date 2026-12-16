@@ -14,4 +14,8 @@
     <string name="act_invalid">यह कोड सही नहीं है।</string>
     <string name="act_other_device">यह कोड किसी और इंस्टॉल के लिए है।</string>
     <string name="act_used">यह कोड पहले ही इस्तेमाल हो चुका है।</string>
+    <string name="update_title">नया वर्शन उपलब्ध है</string>
+    <string name="update_body">वर्शन %1$s वेबसाइट पर है। इसे इसी के ऊपर इंस्टॉल करें, आपका डेटा बना रहेगा।</string>
+    <string name="update_get">डाउनलोड करें</string>
+    <string name="update_later">बाद में</string>
 </resources>

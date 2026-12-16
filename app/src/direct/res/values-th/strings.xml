@@ -14,4 +14,8 @@
     <string name="act_invalid">รหัสนี้ไม่ถูกต้อง</string>
     <string name="act_other_device">รหัสนี้ใช้กับการติดตั้งอื่น</string>
     <string name="act_used">รหัสนี้ถูกใช้ไปแล้ว</string>
+    <string name="update_title">มีเวอร์ชันใหม่</string>
+    <string name="update_body">เวอร์ชัน %1$s อยู่บนเว็บไซต์ ติดตั้งทับเวอร์ชันนี้ได้เลย ข้อมูลของคุณจะยังอยู่</string>
+    <string name="update_get">ดาวน์โหลด</string>
+    <string name="update_later">ไว้ทีหลัง</string>
 </resources>
