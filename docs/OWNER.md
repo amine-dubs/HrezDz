@@ -31,7 +31,7 @@ then create `owner-keys/keystore.properties` with storeFile=owner-keys/hrez.jks,
 `gradle :app:bundlePlayRelease` (Play AAB) and `gradle :app:assembleDirectRelease` (website APK).
 
 ## 6. Play Console
-Host `website/privacy.html`, enter its URL. Declare: device admin (watch-login only), camera + location foreground service, overlay permission, exact alarms (SCHEDULE_EXACT_ALARM: the thief alarm must start on time when the app is closed), media-playback foreground service, ads (Data Safety: advertising ID, device identifiers). In Data Safety also declare email address, photos and location as optional: they leave the phone only if the user turns on email alerts, and the relay keeps only hashed request counters for up to a day. Do not mention payments or contact in the listing.
+`play-listing/play-console.md` has the answer to every form, `play-listing/listing.md` the texts and `play-listing/graphics/` the images. Two things cannot be undone, so read them first: the signing key (section 2 there) and "free". Do not mention payments or contact in the listing.
 
 ## Testing ads on your own phone
 New AdMob ad units often return "no fill" (error 3) until the app is live in a store. To test on your phone anyway:
