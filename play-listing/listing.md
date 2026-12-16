@@ -37,7 +37,7 @@ Available in 23 languages: English, Français, العربية, Español, Portugu
 
 ## FR
 
-**Title** (22): Hrez : alarme anti-vol
+**Title** (21): Hrez : alarme antivol
 
 **Short description** (64): Alarme anti-voleur, photo de l'intrus, coffre IMEI. Sans compte.
 
@@ -46,7 +46,7 @@ Available in 23 languages: English, Français, العربية, Español, Portugu
 Hrez (حرز, « amulette » en arabe) vous aide avant, pendant et après le vol d'un téléphone, et garde vos données sur votre téléphone.
 
 ALARME ANTI-VOLEUR (Premium, gratuit avec de courtes pubs)
-Après 3 essais de déverrouillage ratés, le téléphone sonne une sirène et crie « voleur » avec la voix de votre choix (arabe saoudien, émirati, koweïtien, égyptien, levantin, irakien, marocain, algérien, tunisien ou littéraire, français, anglais et vingt autres langues, sirène seule ou votre propre son). Elle s'arrête quand le propriétaire déverrouille.
+Après 3 essais de déverrouillage ratés, le téléphone déclenche une sirène et crie « voleur » avec la voix de votre choix (arabe saoudien, émirati, koweïtien, égyptien, levantin, irakien, marocain, algérien, tunisien ou littéraire, français, anglais et vingt autres langues, sirène seule ou votre propre son). Elle s'arrête quand le propriétaire déverrouille.
 
 PHOTO DE L'INTRUS (Premium, gratuit avec de courtes pubs)
 Après des essais ratés, la caméra avant prend une photo et note la position. Les photos sont chiffrées sur votre téléphone. Vous pouvez aussi les recevoir par e-mail.
@@ -78,10 +78,10 @@ Disponible en 23 langues, dont le français, l'arabe, l'anglais, l'espagnol, le 
 
 حرز يساعدك قبل سرقة الهاتف وأثناءها وبعدها، ويُبقي بياناتك على هاتفك.
 
-إنذار السارق (Premium، مجاناً مقابل إعلانات قصيرة)
+إنذار السارق (بريميوم، مجاناً مقابل إعلانات قصيرة)
 بعد 3 محاولات خاطئة لفتح الهاتف يطلق الهاتف صفارة ويصرخ «سارق» بالصوت الذي تختاره (سعودي، إماراتي، كويتي، مصري، شامي، عراقي، مغربي، جزائري، تونسي، فصحى، إنجليزي، فرنسي وعشرون لغة أخرى، صفارة فقط، أو صوتك الخاص). يتوقف عندما يفتح المالك الهاتف.
 
-صورة المتسلل (Premium، مجاناً مقابل إعلانات قصيرة)
+صورة المتسلل (بريميوم، مجاناً مقابل إعلانات قصيرة)
 بعد محاولات خاطئة تلتقط الكاميرا الأمامية صورة وتسجل الموقع. الصور مشفّرة على هاتفك، ويمكنك أيضاً استلام كل صورة بالبريد الإلكتروني.
 
 خزنة الهاتف (مجانية)

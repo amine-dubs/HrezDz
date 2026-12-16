@@ -44,7 +44,7 @@ Add French (France) and Arabic under Main store listing > Manage translations, t
 
 ## 5. Data safety
 Collects or shares data: **yes**. Encrypted in transit: **yes**. Accounts: the app has none.
-Deletion: "Erase everything" in the More tab; the server keeps only scrambled request counters, for up to a day.
+Deletion: "Delete all my data" in the More tab; the server keeps only scrambled request counters, for up to a day.
 
 | Data | Collected | Shared | Optional | Purpose | Where it goes |
 |---|---|---|---|---|---|

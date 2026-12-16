@@ -97,7 +97,7 @@
     <string name="check_6_title">Photograph the box and invoice</string>
     <string name="check_6_body">Add them to the Vault as proof of ownership.</string>
     <string name="check_7_title">Allow background apps on your phone\'s battery settings</string>
-    <string name="check_7_body">Needed later for the intruder-photo feature. Xiaomi, Oppo and Realme kill background apps by default.</string>
+    <string name="check_7_body">Needed for the thief alarm and the intruder photo. Xiaomi, Oppo and Realme stop background apps by default.</string>
     <string name="sheet_title">THEFT DECLARATION</string>
     <string name="sheet_owner">Declarant</string>
     <string name="sheet_id">ID card no.</string>
@@ -160,7 +160,7 @@
     <string name="photo_fail">Could not save this photo.</string>
     <string name="wipe_note">Removes saved phones, proof photos, intruder photos and settings from this phone. Premium time you already have stays. Backup files you saved elsewhere are not deleted.</string>
     <string name="prem_retry">Ad not available right now. If you use an ad blocker or a private DNS, turn it off for Hrez. Tap to retry</string>
-    <string name="alarm_needs">The alarm needs Device admin turned on first (see the setup list below).</string>
+    <string name="alarm_needs">The alarm needs Device administrator turned on first (see the setup list below).</string>
     <string name="alarm_counts">Only complete wrong PINs, patterns or passwords count. A wrong fingerprint or face scan does not.</string>
     <string name="alarm_locked">The thief alarm is Premium. Watch the 3 short ads above to unlock it for 7 days.</string>
     <string name="alarm_steps">What happened, step by step:</string>
@@ -190,7 +190,7 @@
     <string name="alarm_fail">it could not sound</string>
     <string name="alarm_hint">No sound? Check the alarm volume is up, Do Not Disturb allows alarms, and Hrez has no battery restriction.</string>
     <string name="alarm_title">Thief alarm</string>
-    <string name="alarm_sub">After 3 wrong attempts the phone sounds a siren and shouts \"thief\" in the accent you choose. It stops when the right code is entered, or after 2 minutes.</string>
+    <string name="alarm_sub">After 3 wrong attempts the phone sounds a siren and shouts \"thief\" in the voice you choose. It stops when the right code is entered, or after 2 minutes.</string>
     <string name="alarm_notif">Alarm: wrong code entered</string>
     <string name="prem_title">Premium</string>
     <string name="prem_on_until">Premium on until %1$s</string>
