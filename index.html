@@ -126,7 +126,7 @@ footer h2{margin:0 0 .5rem;font-size:1.2rem}
       RELEASE, only after the phone test has passed. This block is the only place to edit.
       1. On GitHub, publish a release and attach dist/Hrez-direct.apk (keep that exact file name).
       2. Get the hash in PowerShell:  (Get-FileHash dist\Hrez-direct.apk).Hash.ToLower()
-      3. Below: paste it between the <code class="sha"> tags, check the version and size,
+      3. Below: paste it between the <code class="sha"> tags, check the version and size, put the same version in version.txt (the app reads it to announce updates),
          then change data-released="no" to data-released="yes".
     -->
     <div class="release" data-released="yes">
@@ -147,7 +147,7 @@ footer h2{margin:0 0 .5rem;font-size:1.2rem}
 
       <dl class="facts">
         <dt><span data-l="en" lang="en">Version</span><span data-l="fr" lang="fr">Version</span><span data-l="ar" lang="ar">الإصدار</span></dt>
-        <dd><bdi dir="ltr">0.2.0</bdi></dd>
+        <dd><bdi dir="ltr">0.2.1</bdi></dd>
         <dt><span data-l="en" lang="en">Size</span><span data-l="fr" lang="fr">Taille</span><span data-l="ar" lang="ar">الحجم</span></dt>
         <dd><span data-l="en" lang="en">5.4 MB</span><span data-l="fr" lang="fr">5,4 Mo</span><span data-l="ar" lang="ar">5.4 ميغابايت</span></dd>
         <dt><span data-l="en" lang="en">Needs</span><span data-l="fr" lang="fr">Requis</span><span data-l="ar" lang="ar">يتطلب</span></dt>
@@ -160,7 +160,7 @@ footer h2{margin:0 0 .5rem;font-size:1.2rem}
           <span data-l="fr" lang="fr"><bdi>SHA-256</bdi> du fichier</span>
           <span data-l="ar" lang="ar" dir="rtl">بصمة <bdi>SHA-256</bdi> للملف</span>
         </p>
-        <code class="sha" dir="ltr">c9dab75814ac1292f9ada4636d462bece648dbc07ee3119ef96841a2ed8da8f2</code>
+        <code class="sha" dir="ltr">d948d29156f0dfb2b37056060560d0617ab3e1e22f442738b4371c2c0637c9e7</code>
       </div>
     </div>
   </div>
@@ -244,7 +244,7 @@ footer h2{margin:0 0 .5rem;font-size:1.2rem}
   </details>
   <details>
     <summary>Update or remove Hrez</summary>
-    <p>This version does not update itself. Download the newer file from this page and install it over the old one.</p>
+    <p>This version does not update itself, but Hrez tells you when a new one is ready. Download the newer file from this page and install it over the old one.</p>
     <p>To remove it, first turn off device administrator for Hrez (search “device admin” in your phone’s settings), then uninstall it. This deletes everything Hrez saved on the phone.</p>
   </details>
 </article>
@@ -325,7 +325,7 @@ footer h2{margin:0 0 .5rem;font-size:1.2rem}
   </details>
   <details>
     <summary>Mettre à jour ou supprimer Hrez</summary>
-    <p>Cette version ne se met pas à jour toute seule. Téléchargez le fichier plus récent depuis cette page et installez-le par-dessus l’ancien.</p>
+    <p>Cette version ne se met pas à jour toute seule, mais Hrez vous prévient quand une nouvelle est prête. Téléchargez le fichier plus récent depuis cette page et installez-le par-dessus l’ancien.</p>
     <p>Pour la supprimer, désactivez d’abord l’administrateur de l’appareil pour Hrez (cherchez «&nbsp;administrateur&nbsp;» dans les paramètres du téléphone), puis désinstallez-la. Tout ce que Hrez a enregistré sur le téléphone est effacé.</p>
   </details>
 </article>
@@ -353,7 +353,7 @@ footer h2{margin:0 0 .5rem;font-size:1.2rem}
     </li>
     <li>
       <h3>أعدّ <bdi>Hrez</bdi></h3>
-      <p>افتح <bdi>Hrez</bdi> واذهب إلى تبويب <b>المتسلل</b>. افتح <bdi>Premium</bdi> بمشاهدة الإعلانات القصيرة الثلاثة، وأكمل قائمة <b>الإعداد</b>، ثم شغّل إنذار السارق وصورة المتسلل. ثم اقفل هاتفك وأدخل 3 رموز خاطئة لتتأكد أنه يعمل.</p>
+      <p>افتح <bdi>Hrez</bdi> واذهب إلى تبويب <b>المتسلل</b>. افتح ميزات بريميوم بمشاهدة الإعلانات القصيرة الثلاثة، وأكمل قائمة <b>الإعداد</b>، ثم شغّل إنذار السارق وصورة المتسلل. ثم اقفل هاتفك وأدخل 3 رموز خاطئة لتتأكد أنه يعمل.</p>
     </li>
   </ol>
   <p>تختلف أسماء القوائم قليلاً من هاتف إلى آخر.</p>
@@ -363,7 +363,7 @@ footer h2{margin:0 0 .5rem;font-size:1.2rem}
     <p>قد يحظر أندرويد 13 وما بعده بعض الإعدادات على تطبيق مثبّت من ملف. جرّب تفعيل الإعداد مرة، ثم افتح <b>الإعدادات › التطبيقات › <bdi>Hrez</bdi></b>، واضغط <b>المزيد (⋮)</b>، واختر <b>السماح بالإعدادات المحظورة</b>، ثم أعد المحاولة.</p>
   </div>
   <div class="blocked">
-    <h3>إذا منع هاتف سامسونج التثبيت</h3>
+    <h3>إذا منع هاتف سامسونغ التثبيت</h3>
     <p>قد تمنع ميزة <b>الحظر التلقائي</b> <bdi>(Auto&nbsp;Blocker)</bdi> التطبيقات القادمة من خارج المتاجر. أوقفها من <b>الإعدادات › الأمان والخصوصية › الحظر التلقائي</b>، ثم ثبّت التطبيق، وأعد تشغيلها.</p>
   </div>
 
@@ -406,7 +406,7 @@ footer h2{margin:0 0 .5rem;font-size:1.2rem}
   </details>
   <details>
     <summary>تحديث <bdi>Hrez</bdi> أو حذفه</summary>
-    <p>هذه النسخة لا تحدّث نفسها. نزّل الملف الأحدث من هذه الصفحة وثبّته فوق القديم.</p>
+    <p>هذه النسخة لا تحدّث نفسها، لكن <bdi>Hrez</bdi> يُعلمك عند توفر نسخة جديدة. نزّل الملف الأحدث من هذه الصفحة وثبّته فوق القديم.</p>
     <p>لحذفه، أوقف أولاً مشرف الجهاز الخاص بـ <bdi>Hrez</bdi> (ابحث عن «مشرف الجهاز» في إعدادات الهاتف)، ثم ألغِ تثبيته. يُمحى بذلك كل ما حفظه <bdi>Hrez</bdi> على الهاتف.</p>
   </details>
 </article>
