@@ -17,6 +17,15 @@ When creating the first release, choose to change the app signing key, then to u
 ## 3. Store settings
 Category: Tools. Email: hrezappofficial@gmail.com. Website: https://amine-dubs.github.io/HrezDz/
 
+### Images, from `graphics/`
+| Field | File |
+|---|---|
+| App icon | `icon-512.png`, the same for every language |
+| Feature graphic | `feature-en.png`, `feature-fr.png`, `feature-ar.png` |
+| Phone screenshots | `phone-en-1.png` to `phone-en-4.png`, and the same for `fr` and `ar` |
+
+Add French (France) and Arabic under Main store listing > Manage translations, then use the texts and images of each language.
+
 ## 4. App content
 **Privacy policy:** https://amine-dubs.github.io/HrezDz/privacy.html
 
