@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Alerta de invasor Hrez (%1$s)</string>
     <string name="extras_title">Proteção extra</string>
     <string name="discreet_title">Modo discreto</string>
-    <string name="discreet_body">Usa aviso neutro e oculta a notificação de nova foto.</string>
+    <string name="discreet_body">Use um aviso neutro com a tela bloqueada; os alertas aparecem só após desbloquear.</string>
     <string name="restart_title">Alerta ao reiniciar</string>
     <string name="restart_body">Envia alerta com a última localização após reiniciar.</string>
     <string name="sim_title">Alerta de troca de chip</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Alertas</string>
     <string name="alerts_off">Desativado</string>
     <string name="extras_count">%1$d ativos</string>
+    <string name="notif_attempts_title">Tentativas de desbloqueio falhadas</string>
+    <string name="notif_attempts_text">Tentativas erradas de desbloqueio com o celular bloqueado: %1$d</string>
 </resources>

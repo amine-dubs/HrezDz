@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Peringatan penyusup Hrez (%1$s)</string>
     <string name="extras_title">Perlindungan ekstra</string>
     <string name="discreet_title">Mode senyap</string>
-    <string name="discreet_body">Gunakan notifikasi netral dan sembunyikan info foto baru.</string>
+    <string name="discreet_body">Gunakan notifikasi netral saat terkunci; peringatan hanya muncul setelah Anda membuka kunci.</string>
     <string name="restart_title">Peringatan mulai ulang</string>
     <string name="restart_body">Kirim lokasi terakhir setelah ponsel dinyalakan ulang.</string>
     <string name="sim_title">Peringatan ganti SIM</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Peringatan</string>
     <string name="alerts_off">Mati</string>
     <string name="extras_count">%1$d aktif</string>
+    <string name="notif_attempts_title">Percobaan buka kunci gagal</string>
+    <string name="notif_attempts_text">Percobaan buka kunci salah saat ponsel terkunci: %1$d</string>
 </resources>

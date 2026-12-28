@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Avviso intruso Hrez (%1$s)</string>
     <string name="extras_title">Protezione extra</string>
     <string name="discreet_title">Modalità discreta</string>
-    <string name="discreet_body">Usa un avviso neutro e nasconde la notifica di nuova foto.</string>
+    <string name="discreet_body">Usa un avviso neutro a schermo bloccato; gli avvisi appaiono solo dopo lo sblocco.</string>
     <string name="restart_title">Avviso riavvio</string>
     <string name="restart_body">Invia avviso con ultima posizione dopo il riavvio.</string>
     <string name="sim_title">Avviso cambio SIM</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Avvisi</string>
     <string name="alerts_off">Off</string>
     <string name="extras_count">%1$d attive</string>
+    <string name="notif_attempts_title">Tentativi di sblocco non riusciti</string>
+    <string name="notif_attempts_text">Tentativi di sblocco errati a telefono bloccato: %1$d</string>
 </resources>

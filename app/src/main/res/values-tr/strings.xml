@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez davetsiz misafir uyarısı (%1$s)</string>
     <string name="extras_title">Ek koruma</string>
     <string name="discreet_title">Gizli mod</string>
-    <string name="discreet_body">Tarafsız bildirim kullanır ve yeni fotoğraf uyarısını gizler.</string>
+    <string name="discreet_body">Kilitliyken sade bir bildirim göster; uyarılar yalnızca kilidi açtıktan sonra görünür.</string>
     <string name="restart_title">Yeniden başlatma uyarısı</string>
     <string name="restart_body">Yeniden başlatma sonrası son konumla uyarı gönderir.</string>
     <string name="sim_title">SIM değişikliği uyarısı</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Uyarılar</string>
     <string name="alerts_off">Kapalı</string>
     <string name="extras_count">%1$d açık</string>
+    <string name="notif_attempts_title">Başarısız kilit açma denemeleri</string>
+    <string name="notif_attempts_text">Telefon kilitliyken yapılan yanlış kilit açma denemeleri: %1$d</string>
 </resources>

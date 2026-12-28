@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">تنبيه متسلل من حرز (%1$s)</string>
     <string name="extras_title">حماية إضافية</string>
     <string name="discreet_title">الوضع الخفي</string>
-    <string name="discreet_body">يستعمل إشعاراً محايداً ويخفي إشعار الصورة الجديدة.</string>
+    <string name="discreet_body">اعرض إشعار التقاط محايداً أثناء القفل؛ تظهر التنبيهات فقط بعد فتح القفل.</string>
     <string name="restart_title">تنبيه إعادة التشغيل</string>
     <string name="restart_body">يرسل تنبيهاً مع آخر موقع معروف بعد إعادة تشغيل الهاتف.</string>
     <string name="sim_title">تنبيه تغيير شريحة SIM</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">التنبيهات</string>
     <string name="alerts_off">متوقف</string>
     <string name="extras_count">%1$d فعّال</string>
+    <string name="notif_attempts_title">محاولات فتح قفل فاشلة</string>
+    <string name="notif_attempts_text">محاولات فتح قفل خاطئة أثناء قفل هاتفك: %1$d</string>
 </resources>

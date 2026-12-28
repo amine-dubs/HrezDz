@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Alerte d\'intrus Hrez (%1$s)</string>
     <string name="extras_title">Protection supplémentaire</string>
     <string name="discreet_title">Mode discret</string>
-    <string name="discreet_body">Utilise une notification neutre et masque l\'alerte de nouvelle photo.</string>
+    <string name="discreet_body">Affiche un avis discret pendant le verrouillage ; les alertes n\'apparaissent qu\'après déverrouillage.</string>
     <string name="restart_title">Alerte redémarrage</string>
     <string name="restart_body">Envoie une alerte avec la dernière position connue après un redémarrage.</string>
     <string name="sim_title">Alerte changement de SIM</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Alertes</string>
     <string name="alerts_off">Désactivé</string>
     <string name="extras_count">%1$d actif</string>
+    <string name="notif_attempts_title">Tentatives de déverrouillage échouées</string>
+    <string name="notif_attempts_text">Tentatives de déverrouillage erronées téléphone verrouillé : %1$d</string>
 </resources>

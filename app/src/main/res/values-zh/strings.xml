@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez 入侵提醒（%1$s）</string>
     <string name="extras_title">额外保护</string>
     <string name="discreet_title">隐蔽模式</string>
-    <string name="discreet_body">使用中性通知并隐藏新照片提醒。</string>
+    <string name="discreet_body">锁屏时使用中性提示；提醒仅在解锁后显示。</string>
     <string name="restart_title">重启提醒</string>
     <string name="restart_body">手机重启后发送最后已知位置。</string>
     <string name="sim_title">换卡提醒</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">提醒</string>
     <string name="alerts_off">关闭</string>
     <string name="extras_count">%1$d 项开启</string>
+    <string name="notif_attempts_title">解锁失败尝试</string>
+    <string name="notif_attempts_text">手机锁定期间输错密码次数：%1$d</string>
 </resources>

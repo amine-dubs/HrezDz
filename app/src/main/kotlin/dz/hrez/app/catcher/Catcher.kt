@@ -46,6 +46,59 @@ internal object BreakInRule {
         breakInOn && captureOn && premium && dueAt > 0L && now >= dueAt && (now - dueAt) <= WINDOW_MS
 }
 
+/** Defers failed-unlock and intruder-photo alerts until the owner unlocks, so an intruder never sees them. */
+object OwnerNotice {
+    private fun isLocked(c: Context): Boolean =
+        c.getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
+
+    fun recordFail(c: Context, wrongCount: Int) {
+        if (!isLocked(c)) return
+        Prefs.setPendingFailCount(c, maxOf(Prefs.pendingFailCount(c), wrongCount))
+    }
+
+    fun recordPhoto(c: Context, ts: Long) {
+        Prefs.setPendingPhotoTs(c, ts)
+        if (!isLocked(c)) flush(c)
+    }
+
+    /** Shows any queued intruder photo or failed-unlock notice now that the owner unlocked the phone. */
+    fun flush(c: Context) = runCatching {
+        val photoTs = Prefs.pendingPhotoTs(c)
+        val fails = Prefs.pendingFailCount(c)
+        if (photoTs == 0L && fails <= 0) return@runCatching
+        Prefs.clearPendingOwnerAlert(c)
+        if (!androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled()) return@runCatching
+        val text = Locales.wrap(c)
+        val nm = c.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(
+            NotificationChannel("photos", text.getString(R.string.notif_photo_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                lockscreenVisibility = Notification.VISIBILITY_SECRET
+            },
+        )
+        val intent = Intent(c, dz.hrez.app.MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        if (photoTs != 0L) intent.putExtra(dz.hrez.app.ui.PhotoToOpen.EXTRA, photoTs)
+        val open = android.app.PendingIntent.getActivity(
+            c, 0, intent,
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val title = text.getString(if (photoTs != 0L) R.string.notif_photo_title else R.string.notif_attempts_title)
+        val body = if (photoTs != 0L) text.getString(R.string.notif_photo_text)
+            else text.getString(R.string.notif_attempts_text, fails)
+        nm.notify(
+            NoticeId.PHOTO,
+            NotificationCompat.Builder(c, "photos")
+                .setSmallIcon(android.R.drawable.ic_menu_camera)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setVisibility(Notification.VISIBILITY_SECRET)
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+}
+
 class AdminReceiver : DeviceAdminReceiver() {
     private companion object { const val ATTEMPT_WINDOW_MS = BreakInRule.WINDOW_MS }
 
@@ -65,6 +118,7 @@ class AdminReceiver : DeviceAdminReceiver() {
         val wrong = (if (stale) 0 else Prefs.alarmFails(context)) + 1
         Prefs.setLastFail(context, wrong)  // shown on the Catch tab, so a silent alarm can be diagnosed
         Prefs.alarmLog(context, "wrong code #$wrong")
+        OwnerNotice.recordFail(context, wrong)
         // The alarm is Premium: from the chosen wrong attempt count it shouts "thief" until the phone is unlocked.
         Prefs.setAlarmFails(context, wrong)
         if (wrong >= Prefs.alarmThreshold(context)) {
@@ -100,6 +154,7 @@ class AdminReceiver : DeviceAdminReceiver() {
         Prefs.setFails(context, 0)
         Prefs.setAlarmFails(context, 0)
         AlarmService.stop(context)
+        OwnerNotice.flush(context)
         if (BreakInRule.shouldCapture(
                 dueAt = dueAt, now = now,
                 breakInOn = Prefs.breakInEnabled(context),
@@ -289,42 +344,11 @@ class CaptureService : LifecycleService() {
                 ts
             } ?: 0L
             AlertWorker.enqueue(this, frontTs, extraTs = backTs)  // 1 email with both photos; Telegram sends each cleanly
-            if (real && !Prefs.discreetMode(this)) notifyOwner(frontTs)
+            if (real) OwnerNotice.recordPhoto(this, frontTs)
             finish(true, "")
         } catch (e: Exception) {
             finish(false, e.javaClass.simpleName)
         }
-    }
-
-    /**
-     * Tells the owner a new photo is stored. Hidden on the lock screen, so the person holding the phone does not see it.
-     */
-    private fun notifyOwner(ts: Long) = runCatching {
-        if (!androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()) return@runCatching
-        val text = Locales.wrap(this)
-        val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(
-            NotificationChannel("photos", text.getString(R.string.notif_photo_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
-                lockscreenVisibility = Notification.VISIBILITY_SECRET
-            },
-        )
-        val open = android.app.PendingIntent.getActivity(
-            this, 0,
-            Intent(this, dz.hrez.app.MainActivity::class.java).putExtra(dz.hrez.app.ui.PhotoToOpen.EXTRA, ts)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        nm.notify(
-            NoticeId.PHOTO,
-            NotificationCompat.Builder(this, "photos")
-                .setSmallIcon(android.R.drawable.ic_menu_camera)
-                .setContentTitle(text.getString(R.string.notif_photo_title))
-                .setContentText(text.getString(R.string.notif_photo_text))
-                .setVisibility(NotificationCompat.VISIBILITY_SECRET)
-                .setContentIntent(open)
-                .setAutoCancel(true)
-                .build(),
-        )
     }
 
     private fun finish(ok: Boolean, reason: String) {

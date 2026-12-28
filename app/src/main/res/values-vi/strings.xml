@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Cảnh báo kẻ xâm nhập Hrez (%1$s)</string>
     <string name="extras_title">Bảo vệ thêm</string>
     <string name="discreet_title">Chế độ kín đáo</string>
-    <string name="discreet_body">Dùng thông báo trung lập và ẩn thông báo ảnh mới.</string>
+    <string name="discreet_body">Dùng thông báo trung lập khi khóa; cảnh báo chỉ hiện sau khi bạn mở khóa.</string>
     <string name="restart_title">Cảnh báo khởi động lại</string>
     <string name="restart_body">Gửi vị trí gần nhất sau khi máy khởi động lại.</string>
     <string name="sim_title">Cảnh báo đổi SIM</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Cảnh báo</string>
     <string name="alerts_off">Tắt</string>
     <string name="extras_count">%1$d bật</string>
+    <string name="notif_attempts_title">Lần mở khóa thất bại</string>
+    <string name="notif_attempts_text">Số lần nhập sai khi điện thoại đang khóa: %1$d</string>
 </resources>

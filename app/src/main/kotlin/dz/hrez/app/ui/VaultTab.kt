@@ -459,11 +459,11 @@ internal fun buildDeclarationHtml(
         append("</div>")
     }
     return """<html dir="${if (rtl) "rtl" else "ltr"}"><head><meta charset="utf-8"><style>
-        body{font:13pt/1.55 serif;padding:8mm} h1{text-align:center;font-size:19pt} h2{font-size:14pt;margin-top:8mm;border-bottom:1px solid #bbb;padding-bottom:1mm}
-        table{width:100%;border-collapse:collapse} th{text-align:start;width:35%;vertical-align:top;padding:2mm 0} td{padding:2mm 0}
-        .sign{margin-top:14mm;display:flex;justify-content:space-between} .note{margin-top:8mm;font-size:9.5pt;color:#444}
-        .ev{page-break-inside:avoid} .ev-item{display:flex;gap:4mm;align-items:flex-start;margin:4mm 0;page-break-inside:avoid}
-        .ev-item img{max-width:65mm;max-height:65mm;border:1px solid #ccc} .ev-meta{font-size:10pt;word-break:break-word}</style></head><body>
+        body{font:12pt/1.45 serif;padding:6mm} h1{text-align:center;font-size:18pt;margin:0 0 4mm} h2{font-size:13pt;margin-top:5mm;border-bottom:1px solid #bbb;padding-bottom:1mm}
+        table{width:100%;border-collapse:collapse} th{text-align:start;width:35%;vertical-align:top;padding:1.5mm 0} td{padding:1.5mm 0}
+        .sign{margin-top:9mm;display:flex;justify-content:space-between} .note{margin-top:5mm;font-size:9pt;color:#444}
+        .ev{page-break-inside:avoid} .ev-item{display:flex;gap:4mm;align-items:flex-start;margin:3mm 0;page-break-inside:avoid}
+        .ev-item img{max-width:52mm;max-height:52mm;border:1px solid #ccc} .ev-meta{font-size:9.5pt;word-break:break-word}</style></head><body>
         <h1>${esc(title)}</h1><table>$rowsHtml</table>
         <p style="margin-top:7mm">${esc(body)}</p>$evHtml
         <div class="sign"><span>${esc(signedLine)}</span><span>${esc(signatureLabel)} : ____________</span></div>

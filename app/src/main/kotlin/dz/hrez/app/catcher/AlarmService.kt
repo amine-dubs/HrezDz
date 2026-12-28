@@ -123,6 +123,7 @@ class AlarmService : Service() {
             override fun onReceive(c: Context, i: Intent) {
                 Prefs.alarmLog(c, "phone unlocked: alarm stops")
                 Prefs.setAlarmFails(c, 0); Prefs.setFails(c, 0)
+                OwnerNotice.flush(c)
                 shutDown()
             }
         }

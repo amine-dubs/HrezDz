@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">แจ้งเตือนผู้บุกรุก Hrez (%1$s)</string>
     <string name="extras_title">การป้องกันเพิ่มเติม</string>
     <string name="discreet_title">โหมดไม่เปิดเผย</string>
-    <string name="discreet_body">ใช้การแจ้งเตือนแบบกลางและซ่อนการแจ้งเตือนรูปใหม่</string>
+    <string name="discreet_body">ใช้การแจ้งเตือนแบบปกติขณะล็อก และแสดงการแจ้งเตือนหลังปลดล็อกเท่านั้น</string>
     <string name="restart_title">แจ้งเตือนเมื่อรีสตาร์ต</string>
     <string name="restart_body">ส่งตำแหน่งล่าสุดหลังรีสตาร์ตเครื่อง</string>
     <string name="sim_title">แจ้งเตือนเมื่อเปลี่ยนซิม</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">การแจ้งเตือน</string>
     <string name="alerts_off">ปิด</string>
     <string name="extras_count">เปิด %1$d</string>
+    <string name="notif_attempts_title">ความพยายามปลดล็อกที่ล้มเหลว</string>
+    <string name="notif_attempts_text">ใส่รหัสผิดขณะโทรศัพท์ล็อกอยู่: %1$d</string>
 </resources>

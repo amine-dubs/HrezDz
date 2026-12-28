@@ -368,7 +368,7 @@
     <string name="tg_alert_caption">Hrez intruder alert (%1$s)</string>
     <string name="extras_title">Extra protection</string>
     <string name="discreet_title">Discreet mode</string>
-    <string name="discreet_body">Use a neutral capture notice and hide the new-photo notification.</string>
+    <string name="discreet_body">Use a neutral capture notice while locked; alerts appear only after you unlock.</string>
     <string name="restart_title">Phone-restarted alert</string>
     <string name="restart_body">Send your alert email/Telegram with the last known location after a reboot.</string>
     <string name="sim_title">SIM-change alert</string>
@@ -399,4 +399,6 @@
     <string name="alerts_section_title">Alerts</string>
     <string name="alerts_off">Off</string>
     <string name="extras_count">%1$d on</string>
+    <string name="notif_attempts_title">Failed unlock attempts</string>
+    <string name="notif_attempts_text">Wrong unlock attempts while your phone was locked: %1$d</string>
 </resources>

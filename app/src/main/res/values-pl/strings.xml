@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Alert intruza Hrez (%1$s)</string>
     <string name="extras_title">Dodatkowa ochrona</string>
     <string name="discreet_title">Tryb dyskretny</string>
-    <string name="discreet_body">Neutralne powiadomienie i ukrycie alertu o nowym zdjęciu.</string>
+    <string name="discreet_body">Neutralne powiadomienie na blokadzie; alerty pojawiają się dopiero po odblokowaniu.</string>
     <string name="restart_title">Alert po restarcie</string>
     <string name="restart_body">Wysyła ostatnią znaną lokalizację po restarcie.</string>
     <string name="sim_title">Alert zmiany SIM</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Alerty</string>
     <string name="alerts_off">Wył.</string>
     <string name="extras_count">Wł.: %1$d</string>
+    <string name="notif_attempts_title">Nieudane próby odblokowania</string>
+    <string name="notif_attempts_text">Błędne próby odblokowania przy zablokowanym telefonie: %1$d</string>
 </resources>

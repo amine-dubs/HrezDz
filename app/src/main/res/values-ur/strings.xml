@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez گھسنے والے کا الرٹ (%1$s)</string>
     <string name="extras_title">اضافی تحفظ</string>
     <string name="discreet_title">خفیہ موڈ</string>
-    <string name="discreet_body">سادہ اطلاع دکھائیں اور نئی تصویر کا الرٹ چھپائیں۔</string>
+    <string name="discreet_body">لاک کے دوران سادہ اطلاع دکھائیں؛ الرٹس صرف ان لاک کرنے کے بعد ظاہر ہوں۔</string>
     <string name="restart_title">ری اسٹارٹ الرٹ</string>
     <string name="restart_body">فون دوبارہ چلنے پر آخری مقام کے ساتھ الرٹ بھیجیں۔</string>
     <string name="sim_title">سم تبدیلی الرٹ</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">الرٹس</string>
     <string name="alerts_off">بند</string>
     <string name="extras_count">%1$d فعال</string>
+    <string name="notif_attempts_title">فون کھولنے کی ناکام کوششیں</string>
+    <string name="notif_attempts_text">فون لاک ہونے کے دوران غلط کوششیں: %1$d</string>
 </resources>

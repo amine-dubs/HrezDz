@@ -402,6 +402,11 @@ object Prefs {
     fun setSimHash(c: Context, v: String) = sp(c).edit().putString("simHash", v).apply()
     fun bootSentTs(c: Context, key: String): Long = sp(c).getLong(key, 0L)
     fun setBootSentTs(c: Context, key: String, ts: Long) = sp(c).edit().putLong(key, ts).apply()
+    fun pendingPhotoTs(c: Context): Long = sp(c).getLong("pendingPhotoTs", 0L)
+    fun pendingFailCount(c: Context): Int = sp(c).getInt("pendingFailCount", 0)
+    fun setPendingPhotoTs(c: Context, ts: Long) = sp(c).edit().putLong("pendingPhotoTs", ts).apply()
+    fun setPendingFailCount(c: Context, n: Int) = sp(c).edit().putInt("pendingFailCount", n).apply()
+    fun clearPendingOwnerAlert(c: Context) = sp(c).edit().remove("pendingPhotoTs").remove("pendingFailCount").apply()
 
     fun alarmEnabled(c: Context) = sp(c).getBoolean("alarm", false)
     fun setAlarmEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("alarm", v).apply()

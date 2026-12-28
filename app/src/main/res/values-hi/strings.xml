@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez घुसपैठिया अलर्ट (%1$s)</string>
     <string name="extras_title">अतिरिक्त सुरक्षा</string>
     <string name="discreet_title">गोपनीय मोड</string>
-    <string name="discreet_body">सामान्य सूचना दिखाएँ और नई फ़ोटो की सूचना छिपाएँ।</string>
+    <string name="discreet_body">लॉक होने पर सामान्य सूचना दिखाएँ; अलर्ट केवल अनलॉक करने के बाद दिखते हैं।</string>
     <string name="restart_title">रीस्टार्ट अलर्ट</string>
     <string name="restart_body">फ़ोन रीस्टार्ट होने पर पिछली लोकेशन के साथ अलर्ट भेजें।</string>
     <string name="sim_title">SIM बदलाव अलर्ट</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">अलर्ट</string>
     <string name="alerts_off">बंद</string>
     <string name="extras_count">%1$d चालू</string>
+    <string name="notif_attempts_title">असफल अनलॉक प्रयास</string>
+    <string name="notif_attempts_text">फ़ोन लॉक रहने के दौरान ग़लत अनलॉक प्रयास: %1$d</string>
 </resources>

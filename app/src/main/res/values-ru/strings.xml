@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Оповещение Hrez (%1$s)</string>
     <string name="extras_title">Доп. защита</string>
     <string name="discreet_title">Скрытый режим</string>
-    <string name="discreet_body">Нейтральное уведомление и скрытие оповещения о новом фото.</string>
+    <string name="discreet_body">Нейтральное уведомление при блокировке; оповещения появляются только после разблокировки.</string>
     <string name="restart_title">Оповещение о перезагрузке</string>
     <string name="restart_body">Отправляет последнее известное место после перезагрузки.</string>
     <string name="sim_title">Оповещение о смене SIM</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Оповещения</string>
     <string name="alerts_off">Выкл.</string>
     <string name="extras_count">Вкл.: %1$d</string>
+    <string name="notif_attempts_title">Неудачные попытки разблокировки</string>
+    <string name="notif_attempts_text">Неверные попытки разблокировки, пока телефон был заблокирован: %1$d</string>
 </resources>

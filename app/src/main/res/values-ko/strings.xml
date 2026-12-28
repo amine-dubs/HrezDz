@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez 침입 알림 (%1$s)</string>
     <string name="extras_title">추가 보호</string>
     <string name="discreet_title">은밀 모드</string>
-    <string name="discreet_body">중립 알림을 사용하고 새 사진 알림을 숨깁니다.</string>
+    <string name="discreet_body">잠금 중에는 일반 알림을 표시하고 잠금 해제 후에만 알림을 표시합니다.</string>
     <string name="restart_title">재부팅 알림</string>
     <string name="restart_body">재부팅 후 마지막 위치를 알립니다.</string>
     <string name="sim_title">SIM 변경 알림</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">알림</string>
     <string name="alerts_off">꺼짐</string>
     <string name="extras_count">%1$d개 켜짐</string>
+    <string name="notif_attempts_title">잠금 해제 실패 시도</string>
+    <string name="notif_attempts_text">잠금 상태에서 잘못된 잠금 해제 시도: %1$d</string>
 </resources>

@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">هشدار متجاوز Hrez (%1$s)</string>
     <string name="extras_title">محافظت بیشتر</string>
     <string name="discreet_title">حالت مخفی</string>
-    <string name="discreet_body">اعلان خنثی نمایش می‌دهد و اعلان عکس جدید را پنهان می‌کند.</string>
+    <string name="discreet_body">هنگام قفل بودن اعلان خنثی نمایش بده؛ هشدارها فقط پس از باز کردن قفل ظاهر می‌شوند.</string>
     <string name="restart_title">هشدار راه‌اندازی مجدد</string>
     <string name="restart_body">پس از ریستارت، آخرین مکان را ارسال می‌کند.</string>
     <string name="sim_title">هشدار تغییر سیم‌کارت</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">هشدارها</string>
     <string name="alerts_off">خاموش</string>
     <string name="extras_count">%1$d فعال</string>
+    <string name="notif_attempts_title">تلاش‌های ناموفق باز کردن قفل</string>
+    <string name="notif_attempts_text">تلاش‌های اشتباه برای باز کردن قفل در حالت قفل: %1$d</string>
 </resources>

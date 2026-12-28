@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez-Eindringlingsalarm (%1$s)</string>
     <string name="extras_title">Zusatzschutz</string>
     <string name="discreet_title">Diskreter Modus</string>
-    <string name="discreet_body">Nutzt einen neutralen Hinweis und verbirgt die Foto-Benachrichtigung.</string>
+    <string name="discreet_body">Neutralen Hinweis bei gesperrtem Handy nutzen; Meldungen erscheinen erst nach dem Entsperren.</string>
     <string name="restart_title">Neustart-Warnung</string>
     <string name="restart_body">Sendet nach einem Neustart eine Warnung mit letztem Standort.</string>
     <string name="sim_title">SIM-Wechsel-Warnung</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Warnungen</string>
     <string name="alerts_off">Aus</string>
     <string name="extras_count">%1$d aktiv</string>
+    <string name="notif_attempts_title">Fehlgeschlagene Entsperrversuche</string>
+    <string name="notif_attempts_text">Falsche Entsperrversuche bei gesperrtem Handy: %1$d</string>
 </resources>

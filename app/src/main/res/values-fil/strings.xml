@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez alert sa nanghimasok (%1$s)</string>
     <string name="extras_title">Dagdag na proteksiyon</string>
     <string name="discreet_title">Discreet mode</string>
-    <string name="discreet_body">Neutral na abiso at itatago ang alert sa bagong larawan.</string>
+    <string name="discreet_body">Gumamit ng neutral na abiso habang naka-lock; lalabas lang ang alerto pagkatapos mag-unlock.</string>
     <string name="restart_title">Alert sa pag-restart</string>
     <string name="restart_body">Magpadala ng huling lokasyon matapos mag-restart.</string>
     <string name="sim_title">Alert sa palit ng SIM</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Mga alert</string>
     <string name="alerts_off">Naka-off</string>
     <string name="extras_count">%1$d naka-on</string>
+    <string name="notif_attempts_title">Nabigong pag-unlock</string>
+    <string name="notif_attempts_text">Maling pagsubok na i-unlock habang naka-lock ang telepono: %1$d</string>
 </resources>

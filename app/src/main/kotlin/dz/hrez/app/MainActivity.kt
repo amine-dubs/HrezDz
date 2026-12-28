@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Hrez cannot open over the lock screen, so whoever sees it has unlocked the phone: start counting again.
         dz.hrez.app.data.Prefs.resetAttempts(this)
+        dz.hrez.app.catcher.OwnerNotice.flush(this)
         if (justCreated) justCreated = false else dz.hrez.app.data.Billing.refresh(this)
     }
 }

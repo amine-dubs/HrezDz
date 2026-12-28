@@ -63,20 +63,28 @@ object SimCheck {
 
 /** Optional public lock-screen contact notice ("If found, call...") with no overlay permission needed. */
 object FoundNotice {
+    private const val OLD_CHANNEL = "found"
+    private const val CHANNEL = "found_quiet"
+
     fun sync(c: Context, force: Boolean = true) = runCatching {
         val msg = Prefs.foundMessage(c)
         val nm = c.getSystemService(NotificationManager::class.java)
+        // Remove the legacy channel so OEMs that elevated its importance cannot keep flashing heads-up banners.
+        runCatching { nm.deleteNotificationChannel(OLD_CHANNEL) }
         if (msg.isBlank() || !NotificationManagerCompat.from(c).areNotificationsEnabled()) {
             nm.cancel(NoticeId.FOUND)
             return@runCatching
         }
         // Avoid re-posting an already visible notice on app open so OEMs never flash a heads-up banner.
-        if (!force && runCatching { nm.activeNotifications.any { it.id == NoticeId.FOUND } }.getOrDefault(false)) {
+        if (!force && runCatching {
+                nm.activeNotifications.any { it.id == NoticeId.FOUND && it.notification.channelId == CHANNEL }
+            }.getOrDefault(false)
+        ) {
             return@runCatching
         }
         val text = Locales.wrap(c)
         nm.createNotificationChannel(
-            NotificationChannel("found", text.getString(R.string.found_channel), NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(CHANNEL, text.getString(R.string.found_channel), NotificationManager.IMPORTANCE_LOW).apply {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 setSound(null, null)
                 enableVibration(false)
@@ -89,7 +97,7 @@ object FoundNotice {
         )
         nm.notify(
             NoticeId.FOUND,
-            NotificationCompat.Builder(c, "found")
+            NotificationCompat.Builder(c, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentTitle(text.getString(R.string.found_notif_title))
                 .setContentText(msg)

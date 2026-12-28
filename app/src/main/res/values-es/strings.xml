@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Alerta de intruso Hrez (%1$s)</string>
     <string name="extras_title">Protección extra</string>
     <string name="discreet_title">Modo discreto</string>
-    <string name="discreet_body">Usa un aviso neutral y oculta la notificación de nueva foto.</string>
+    <string name="discreet_body">Usa un aviso neutro mientras esté bloqueado; las alertas aparecen solo al desbloquear.</string>
     <string name="restart_title">Alerta al reiniciar</string>
     <string name="restart_body">Envía alerta con la última ubicación tras un reinicio.</string>
     <string name="sim_title">Alerta de cambio de SIM</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Alertas</string>
     <string name="alerts_off">Apagado</string>
     <string name="extras_count">%1$d activas</string>
+    <string name="notif_attempts_title">Intentos de desbloqueo fallidos</string>
+    <string name="notif_attempts_text">Intentos erróneos de desbloqueo con el teléfono bloqueado: %1$d</string>
 </resources>

@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez indringermelding (%1$s)</string>
     <string name="extras_title">Extra bescherming</string>
     <string name="discreet_title">Discrete modus</string>
-    <string name="discreet_body">Gebruikt een neutrale melding en verbergt de melding voor nieuwe foto\'s.</string>
+    <string name="discreet_body">Gebruik een neutrale melding bij vergrendeling; waarschuwingen verschijnen pas na ontgrendelen.</string>
     <string name="restart_title">Herstartmelding</string>
     <string name="restart_body">Stuurt de laatst bekende locatie na een herstart.</string>
     <string name="sim_title">SIM-wisselmelding</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Meldingen</string>
     <string name="alerts_off">Uit</string>
     <string name="extras_count">%1$d aan</string>
+    <string name="notif_attempts_title">Mislukte ontgrendelpogingen</string>
+    <string name="notif_attempts_text">Verkeerde ontgrendelpogingen terwijl je telefoon vergrendeld was: %1$d</string>
 </resources>

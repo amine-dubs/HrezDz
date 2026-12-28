@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Arifa ya mvamizi Hrez (%1$s)</string>
     <string name="extras_title">Ulinzi wa ziada</string>
     <string name="discreet_title">Hali ya siri</string>
-    <string name="discreet_body">Tumia arifa ya kawaida na ficha arifa ya picha mpya.</string>
+    <string name="discreet_body">Tumia arifa ya kawaida ikiwa imefungwa; arifa zinaonekana tu baada ya kufungua.</string>
     <string name="restart_title">Arifa ya kuanzisha upya</string>
     <string name="restart_body">Tuma eneo la mwisho baada ya simu kuwashwa upya.</string>
     <string name="sim_title">Arifa ya kubadilisha SIM</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">Arifa</string>
     <string name="alerts_off">Imezimwa</string>
     <string name="extras_count">%1$d imewashwa</string>
+    <string name="notif_attempts_title">Majaribio ya kufungua yaliyoshindwa</string>
+    <string name="notif_attempts_text">Majaribio mabaya ya kufungua simu ikiwa imefungwa: %1$d</string>
 </resources>

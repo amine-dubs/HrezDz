@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez অনুপ্রবেশকারী সতর্কতা (%1$s)</string>
     <string name="extras_title">অতিরিক্ত সুরক্ষা</string>
     <string name="discreet_title">গোপন মোড</string>
-    <string name="discreet_body">সাধারণ বিজ্ঞপ্তি ব্যবহার করে এবং নতুন ছবির নোটিফিকেশন লুকায়।</string>
+    <string name="discreet_body">লক থাকা অবস্থায় সাধারণ বিজ্ঞপ্তি দেখান; সতর্কবার্তা কেবল আনলক করার পর দেখা যায়।</string>
     <string name="restart_title">রিস্টার্ট সতর্কতা</string>
     <string name="restart_body">ফোন রিস্টার্ট হলে শেষ জানা অবস্থানসহ সতর্কতা পাঠাবে।</string>
     <string name="sim_title">SIM পরিবর্তন সতর্কতা</string>
@@ -398,4 +398,6 @@
     <string name="alerts_section_title">সতর্কতা</string>
     <string name="alerts_off">বন্ধ</string>
     <string name="extras_count">%1$d চালু</string>
+    <string name="notif_attempts_title">ব্যর্থ আনলক চেষ্টা</string>
+    <string name="notif_attempts_text">ফোন লক থাকা অবস্থায় ভুল আনলক চেষ্টা: %1$d</string>
 </resources>
