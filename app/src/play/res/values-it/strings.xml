@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Abbonamento senza pubblicità</string>
+    <string name="sub_perks">Rimuove la pubblicità e sblocca foto posteriori e prove nel PDF per la polizia.</string>
+    <string name="sub_yearly_trial">Annuale %1$s — prova gratuita 7 giorni</string>
+    <string name="sub_yearly">Annuale %1$s</string>
+    <string name="sub_monthly">Mensile %1$s</string>
+    <string name="sub_terms">Si rinnova automaticamente salvo annullamento su Google Play almeno 24 ore prima.</string>
+    <string name="sub_active_title">Abbonamento attivo</string>
+    <string name="sub_active_body">Pubblicità disattivata e tutte le funzioni extra attive. Gestisci o annulla su Google Play.</string>
+    <string name="sub_manage">Gestisci abbonamento</string>
+    <string name="sub_pending">Il pagamento è in sospeso su Google Play. Le funzioni si sbloccheranno appena completato.</string>
+</resources>

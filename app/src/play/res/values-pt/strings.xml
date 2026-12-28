@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Assinatura sem anúncios</string>
+    <string name="sub_perks">Remove anúncios e libera fotos da câmera traseira e provas no PDF policial.</string>
+    <string name="sub_yearly_trial">Anual %1$s — 7 dias grátis</string>
+    <string name="sub_yearly">Anual %1$s</string>
+    <string name="sub_monthly">Mensal %1$s</string>
+    <string name="sub_terms">Renova automaticamente, salvo cancelamento no Google Play pelo menos 24 horas antes.</string>
+    <string name="sub_active_title">Assinatura ativa</string>
+    <string name="sub_active_body">Os anúncios estão desligados e todos os extras estão liberados. Gerencie ou cancele no Google Play.</string>
+    <string name="sub_manage">Gerenciar assinatura</string>
+    <string name="sub_pending">O pagamento está pendente no Google Play. Os recursos serão liberados assim que concluir.</string>
+</resources>

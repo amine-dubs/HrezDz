@@ -156,3 +156,39 @@ test("one network address cannot send endless alerts with many verified inboxes"
   }
   assert.equal(r.filter((s) => s === 429).length, 2);
 });
+
+test("send-alert supports optional extra_photo_b64 and restart/sim kinds", async () => {
+  const sent: Array<Record<string, unknown>> = [];
+  const d = {
+    now: () => 10_000,
+    hits: new Map(),
+    fetch: async (_: string | URL | Request, init?: RequestInit) => {
+      sent.push(JSON.parse(String(init?.body)));
+      return new Response("{}", { status: 200 });
+    },
+  };
+  const email = "u@b.com", install_id = "ABCDEFGHJK";
+  const token = await V.tokenFor(env.HMAC_SECRET, email, install_id);
+  const ok = await S.handle(new Request("http://x", {
+    method: "POST",
+    body: JSON.stringify({ email, install_id, token, kind: "sim", lang: "en", lat: 999, lng: 0, photo_b64: "/9j/AA==", extra_photo_b64: "/9j/BB==" }),
+  }), env, d);
+  assert.equal(ok.status, 200);
+  const body = sent[0];
+  assert.equal((body.attachment as Array<unknown>).length, 2);
+  assert.ok(String(body.subject).includes("SIM card"));
+  assert.ok(String(body.textContent).includes("SIM card"));
+  assert.ok(!String(body.textContent).includes("maps.google.com"));
+
+  const bad = await S.handle(new Request("http://x", {
+    method: "POST",
+    body: JSON.stringify({ email, install_id, token, extra_photo_b64: "NOTJPEG" }),
+  }), env, d);
+  assert.equal(bad.status, 400);
+
+  const tooBig = await S.handle(new Request("http://x", {
+    method: "POST",
+    body: JSON.stringify({ email, install_id, token, photo_b64: "/9j/" + "A".repeat(1_600_000), extra_photo_b64: "/9j/" + "B".repeat(1_600_000) }),
+  }), env, d);
+  assert.equal(tooBig.status, 400);
+});

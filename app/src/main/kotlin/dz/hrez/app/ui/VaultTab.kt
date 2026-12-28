@@ -38,9 +38,11 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -73,21 +75,30 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import dz.hrez.app.R
+import dz.hrez.app.data.Entitlement
 import dz.hrez.app.data.Images
 import dz.hrez.app.data.Imei
 import dz.hrez.app.data.Inputs
+import dz.hrez.app.data.Intruder
+import dz.hrez.app.data.IntruderStore
 import dz.hrez.app.data.Phone
 import dz.hrez.app.data.Proof
 import dz.hrez.app.data.ProofStore
+import dz.hrez.app.data.VaultRead
 import dz.hrez.app.data.VaultStore
 import dz.hrez.app.data.ltr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.text.DateFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.util.Base64
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
 
 private sealed interface V {
@@ -123,7 +134,9 @@ fun VaultTab() {
     val ctx = LocalContext.current
     val store = remember { VaultStore(ctx) }
     var rev by remember { mutableIntStateOf(0) }
-    val phones = remember(rev) { store.load() }
+    val read = remember(rev) { store.read() }
+    val unreadable = read is VaultRead.Unreadable
+    val phones = (read as? VaultRead.Ok)?.phones.orEmpty()
     var screen by rememberSaveable(stateSaver = ScreenSaver) { mutableStateOf<V>(V.List) }
     val scroll = key(screen) { rememberScrollState() }  // each screen opens at its top
     // System Back steps back inside the vault instead of leaving the app.
@@ -140,18 +153,28 @@ fun VaultTab() {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         when (val s = screen) {
-            V.List -> VaultList(phones, onRestored = { rev++ }, onAdd = { screen = V.Form(null) }, onOpen = { screen = V.Detail(it) })
+            V.List -> VaultList(
+                phones, unreadable = unreadable, onRetry = { rev++ }, onRestored = { rev++ },
+                onAdd = { screen = V.Form(null) }, onOpen = { screen = V.Detail(it) },
+            )
             is V.Form -> PhoneForm(
                 phones.firstOrNull { it.id == s.id },
                 otherImeis = phones.filter { it.id != s.id }.flatMap { listOf(it.imei1, it.imei2) }.filter { it.isNotEmpty() },
-                onSave = { store.upsert(it); rev++; screen = V.Detail(it.id) },
+                onSave = {
+                    if (store.upsert(it)) { rev++; screen = V.Detail(it.id) }
+                    else { Toast.makeText(ctx, R.string.vault_unreadable, Toast.LENGTH_LONG).show(); rev++ }
+                },
                 onCancel = { screen = if (s.id != null) V.Detail(s.id) else V.List },
             )
             is V.Detail -> {
                 val p = phones.firstOrNull { it.id == s.id }
                 if (p == null) screen = V.List else PhoneDetail(
                     p, onBack = { screen = V.List }, onEdit = { screen = V.Form(p.id) },
-                    onDelete = { store.delete(p.id); rev++; screen = V.List }, onDecl = { screen = V.Decl(p.id) },
+                    onDelete = {
+                        if (store.delete(p.id)) { rev++; screen = V.List }
+                        else { Toast.makeText(ctx, R.string.vault_unreadable, Toast.LENGTH_LONG).show(); rev++ }
+                    },
+                    onDecl = { screen = V.Decl(p.id) },
                 )
             }
             is V.Decl -> {
@@ -163,14 +186,20 @@ fun VaultTab() {
 }
 
 @Composable
-private fun VaultList(phones: List<Phone>, onRestored: () -> Unit, onAdd: () -> Unit, onOpen: (String) -> Unit) {
+private fun VaultList(phones: List<Phone>, unreadable: Boolean, onRetry: () -> Unit, onRestored: () -> Unit, onAdd: () -> Unit, onOpen: (String) -> Unit) {
     val ctx = LocalContext.current
     TitleWithHelp(stringResource(R.string.vault_title), HelpTopic.VAULT)
     UpdateCard(canPostpone = true)
-    Button(onClick = onAdd, Modifier.fillMaxWidth()) {
+    if (unreadable) {
+        HrezCard {
+            Text(stringResource(R.string.vault_unreadable), color = MaterialTheme.colorScheme.error)
+            OutlinedButton(onClick = onRetry, Modifier.fillMaxWidth()) { Text(stringResource(R.string.retry)) }
+        }
+    }
+    Button(onClick = onAdd, Modifier.fillMaxWidth(), enabled = !unreadable) {
         Icon(Icons.Filled.Add, null); Text("  " + stringResource(R.string.add_phone))
     }
-    if (phones.isEmpty()) {
+    if (!unreadable && phones.isEmpty()) {
         HrezCard { Muted(stringResource(R.string.empty_vault)) }
     }
     phones.forEach { p ->
@@ -388,12 +417,77 @@ private fun ProofThumb(p: Proof, modifier: Modifier, onDelete: () -> Unit) {
 
 private var printHolder: WebView? = null
 
-private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+internal data class ReportEvidence(
+    val label: String,
+    val timeText: String,
+    val locationText: String,
+    val mapsUrl: String?,
+    val dataUrl: String?,
+)
+
+private const val MAX_REPORT_PHOTOS = 4
+
+private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
+
+internal fun buildDeclarationHtml(
+    rtl: Boolean,
+    title: String,
+    rows: List<Pair<String, String>>,
+    body: String,
+    signedLine: String,
+    signatureLabel: String,
+    note: String,
+    evidenceTitle: String = "",
+    evidence: List<ReportEvidence> = emptyList(),
+): String {
+    val rowsHtml = rows.filter { it.second.isNotBlank() }
+        .joinToString("") { (k, v) -> "<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>" }
+    val evHtml = if (evidence.isEmpty()) "" else buildString {
+        append("""<div class="ev"><h2>${esc(evidenceTitle)}</h2>""")
+        evidence.forEach { item ->
+            append("""<div class="ev-item">""")
+            if (item.dataUrl != null && item.dataUrl.startsWith("data:image/jpeg;base64,")) {
+                append("""<img src="${esc(item.dataUrl)}" />""")
+            }
+            append("""<div class="ev-meta"><b>${esc(item.label)}</b><br/>${esc(item.timeText)}""")
+            if (item.locationText.isNotBlank()) append("""<br/>${esc(item.locationText)}""")
+            if (item.mapsUrl != null && item.mapsUrl.startsWith("https://maps.google.com/")) {
+                append("""<br/><a href="${esc(item.mapsUrl)}">${esc(item.mapsUrl)}</a>""")
+            }
+            append("</div></div>")
+        }
+        append("</div>")
+    }
+    return """<html dir="${if (rtl) "rtl" else "ltr"}"><head><meta charset="utf-8"><style>
+        body{font:13pt/1.55 serif;padding:8mm} h1{text-align:center;font-size:19pt} h2{font-size:14pt;margin-top:8mm;border-bottom:1px solid #bbb;padding-bottom:1mm}
+        table{width:100%;border-collapse:collapse} th{text-align:start;width:35%;vertical-align:top;padding:2mm 0} td{padding:2mm 0}
+        .sign{margin-top:14mm;display:flex;justify-content:space-between} .note{margin-top:8mm;font-size:9.5pt;color:#444}
+        .ev{page-break-inside:avoid} .ev-item{display:flex;gap:4mm;align-items:flex-start;margin:4mm 0;page-break-inside:avoid}
+        .ev-item img{max-width:65mm;max-height:65mm;border:1px solid #ccc} .ev-meta{font-size:10pt;word-break:break-word}</style></head><body>
+        <h1>${esc(title)}</h1><table>$rowsHtml</table>
+        <p style="margin-top:7mm">${esc(body)}</p>$evHtml
+        <div class="sign"><span>${esc(signedLine)}</span><span>${esc(signatureLabel)} : ____________</span></div>
+        <p class="note">${esc(note)}</p></body></html>"""
+}
+
+private fun encodeEvidencePhoto(ctx: Context, i: Intruder): String? = runCatching {
+    val bmp = Images.decodeAtLeast(IntruderStore(ctx).read(i), 900, rotation = i.rotation) ?: return null
+    val scale = minOf(1f, 900f / maxOf(bmp.width, bmp.height))
+    val small = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true) else bmp
+    val bytes = ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.JPEG, 75, it) }.toByteArray()
+    "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(bytes)
+}.getOrNull()
 
 private fun printHtml(ctx: Context, html: String) {
-    val wv = WebView(ctx)
+    val wv = WebView(ctx).apply {
+        settings.javaScriptEnabled = false
+        settings.allowFileAccess = false
+        settings.allowContentAccess = false
+        settings.setSupportMultipleWindows(false)
+    }
     printHolder = wv
     wv.webViewClient = object : WebViewClient() {
+        override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean = true
         override fun onPageFinished(view: WebView, url: String?) {
             // Some phones have no print service.
             runCatching {
@@ -408,12 +502,20 @@ private fun printHtml(ctx: Context, html: String) {
 @Composable
 private fun Declaration(p: Phone, onBack: () -> Unit) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val adFree = remember(Entitlement.state) { Entitlement.isAdFree(ctx) }
+    val intruders by produceState(emptyList<Intruder>()) {
+        value = withContext(Dispatchers.IO) { IntruderStore(ctx).list().take(10) }
+    }
+    var selectedCsv by rememberSaveable { mutableStateOf("") }
+    val selected = remember(selectedCsv) { selectedCsv.split(",").mapNotNull { it.toLongOrNull() }.toSet() }
     var owner by rememberSaveable { mutableStateOf("") }
     var idNo by rememberSaveable { mutableStateOf("") }
     var whenT by rememberSaveable { mutableStateOf("") }
     var whereT by rememberSaveable { mutableStateOf("") }
     var what by rememberSaveable { mutableStateOf("") }
     var tried by rememberSaveable { mutableStateOf(false) }  // marks the fields still missing after a first Print
+    var building by remember { mutableStateOf(false) }
     val ownerOk = Inputs.hasLetter(owner)
     val whenOk = Inputs.moment(whenT) != null
     val whereOk = Inputs.hasText(whereT)
@@ -435,27 +537,87 @@ private fun Declaration(p: Phone, onBack: () -> Unit) {
         }
         OutlinedTextField(whereT, { whereT = it.take(120) }, label = { Text(stringResource(R.string.d_where)) }, isError = tried && !whereOk, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(what, { what = it.take(400) }, label = { Text(stringResource(R.string.d_what)) }, modifier = Modifier.fillMaxWidth())
+        if (intruders.isNotEmpty()) {
+            Text(stringResource(R.string.decl_evidence_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            if (adFree) {
+                Muted(stringResource(R.string.decl_evidence_pick))
+                intruders.forEach { item ->
+                    val checked = item.ts in selected
+                    val stamp = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(item.ts))
+                    val lensLabel = stringResource(if (item.lens == "back") R.string.lens_back else R.string.lens_front)
+                    val toggle = {
+                        val next = when {
+                            checked -> selected - item.ts
+                            selected.size < MAX_REPORT_PHOTOS -> selected + item.ts
+                            else -> selected
+                        }
+                        selectedCsv = next.joinToString(",")
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().clickable { toggle() },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = checked, onCheckedChange = { toggle() })
+                        Text("$stamp · $lensLabel", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    }
+                }
+            } else {
+                Muted(stringResource(R.string.decl_evidence_paid))
+            }
+        }
+        if (building) LinearProgressIndicator(Modifier.fillMaxWidth())
         Button(
             onClick = {
                 tried = true
                 if (!ownerOk || !whenOk || !whereOk) { Toast.makeText(ctx, R.string.need_decl, Toast.LENGTH_SHORT).show(); return@Button }
                 val rtl = ctx.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
-                val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(java.util.Date())
-                fun row(k: Int, v: String) = if (v.isBlank()) "" else "<tr><th>${esc(ctx.getString(k))}</th><td>${esc(v)}</td></tr>"
-                val html = """<html dir="${if (rtl) "rtl" else "ltr"}"><head><meta charset="utf-8"><style>
-                    body{font:14pt/1.6 serif;padding:8mm} h1{text-align:center;font-size:20pt} table{width:100%;border-collapse:collapse}
-                    th{text-align:start;width:35%;vertical-align:top;padding:2mm 0} td{padding:2mm 0} .sign{margin-top:18mm;display:flex;justify-content:space-between}
-                    .note{margin-top:10mm;font-size:10pt;color:#444}</style></head><body>
-                    <h1>${esc(ctx.getString(R.string.sheet_title))}</h1><table>
-                    ${row(R.string.sheet_owner, owner)}${row(R.string.sheet_id, ltr(idNo))}${row(R.string.sheet_phone, p.name)}
-                    ${row(R.string.sheet_imei1, Imei.format(p.imei1))}${row(R.string.sheet_imei2, Imei.format(p.imei2))}${row(R.string.sheet_serial, ltr(p.serial))}
-                    ${row(R.string.sheet_bought, if (Inputs.day(p.purchase) != null) ltr(p.purchase) else "")}${row(R.string.sheet_when, ltr(whenT))}${row(R.string.sheet_where, whereT)}${row(R.string.sheet_what, what)}
-                    </table><p style="margin-top:8mm">${esc(ctx.getString(R.string.sheet_body))}</p>
-                    <div class="sign"><span>${esc(ctx.getString(R.string.sheet_signed))} ${ltr(today)}</span><span>${esc(ctx.getString(R.string.sheet_sig))} : ____________</span></div>
-                    <p class="note">${esc(ctx.getString(R.string.sheet_note))}</p></body></html>"""
-                printHtml(ctx, html)
+                val today = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH).format(Date())
+                val rows = listOf(
+                    ctx.getString(R.string.sheet_owner) to owner,
+                    ctx.getString(R.string.sheet_id) to ltr(idNo),
+                    ctx.getString(R.string.sheet_phone) to p.name,
+                    ctx.getString(R.string.sheet_imei1) to Imei.format(p.imei1),
+                    ctx.getString(R.string.sheet_imei2) to Imei.format(p.imei2),
+                    ctx.getString(R.string.sheet_serial) to ltr(p.serial),
+                    ctx.getString(R.string.sheet_bought) to (if (Inputs.day(p.purchase) != null) ltr(p.purchase) else ""),
+                    ctx.getString(R.string.sheet_when) to ltr(whenT),
+                    ctx.getString(R.string.sheet_where) to whereT,
+                    ctx.getString(R.string.sheet_what) to what,
+                )
+                val chosen = if (adFree) intruders.filter { it.ts in selected } else emptyList()
+                building = true
+                scope.launch {
+                    val evidence = withContext(Dispatchers.IO) {
+                        chosen.map { item ->
+                            val stamp = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(item.ts))
+                            val coords = if (item.lat != null && item.lng != null) String.format(Locale.US, "%.5f, %.5f", item.lat, item.lng) else ""
+                            val map = if (item.lat != null && item.lng != null) "https://maps.google.com/?q=${item.lat},${item.lng}" else null
+                            ReportEvidence(
+                                label = ctx.getString(if (item.lens == "back") R.string.lens_back else R.string.lens_front),
+                                timeText = ltr(stamp),
+                                locationText = ltr(coords),
+                                mapsUrl = map,
+                                dataUrl = encodeEvidencePhoto(ctx, item),
+                            )
+                        }
+                    }
+                    val html = buildDeclarationHtml(
+                        rtl = rtl,
+                        title = ctx.getString(R.string.sheet_title),
+                        rows = rows,
+                        body = ctx.getString(R.string.sheet_body),
+                        signedLine = "${ctx.getString(R.string.sheet_signed)} ${ltr(today)}",
+                        signatureLabel = ctx.getString(R.string.sheet_sig),
+                        note = ctx.getString(R.string.sheet_note),
+                        evidenceTitle = ctx.getString(R.string.decl_evidence_title),
+                        evidence = evidence,
+                    )
+                    building = false
+                    printHtml(ctx, html)
+                }
             },
-            Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !building,
         ) { Text(stringResource(R.string.print)) }
     }
 }

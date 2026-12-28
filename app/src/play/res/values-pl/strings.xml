@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Subskrypcja bez reklam</string>
+    <string name="sub_perks">Usuwa reklamy oraz odblokowuje zdjęcia tylnym aparatem i dowody w PDF dla policji.</string>
+    <string name="sub_yearly_trial">Rocznie %1$s — 7 dni za darmo</string>
+    <string name="sub_yearly">Rocznie %1$s</string>
+    <string name="sub_monthly">Miesięcznie %1$s</string>
+    <string name="sub_terms">Odnawia się automatycznie, chyba że anulujesz w Google Play co najmniej 24 godziny przed końcem okresu.</string>
+    <string name="sub_active_title">Subskrypcja aktywna</string>
+    <string name="sub_active_body">Reklamy są wyłączone, a wszystkie dodatki aktywne. Zarządzaj lub anuluj w Google Play.</string>
+    <string name="sub_manage">Zarządzaj subskrypcją</string>
+    <string name="sub_pending">Płatność oczekuje w Google Play. Funkcje odblokują się po jej zakończeniu.</string>
+</resources>

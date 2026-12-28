@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Abonnement zonder reclame</string>
+    <string name="sub_perks">Verwijdert advertenties en ontgrendelt achtercamerafoto\'s en bewijsfoto\'s in de politie-PDF.</string>
+    <string name="sub_yearly_trial">Jaarlijks %1$s — 7 dagen gratis</string>
+    <string name="sub_yearly">Jaarlijks %1$s</string>
+    <string name="sub_monthly">Maandelijks %1$s</string>
+    <string name="sub_terms">Wordt automatisch verlengd, tenzij je minstens 24 uur van tevoren opzegt in Google Play.</string>
+    <string name="sub_active_title">Abonnement actief</string>
+    <string name="sub_active_body">Advertenties staan uit en alle extra\'s zijn actief. Beheer of zeg op in Google Play.</string>
+    <string name="sub_manage">Abonnement beheren</string>
+    <string name="sub_pending">De betaling wacht nog in Google Play. Functies worden direct ontgrendeld zodra het klaar is.</string>
+</resources>

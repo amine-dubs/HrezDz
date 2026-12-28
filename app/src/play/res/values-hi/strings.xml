@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">विज्ञापन-मुक्त सदस्यता</string>
+    <string name="sub_perks">विज्ञापन हटाती है और बैक कैमरा फ़ोटो व पुलिस PDF में साक्ष्य जोड़ना अनलॉक करती है।</string>
+    <string name="sub_yearly_trial">वार्षिक %1$s — 7 दिन मुफ़्त ट्रायल</string>
+    <string name="sub_yearly">वार्षिक %1$s</string>
+    <string name="sub_monthly">मासिक %1$s</string>
+    <string name="sub_terms">नवीनीकरण से कम से कम 24 घंटे पहले Google Play में रद्द न करने पर अपने-आप नवीनीकृत होगा।</string>
+    <string name="sub_active_title">सदस्यता सक्रिय है</string>
+    <string name="sub_active_body">विज्ञापन बंद हैं और सभी अतिरिक्त सुविधाएँ चालू हैं। Google Play में कभी भी प्रबंधित करें।</string>
+    <string name="sub_manage">सदस्यता प्रबंधित करें</string>
+    <string name="sub_pending">Google Play में भुगतान लंबित है। पूरा होते ही सुविधाएँ खुल जाएँगी।</string>
+</resources>

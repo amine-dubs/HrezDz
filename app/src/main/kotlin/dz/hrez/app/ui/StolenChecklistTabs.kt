@@ -37,6 +37,7 @@ import dz.hrez.app.R
 import dz.hrez.app.data.Country
 import dz.hrez.app.data.Imei
 import dz.hrez.app.data.Prefs
+import dz.hrez.app.data.VaultRead
 import dz.hrez.app.data.VaultStore
 
 private val STEPS = listOf(
@@ -51,7 +52,8 @@ private val STEPS = listOf(
 fun StolenTab() {
     val ctx = LocalContext.current
     var done by remember { mutableStateOf(Prefs.ticks(ctx, "stolenDone")) }
-    val phones = remember { VaultStore(ctx).load() }
+    val vaultRead = remember { VaultStore(ctx).read() }
+    val phones = (vaultRead as? VaultRead.Ok)?.phones.orEmpty()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TitleWithHelp(stringResource(R.string.stolen_title), HelpTopic.STOLEN)
@@ -77,7 +79,8 @@ fun StolenTab() {
         HrezCard {
             Text(stringResource(R.string.your_imeis), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             val all = phones.flatMap { p -> listOf(p.imei1, p.imei2).filter { it.isNotEmpty() }.map { p.name to it } }
-            if (all.isEmpty()) Muted(stringResource(R.string.no_imeis))
+            if (vaultRead is VaultRead.Unreadable) Text(stringResource(R.string.vault_unreadable), color = MaterialTheme.colorScheme.error)
+            else if (all.isEmpty()) Muted(stringResource(R.string.no_imeis))
             all.forEach { (n, imei) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Muted(n); Text(Imei.format(imei), fontWeight = FontWeight.Bold, fontSize = 17.sp) }

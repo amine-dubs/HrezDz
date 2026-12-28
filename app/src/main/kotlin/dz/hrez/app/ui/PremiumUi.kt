@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -27,10 +28,17 @@ fun PremiumCard() {
     val s = Entitlement.state
     val now = System.currentTimeMillis()
     val tampered = Rules.clockTampered(s, now)
+    val subActive = Rules.isSubActive(s, now)
     val premium = Rules.isPremium(s, now)
+    SubscriptionCard()
+    if (subActive) return
     HrezCard {
         Text(stringResource(R.string.prem_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         when {
+            Entitlement.unreadable -> {
+                Text(stringResource(R.string.ent_unreadable), color = MaterialTheme.colorScheme.error)
+                OutlinedButton(onClick = { Entitlement.retryLoad(ctx) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.retry)) }
+            }
             tampered -> Muted(stringResource(R.string.act_clock))
             Rules.isAdFree(s, now) -> Text(stringResource(R.string.prem_adfree_until, date(s.adFreeUntil)), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
             premium -> Text(stringResource(R.string.prem_on_until, date(s.premiumUntil)), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)

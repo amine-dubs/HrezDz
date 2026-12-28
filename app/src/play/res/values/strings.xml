@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Ad-free subscription</string>
+    <string name="sub_perks">Removes ads and unlocks back-camera surroundings shots plus evidence photos in the police report PDF.</string>
+    <string name="sub_yearly_trial">Yearly %1$s — 7-day free trial</string>
+    <string name="sub_yearly">Yearly %1$s</string>
+    <string name="sub_monthly">Monthly %1$s</string>
+    <string name="sub_terms">Renews automatically unless canceled in Google Play at least 24 hours before renewal.</string>
+    <string name="sub_active_title">Subscription active</string>
+    <string name="sub_active_body">Ads are off and all subscriber extras are unlocked. Manage or cancel anytime in Google Play.</string>
+    <string name="sub_manage">Manage subscription</string>
+    <string name="sub_pending">Payment is pending in Google Play. Features unlock as soon as it completes.</string>
+</resources>

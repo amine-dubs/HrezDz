@@ -6,6 +6,7 @@ import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
+import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -134,14 +135,18 @@ object VaultBackup {
     /** Changes whenever the vault does. A hash of encrypted bytes and file names, so it says nothing about the content. */
     fun mark(c: Context): String {
         val md = MessageDigest.getInstance("SHA-256")
-        File(c.filesDir, "vault.enc").takeIf { it.exists() }?.let { md.update(it.readBytes()) }
+        val vf = File(c.filesDir, "vault.enc")
+        if (hasAtomicFile(vf)) runCatching { readAtomic(vf) }.getOrNull()?.let { md.update(it) }
         File(c.filesDir, "proof").list().orEmpty().sorted().forEach { md.update(it.toByteArray()) }
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
     fun read(c: Context): Backup.Content {
         val store = ProofStore(c)
-        val phones = VaultStore(c).load()
+        val phones = when (val r = VaultStore(c).read()) {
+            is VaultRead.Ok -> r.phones
+            VaultRead.Unreadable -> throw IOException("vault unreadable")
+        }
         return Backup.Content(phones, phones.flatMap { p -> store.list(p.id).map { Backup.Photo(p.id, it.kind, it.ts, store.read(it)) } })
     }
 
@@ -149,8 +154,9 @@ object VaultBackup {
     fun restore(c: Context, file: Backup.Content): Pair<Int, Int> {
         val store = ProofStore(c)
         val vault = VaultStore(c)
-        val new = Backup.merge(vault.load(), file)
-        if (new.phones.isNotEmpty()) vault.addAll(new.phones)
+        val current = (vault.read() as? VaultRead.Ok)?.phones ?: throw IOException("vault unreadable")
+        val new = Backup.merge(current, file)
+        if (new.phones.isNotEmpty() && !vault.addAll(new.phones)) throw IOException("vault unreadable")
         return new.phones.size to new.photos.count { store.add(it.phoneId, it.kind, it.jpeg, it.ts) }
     }
 

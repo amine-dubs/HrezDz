@@ -48,6 +48,7 @@ fun ActivationCard() {
                     RedeemResult.OTHER_DEVICE -> R.string.act_other_device
                     RedeemResult.USED -> R.string.act_used
                     RedeemResult.CLOCK -> R.string.act_clock
+                    RedeemResult.ERROR -> R.string.ent_unreadable
                 }
                 Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
             },

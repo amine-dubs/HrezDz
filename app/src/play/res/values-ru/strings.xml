@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Подписка без рекламы</string>
+    <string name="sub_perks">Отключает рекламу и открывает фото основной камерой и доказательства в PDF для полиции.</string>
+    <string name="sub_yearly_trial">Год %1$s — 7 дней бесплатно</string>
+    <string name="sub_yearly">Год %1$s</string>
+    <string name="sub_monthly">Месяц %1$s</string>
+    <string name="sub_terms">Продлевается автоматически, если не отменить в Google Play минимум за 24 часа.</string>
+    <string name="sub_active_title">Подписка активна</string>
+    <string name="sub_active_body">Реклама отключена, все дополнительные функции доступны. Управляйте в Google Play.</string>
+    <string name="sub_manage">Управлять подпиской</string>
+    <string name="sub_pending">Платёж ожидает подтверждения в Google Play. Функции откроются сразу после завершения.</string>
+</resources>

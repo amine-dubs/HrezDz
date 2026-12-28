@@ -29,6 +29,7 @@ import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import dz.hrez.app.BuildConfig
 import dz.hrez.app.data.Entitlement
+import dz.hrez.app.data.Rules
 
 fun Context.findActivity(): Activity? {
     var c = this
@@ -110,8 +111,7 @@ object Ads {
 /** A small banner for calm screens only. Never placed on the Stolen! screen. */
 @Composable
 fun AdBanner() {
-    val ctx = LocalContext.current
-    if (!Ads.ready || Entitlement.state.adFreeUntil > System.currentTimeMillis()) return
+    if (!Ads.ready || Rules.isAdFree(Entitlement.state, System.currentTimeMillis())) return
     Box(Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
         AndroidView(
             factory = { c -> AdView(c).apply { setAdSize(AdSize.BANNER); adUnitId = BuildConfig.ADMOB_BANNER; loadAd(AdRequest.Builder().build()) } },

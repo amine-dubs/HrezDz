@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">বিজ্ঞাপন-মুক্ত সাবস্ক্রিপশন</string>
+    <string name="sub_perks">বিজ্ঞাপন সরায় এবং পেছনের ক্যামেরার ছবি ও পুলিশের PDF-এ প্রমাণ যুক্ত করা চালু করে।</string>
+    <string name="sub_yearly_trial">বার্ষিক %1$s — ৭ দিন বিনামূল্যে ট্রায়াল</string>
+    <string name="sub_yearly">বার্ষিক %1$s</string>
+    <string name="sub_monthly">মাসিক %1$s</string>
+    <string name="sub_terms">নবায়নের অন্তত ২৪ ঘণ্টা আগে Google Play-তে বাতিল না করলে স্বয়ংক্রিয়ভাবে নবায়ন হবে।</string>
+    <string name="sub_active_title">সাবস্ক্রিপশন সক্রিয়</string>
+    <string name="sub_active_body">বিজ্ঞাপন বন্ধ এবং সব অতিরিক্ত সুবিধা চালু আছে। Google Play-তে যেকোনো সময় পরিচালনা করুন।</string>
+    <string name="sub_manage">সাবস্ক্রিপশন পরিচালনা</string>
+    <string name="sub_pending">Google Play-তে পেমেন্ট অপেক্ষমাণ আছে। সম্পন্ন হলেই সুবিধাগুলো চালু হবে।</string>
+</resources>

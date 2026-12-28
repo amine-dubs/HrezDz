@@ -12,6 +12,8 @@ import dz.hrez.app.ui.HrezTheme
 import dz.hrez.app.ui.PhotoToOpen
 
 class MainActivity : ComponentActivity() {
+    private var justCreated = false
+
     // Not Locales.wrap: printing only works from a context that belongs to the activity, and a wrapped one does not.
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
@@ -26,6 +28,10 @@ class MainActivity : ComponentActivity() {
         // Not on a restore or a start from the recent-apps list: both repeat the old intent.
         if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) readPhoto(intent)
         dz.hrez.app.data.Entitlement.load(this)
+        dz.hrez.app.catcher.ExpiryReminder.sync(this)
+        dz.hrez.app.catcher.FoundNotice.sync(this)
+        dz.hrez.app.data.Billing.init(this)
+        justCreated = true
         dz.hrez.app.ads.Ads.init(this)
         setContent { HrezTheme { HrezApp(onLanguageChanged = { recreate() }) } }
     }
@@ -44,5 +50,6 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Hrez cannot open over the lock screen, so whoever sees it has unlocked the phone: start counting again.
         dz.hrez.app.data.Prefs.resetAttempts(this)
+        if (justCreated) justCreated = false else dz.hrez.app.data.Billing.refresh(this)
     }
 }

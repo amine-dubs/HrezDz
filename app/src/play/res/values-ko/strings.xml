@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">광고 제거 구독</string>
+    <string name="sub_perks">광고를 제거하고 후면 카메라 촬영과 경찰 PDF 증거 첨부를 엽니다.</string>
+    <string name="sub_yearly_trial">연간 %1$s — 7일 무료 체험</string>
+    <string name="sub_yearly">연간 %1$s</string>
+    <string name="sub_monthly">월간 %1$s</string>
+    <string name="sub_terms">갱신 24시간 전까지 Google Play에서 해지하지 않으면 자동 갱신됩니다.</string>
+    <string name="sub_active_title">구독 활성</string>
+    <string name="sub_active_body">광고가 꺼지고 모든 추가 기능이 열렸습니다. Google Play에서 언제든 관리할 수 있습니다.</string>
+    <string name="sub_manage">구독 관리</string>
+    <string name="sub_pending">Google Play에서 결제가 대기 중입니다. 완료되는 즉시 기능이 열립니다.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">اشتراک بدون تبلیغ</string>
+    <string name="sub_perks">تبلیغات را حذف می‌کند و عکس دوربین پشت و پیوست مدارک در PDF پلیس را باز می‌کند.</string>
+    <string name="sub_yearly_trial">سالانه %1$s — ۷ روز آزمایش رایگان</string>
+    <string name="sub_yearly">سالانه %1$s</string>
+    <string name="sub_monthly">ماهانه %1$s</string>
+    <string name="sub_terms">در صورت لغو نشدن در Google Play حداقل ۲۴ ساعت قبل از تمدید، خودکار تمدید می‌شود.</string>
+    <string name="sub_active_title">اشتراک فعال است</string>
+    <string name="sub_active_body">تبلیغات خاموش است و تمام امکانات ویژه باز است. هر زمان در Google Play مدیریت یا لغو کنید.</string>
+    <string name="sub_manage">مدیریت اشتراک</string>
+    <string name="sub_pending">پرداخت در Google Play در انتظار تأیید است. به محض تکمیل، امکانات باز می‌شوند.</string>
+</resources>

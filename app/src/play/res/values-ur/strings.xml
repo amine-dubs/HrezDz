@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">بغیر اشتہار سبسکرپشن</string>
+    <string name="sub_perks">اشتہارات ہٹاتی ہے اور پچھلے کیمرے کی تصاویر اور پولیس پی ڈی ایف میں شواہد کھولتی ہے۔</string>
+    <string name="sub_yearly_trial">سالانہ %1$s — 7 دن مفت آزمائش</string>
+    <string name="sub_yearly">سالانہ %1$s</string>
+    <string name="sub_monthly">ماہانہ %1$s</string>
+    <string name="sub_terms">تجدید سے کم از کم 24 گھنٹے پہلے Google Play میں منسوخ نہ کرنے پر خودکار تجدید ہوگی۔</string>
+    <string name="sub_active_title">سبسکرپشن فعال ہے</string>
+    <string name="sub_active_body">اشتہارات بند ہیں اور تمام اضافی سہولتیں کھلی ہیں۔ Google Play میں کبھی بھی منسوخ کریں۔</string>
+    <string name="sub_manage">سبسکرپشن منظم کریں</string>
+    <string name="sub_pending">Google Play میں ادائیگی زیر التوا ہے۔ مکمل ہوتے ہی سہولتیں کھل جائیں گی۔</string>
+</resources>

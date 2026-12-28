@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Suscripción sin anuncios</string>
+    <string name="sub_perks">Elimina anuncios y desbloquea fotos con cámara trasera y pruebas en el PDF policial.</string>
+    <string name="sub_yearly_trial">Anual %1$s — 7 días gratis</string>
+    <string name="sub_yearly">Anual %1$s</string>
+    <string name="sub_monthly">Mensual %1$s</string>
+    <string name="sub_terms">Se renueva automáticamente salvo cancelación en Google Play al menos 24 horas antes.</string>
+    <string name="sub_active_title">Suscripción activa</string>
+    <string name="sub_active_body">Los anuncios están desactivados y todas las funciones extra están activas. Gestiona o cancela en Google Play.</string>
+    <string name="sub_manage">Gestionar suscripción</string>
+    <string name="sub_pending">El pago está pendiente en Google Play. Las funciones se activarán al completarse.</string>
+</resources>

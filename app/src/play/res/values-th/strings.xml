@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">แพ็กเกจไร้โฆษณา</string>
+    <string name="sub_perks">ปิดโฆษณาและปลดล็อกภาพกล้องหลังกับหลักฐานภาพในรายงานตำรวจ PDF</string>
+    <string name="sub_yearly_trial">รายปี %1$s — ทดลองฟรี 7 วัน</string>
+    <string name="sub_yearly">รายปี %1$s</string>
+    <string name="sub_monthly">รายเดือน %1$s</string>
+    <string name="sub_terms">ต่ออายุอัตโนมัติหากไม่ยกเลิกใน Google Play อย่างน้อย 24 ชั่วโมงก่อนครบกำหนด</string>
+    <string name="sub_active_title">สมัครใช้งานอยู่</string>
+    <string name="sub_active_body">ปิดโฆษณาแล้วและเปิดฟีเจอร์เสริมทั้งหมด จัดการหรือยกเลิกได้ตลอดเวลาใน Google Play</string>
+    <string name="sub_manage">จัดการการสมัครสมาชิก</string>
+    <string name="sub_pending">การชำระเงินรอดำเนินการใน Google Play ฟีเจอร์จะเปิดใช้ทันทีเมื่อเสร็จสิ้น</string>
+</resources>

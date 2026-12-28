@@ -10,6 +10,7 @@ import android.graphics.Matrix
 import android.net.Uri
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import androidx.core.util.AtomicFile
 import androidx.exifinterface.media.ExifInterface
 import org.json.JSONArray
 import org.json.JSONObject
@@ -139,22 +140,43 @@ data class Phone(
     val created: Long = System.currentTimeMillis(),
 )
 
-class VaultStore(private val ctx: Context) {
-    private val file get() = File(ctx.filesDir, "vault.enc")
+/** True if the file exists or has a legacy AtomicFile backup waiting to be recovered. */
+internal fun hasAtomicFile(file: File): Boolean =
+    file.exists() || File(file.parentFile, "${file.name}.bak").exists()
 
-    fun load(): List<Phone> = runCatching {
-        if (!file.exists()) return emptyList()
-        val arr = JSONArray(String(Crypto.decrypt(file.readBytes())))
-        (0 until arr.length()).map { i ->
-            val o = arr.getJSONObject(i)
-            Phone(
-                o.getString("id"), o.getString("name"), o.getString("imei1"), o.optString("imei2"),
-                o.optString("serial"), o.optString("purchase"), o.optString("note"), o.optLong("created"),
-            )
-        }.sortedBy { it.created }
-    }.getOrDefault(emptyList())
+internal fun readAtomic(file: File): ByteArray = AtomicFile(file).readFully()
 
-    private fun write(list: List<Phone>) {
+/** Writes [bytes] atomically so a crash halfway cannot leave a truncated or corrupted file. */
+internal fun writeAtomic(file: File, bytes: ByteArray) {
+    val af = AtomicFile(file)
+    val out = af.startWrite()
+    try {
+        out.write(bytes)
+        af.finishWrite(out)
+    } catch (e: Throwable) {
+        af.failWrite(out)
+        throw e
+    }
+}
+
+sealed class VaultRead {
+    data class Ok(val phones: List<Phone>) : VaultRead()
+    data object Unreadable : VaultRead()
+}
+
+/** Pure guarded read helper shared by encrypted stores so a read error is never confused with a missing file. */
+internal fun <T> readGuarded(exists: () -> Boolean, read: () -> T, empty: T): Pair<T, Boolean> {
+    if (!exists()) return empty to true
+    return try {
+        read() to true
+    } catch (_: Throwable) {
+        empty to false
+    }
+}
+
+/** Pure JSON codec for [VaultStore], kept Android-free for unit tests. */
+object VaultCodec {
+    fun encode(list: List<Phone>): String {
         val arr = JSONArray()
         list.forEach {
             arr.put(
@@ -162,16 +184,61 @@ class VaultStore(private val ctx: Context) {
                     .put("serial", it.serial).put("purchase", it.purchase).put("note", it.note).put("created", it.created),
             )
         }
-        file.writeBytes(Crypto.encrypt(arr.toString().toByteArray()))
+        return arr.toString()
     }
 
-    fun addAll(new: List<Phone>) = write(load() + new)
+    fun decode(json: String): List<Phone> {
+        val arr = JSONArray(json)
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            Phone(
+                o.getString("id"), o.getString("name"), o.getString("imei1"), o.optString("imei2"),
+                o.optString("serial"), o.optString("purchase"), o.optString("note"), o.optLong("created"),
+            )
+        }.sortedBy { it.created }
+    }
+}
 
-    fun upsert(p: Phone) = write(load().filter { it.id != p.id } + p)
+class VaultStore(private val ctx: Context) {
+    private val file get() = File(ctx.filesDir, "vault.enc")
 
-    fun delete(id: String) {
-        write(load().filter { it.id != id })
+    /** Separates a missing vault (empty) from an unreadable one, so callers never overwrite saved phones after an error. */
+    fun read(): VaultRead {
+        val (phones, ok) = readGuarded(
+            exists = { hasAtomicFile(file) },
+            read = { VaultCodec.decode(String(Crypto.decrypt(readAtomic(file)))) },
+            empty = emptyList(),
+        )
+        return if (ok) VaultRead.Ok(phones) else VaultRead.Unreadable
+    }
+
+    /** Convenience read for display-only callers; never pass its result straight into a write. */
+    fun load(): List<Phone> = (read() as? VaultRead.Ok)?.phones.orEmpty()
+
+    private fun write(list: List<Phone>) {
+        writeAtomic(file, Crypto.encrypt(VaultCodec.encode(list).toByteArray()))
+    }
+
+    /** Returns false without writing if the existing vault cannot be read. */
+    fun addAll(new: List<Phone>): Boolean {
+        val current = read() as? VaultRead.Ok ?: return false
+        write(current.phones + new)
+        return true
+    }
+
+    /** Returns false without writing if the existing vault cannot be read. */
+    fun upsert(p: Phone): Boolean {
+        val current = read() as? VaultRead.Ok ?: return false
+        write(current.phones.filter { it.id != p.id } + p)
+        return true
+    }
+
+    /** Returns false without deleting anything if the existing vault cannot be read. */
+    fun delete(id: String): Boolean {
+        val current = read() as? VaultRead.Ok ?: return false
+        write(current.phones.filter { it.id != id })
         ProofStore(ctx).deleteAllFor(id)
+        return true
     }
 }
 
@@ -188,14 +255,17 @@ class ProofStore(private val ctx: Context) {
     /** False if this very photo is already here (a backup restored twice). */
     fun add(phoneId: String, kind: String, jpeg: ByteArray, ts: Long = System.currentTimeMillis()): Boolean {
         val f = File(dir, "$phoneId.$kind.$ts.enc")
-        if (f.exists()) return false
-        f.writeBytes(Crypto.encrypt(jpeg))
+        if (hasAtomicFile(f)) return false
+        writeAtomic(f, Crypto.encrypt(jpeg))
         return true
     }
 
-    fun read(p: Proof): ByteArray = Crypto.decrypt(p.file.readBytes())
-    fun delete(p: Proof) { p.file.delete() }
-    fun deleteAllFor(phoneId: String) { list(phoneId).forEach { it.file.delete() } }
+    fun read(p: Proof): ByteArray = Crypto.decrypt(readAtomic(p.file))
+    fun delete(p: Proof) {
+        p.file.delete()
+        File(p.file.parentFile, "${p.file.name}.bak").delete()
+    }
+    fun deleteAllFor(phoneId: String) { list(phoneId).forEach(::delete) }
 }
 
 object Images {
@@ -254,31 +324,39 @@ object Images {
     }
 }
 
-data class Intruder(val ts: Long, val lat: Double?, val lng: Double?, val rotation: Int, val photo: File, val meta: File)
+data class Intruder(val ts: Long, val lat: Double?, val lng: Double?, val rotation: Int, val photo: File, val meta: File, val lens: String = "front")
 
 class IntruderStore(private val ctx: Context) {
     private val dir get() = File(ctx.filesDir, "intruders").apply { mkdirs() }
 
-    fun save(ts: Long, jpeg: ByteArray, rotation: Int, lat: Double?, lng: Double?) {
-        File(dir, "$ts.jpg.enc").writeBytes(Crypto.encrypt(jpeg))
-        val meta = JSONObject().put("ts", ts).put("rotation", rotation)
+    fun save(ts: Long, jpeg: ByteArray, rotation: Int, lat: Double?, lng: Double?, lens: String = "front") {
+        writeAtomic(File(dir, "$ts.jpg.enc"), Crypto.encrypt(jpeg))
+        val meta = JSONObject().put("ts", ts).put("rotation", rotation).put("lens", lens)
         if (lat != null && lng != null) meta.put("lat", lat).put("lng", lng)
-        File(dir, "$ts.meta.enc").writeBytes(Crypto.encrypt(meta.toString().toByteArray()))
+        writeAtomic(File(dir, "$ts.meta.enc"), Crypto.encrypt(meta.toString().toByteArray()))
     }
 
     fun list(): List<Intruder> = dir.listFiles { f -> f.name.endsWith(".meta.enc") }.orEmpty().mapNotNull { mf ->
         runCatching {
-            val o = JSONObject(String(Crypto.decrypt(mf.readBytes())))
+            val o = JSONObject(String(Crypto.decrypt(readAtomic(mf))))
             val ts = o.getLong("ts")
             Intruder(
                 ts, if (o.has("lat")) o.getDouble("lat") else null, if (o.has("lng")) o.getDouble("lng") else null,
-                o.optInt("rotation"), File(dir, "$ts.jpg.enc"), mf,
+                o.optInt("rotation"), File(dir, "$ts.jpg.enc"), mf, o.optString("lens", "front"),
             )
         }.getOrNull()
     }.sortedByDescending { it.ts }
 
-    fun read(i: Intruder): ByteArray = Crypto.decrypt(i.photo.readBytes())
-    fun delete(i: Intruder) { i.photo.delete(); i.meta.delete() }
+    fun read(i: Intruder): ByteArray = Crypto.decrypt(readAtomic(i.photo))
+    fun delete(i: Intruder) {
+        i.photo.delete()
+        File(i.photo.parentFile, "${i.photo.name}.bak").delete()
+        i.meta.delete()
+        File(i.meta.parentFile, "${i.meta.name}.bak").delete()
+    }
+    fun deleteAll() {
+        dir.listFiles().orEmpty().forEach { it.delete() }
+    }
 }
 
 /** Small settings store. Nothing here is secret. */
@@ -302,6 +380,28 @@ object Prefs {
 
     fun captureEnabled(c: Context) = sp(c).getBoolean("capture", false)
     fun setCaptureEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("capture", v).apply()
+
+    fun breakInEnabled(c: Context) = sp(c).getBoolean("breakIn", false)
+    fun setBreakInEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("breakIn", v).apply()
+    fun backCameraEnabled(c: Context) = sp(c).getBoolean("backCam", false)
+    fun setBackCameraEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("backCam", v).apply()
+    fun breakInDueAt(c: Context) = sp(c).getLong("breakInDueAt", 0L)
+    fun setBreakInDueAt(c: Context, v: Long) = sp(c).edit().putLong("breakInDueAt", v).apply()
+
+    fun discreetMode(c: Context) = sp(c).getBoolean("discreet", false)
+    fun setDiscreetMode(c: Context, v: Boolean) = sp(c).edit().putBoolean("discreet", v).apply()
+    fun foundMessage(c: Context): String = sp(c).getString("foundMsg", "") ?: ""
+    fun setFoundMessage(c: Context, v: String) = sp(c).edit().putString("foundMsg", v.trim().take(160)).apply()
+    fun safFolderUri(c: Context): String = sp(c).getString("safUri", "") ?: ""
+    fun setSafFolderUri(c: Context, v: String) = sp(c).edit().putString("safUri", v).apply()
+    fun restartAlertEnabled(c: Context) = sp(c).getBoolean("restartAlert", false)
+    fun setRestartAlertEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("restartAlert", v).apply()
+    fun simAlertEnabled(c: Context) = sp(c).getBoolean("simAlert", false)
+    fun setSimAlertEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("simAlert", v).apply()
+    fun simHash(c: Context): String = sp(c).getString("simHash", "") ?: ""
+    fun setSimHash(c: Context, v: String) = sp(c).edit().putString("simHash", v).apply()
+    fun bootSentTs(c: Context, key: String): Long = sp(c).getLong(key, 0L)
+    fun setBootSentTs(c: Context, key: String, ts: Long) = sp(c).edit().putLong(key, ts).apply()
 
     fun alarmEnabled(c: Context) = sp(c).getBoolean("alarm", false)
     fun setAlarmEnabled(c: Context, v: Boolean) = sp(c).edit().putBoolean("alarm", v).apply()
@@ -328,6 +428,8 @@ object Prefs {
     fun lastFail(c: Context): Pair<Int, Long>? = sp(c).getLong("lastFailAt", 0).takeIf { it > 0 }?.let { sp(c).getInt("lastFailN", 0) to it }
     fun alarmFails(c: Context) = sp(c).getInt("alarmFails", 0)
     fun setAlarmFails(c: Context, v: Int) = sp(c).edit().putInt("alarmFails", v).apply()
+    fun alarmThreshold(c: Context) = sp(c).getInt("alarmThreshold", 3).coerceIn(1, 5)
+    fun setAlarmThreshold(c: Context, v: Int) = sp(c).edit().putInt("alarmThreshold", v.coerceIn(1, 5)).apply()
 
     fun threshold(c: Context) = sp(c).getInt("threshold", 2)
     fun setThreshold(c: Context, v: Int) = sp(c).edit().putInt("threshold", v).apply()
@@ -404,15 +506,33 @@ object Wipe {
     fun all(c: Context) {
         Entitlement.load(c)
         val installId = Prefs.installId(c)
+        val saf = Prefs.safFolderUri(c)
+        if (saf.isNotBlank()) runCatching {
+            c.contentResolver.releasePersistableUriPermission(
+                Uri.parse(saf),
+                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        }
         File(c.filesDir, "vault.enc").delete()
+        File(c.filesDir, "vault.enc.bak").delete()
         File(c.filesDir, "mail.enc").delete()
+        File(c.filesDir, "mail.enc.bak").delete()
+        File(c.filesDir, "telegram.enc").delete()
+        File(c.filesDir, "telegram.enc.bak").delete()
         File(c.filesDir, "alarm_custom").delete()
         File(c.filesDir, "proof").deleteRecursively()
         File(c.filesDir, "intruders").deleteRecursively()
         c.cacheDir.deleteRecursively()
         Prefs.clear(c)
+        dz.hrez.app.catcher.ExpiryReminder.cancel(c)
+        dz.hrez.app.catcher.FoundNotice.clear(c)
         Prefs.setInstallId(c, installId)
-        Crypto.deleteKey()
-        Entitlement.rewrite(c)  // the same entitlement, encrypted with a fresh key
+        // Keep the existing Keystore key if ent.enc is unreadable or still holds paid time/nonces so a crash cannot strand it.
+        val s = Entitlement.state
+        val hasEntitlement = s.premiumUntil > 0L || s.adFreeUntil > 0L || s.subActive || s.usedNonces.isNotEmpty()
+        if (!Entitlement.unreadable && !hasEntitlement) {
+            Crypto.deleteKey()
+            Entitlement.rewrite(c)
+        }
     }
 }

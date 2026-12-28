@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Reklamsız abonelik</string>
+    <string name="sub_perks">Reklamları kaldırır; arka kamera çekimlerini ve polis PDF\'sine kanıt eklemeyi açar.</string>
+    <string name="sub_yearly_trial">Yıllık %1$s — 7 gün ücretsiz deneme</string>
+    <string name="sub_yearly">Yıllık %1$s</string>
+    <string name="sub_monthly">Aylık %1$s</string>
+    <string name="sub_terms">Yenilemeden en az 24 saat önce Google Play\'de iptal edilmezse otomatik yenilenir.</string>
+    <string name="sub_active_title">Abonelik etkin</string>
+    <string name="sub_active_body">Reklamlar kapalı ve tüm ek özellikler açık. İstediğiniz zaman Google Play\'den yönetin.</string>
+    <string name="sub_manage">Aboneliği yönet</string>
+    <string name="sub_pending">Ödeme Google Play\'de bekliyor. Tamamlandığında özellikler açılacak.</string>
+</resources>

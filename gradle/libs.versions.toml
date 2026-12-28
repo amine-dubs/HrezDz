@@ -22,6 +22,7 @@ coroutines = "1.9.0"
 bouncycastle = "1.79"
 playAds = "23.6.0"
 ump = "3.1.0"
+billing = "9.2.1"
 playIntegrity = "1.4.0"
 coil = "2.7.0"
 junit = "4.13.2"
@@ -74,6 +75,7 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 bouncycastle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 play-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playAds" }
 ump = { module = "com.google.android.ump:user-messaging-platform", version.ref = "ump" }
+billing = { module = "com.android.billingclient:billing", version.ref = "billing" }
 play-integrity = { module = "com.google.android.play:integrity", version.ref = "playIntegrity" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 junit = { module = "junit:junit", version.ref = "junit" }

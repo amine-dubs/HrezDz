@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Abonnement sans pub</string>
+    <string name="sub_perks">Supprime les pubs et débloque les photos caméra arrière ainsi que les preuves photo dans le PDF de police.</string>
+    <string name="sub_yearly_trial">Annuel %1$s — essai gratuit 7 jours</string>
+    <string name="sub_yearly">Annuel %1$s</string>
+    <string name="sub_monthly">Mensuel %1$s</string>
+    <string name="sub_terms">Renouvellement automatique sauf annulation dans Google Play au moins 24 h avant l\'échéance.</string>
+    <string name="sub_active_title">Abonnement actif</string>
+    <string name="sub_active_body">Les pubs sont désactivées et toutes les options abonné sont actives. Gérez ou annulez à tout moment dans Google Play.</string>
+    <string name="sub_manage">Gérer l\'abonnement</string>
+    <string name="sub_pending">Le paiement est en attente dans Google Play. Les options s\'activeront dès sa validation.</string>
+</resources>

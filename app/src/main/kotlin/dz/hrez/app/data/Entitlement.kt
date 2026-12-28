@@ -43,22 +43,31 @@ data class EntState(
     val lastSeen: Long = 0,
     val adProgress: Int = 0,
     val usedNonces: Set<String> = emptySet(),
+    val subActive: Boolean = false,
+    val subVerifiedAt: Long = 0,
 )
 
-enum class RedeemResult { OK, INVALID, OTHER_DEVICE, USED, CLOCK }
+enum class RedeemResult { OK, INVALID, OTHER_DEVICE, USED, CLOCK, ERROR }
 
 /** Pure rules, no Android, so they can be unit-tested. */
 object Rules {
     const val DAY = 24L * 3600 * 1000
     const val WEEK = 7 * DAY
+    const val SUB_TTL = 35 * DAY
     const val ADS_NEEDED = 3
     private const val SKEW = 10L * 60 * 1000
 
     /** The clock moved back past the last time we saw it: someone is trying to stretch a trial. */
     fun clockTampered(s: EntState, now: Long) = now < s.lastSeen - SKEW
 
-    fun isPremium(s: EntState, now: Long) = !clockTampered(s, now) && maxOf(s.premiumUntil, s.adFreeUntil) > now
-    fun isAdFree(s: EntState, now: Long) = !clockTampered(s, now) && s.adFreeUntil > now
+    /** Active Play subscription, capped to [SUB_TTL] since last Play verification so abandoned cancels expire. */
+    fun isSubActive(s: EntState, now: Long) =
+        s.subActive && !clockTampered(s, now) && s.subVerifiedAt > 0L && now >= s.subVerifiedAt - SKEW && (now - s.subVerifiedAt) <= SUB_TTL
+
+    fun isPremium(s: EntState, now: Long) =
+        isSubActive(s, now) || (!clockTampered(s, now) && maxOf(s.premiumUntil, s.adFreeUntil) > now)
+    fun isAdFree(s: EntState, now: Long) =
+        isSubActive(s, now) || (!clockTampered(s, now) && s.adFreeUntil > now)
     fun premiumUntil(s: EntState) = maxOf(s.premiumUntil, s.adFreeUntil)
 
     private fun seen(s: EntState, now: Long) = s.copy(lastSeen = maxOf(s.lastSeen, now))
@@ -80,9 +89,34 @@ object Rules {
     }
 }
 
+/** Pure JSON codec for [Entitlement], kept Android-free for unit tests. */
+object EntitlementCodec {
+    fun encode(s: EntState): String = JSONObject()
+        .put("premiumUntil", s.premiumUntil)
+        .put("adFreeUntil", s.adFreeUntil)
+        .put("lastSeen", s.lastSeen)
+        .put("adProgress", s.adProgress)
+        .put("used", JSONArray(s.usedNonces.toList()))
+        .put("subActive", s.subActive)
+        .put("subVerifiedAt", s.subVerifiedAt)
+        .toString()
+
+    fun decode(json: String): EntState {
+        val o = JSONObject(json)
+        val n = o.optJSONArray("used") ?: JSONArray()
+        return EntState(
+            o.optLong("premiumUntil"), o.optLong("adFreeUntil"), o.optLong("lastSeen"), o.optInt("adProgress"),
+            (0 until n.length()).map { n.getString(it) }.toSet(),
+            o.optBoolean("subActive", false), o.optLong("subVerifiedAt", 0L),
+        )
+    }
+}
+
 /** Entitlement kept only on this phone, encrypted with the Keystore key. No server, no account. */
 object Entitlement {
     var state by mutableStateOf(EntState())
+        private set
+    var unreadable by mutableStateOf(false)
         private set
     private var loaded = false
     private fun file(c: Context) = File(c.filesDir, "ent.enc")
@@ -90,44 +124,81 @@ object Entitlement {
     @Synchronized
     private fun ensure(c: Context) {
         if (loaded) return
-        state = runCatching {
-            val o = JSONObject(String(Crypto.decrypt(file(c).readBytes())))
-            val n = o.optJSONArray("used") ?: JSONArray()
-            EntState(
-                o.optLong("premiumUntil"), o.optLong("adFreeUntil"), o.optLong("lastSeen"), o.optInt("adProgress"),
-                (0 until n.length()).map { n.getString(it) }.toSet(),
-            )
-        }.getOrDefault(EntState())
+        val (decoded, ok) = readGuarded(
+            exists = { hasAtomicFile(file(c)) },
+            read = { EntitlementCodec.decode(String(Crypto.decrypt(readAtomic(file(c))))) },
+            empty = EntState(),
+        )
+        state = decoded
+        unreadable = !ok
         loaded = true
-        refreshSeen(c)
+        if (ok) refreshSeen(c)
     }
 
+    @Synchronized
+    fun retryLoad(c: Context) {
+        if (!unreadable) return
+        loaded = false
+        ensure(c)
+    }
+
+    @Synchronized
     private fun save(c: Context, s: EntState) {
+        if (unreadable) return
         state = s
-        val o = JSONObject().put("premiumUntil", s.premiumUntil).put("adFreeUntil", s.adFreeUntil)
-            .put("lastSeen", s.lastSeen).put("adProgress", s.adProgress).put("used", JSONArray(s.usedNonces.toList()))
-        file(c).writeBytes(Crypto.encrypt(o.toString().toByteArray()))
+        writeAtomic(file(c), Crypto.encrypt(EntitlementCodec.encode(s).toByteArray()))
     }
 
     /** Remembers the latest real time so that turning the clock back can be detected. */
+    @Synchronized
     private fun refreshSeen(c: Context, now: Long = System.currentTimeMillis()) {
+        if (unreadable) return
         val s = state
         if (!Rules.clockTampered(s, now) && now - s.lastSeen > 3600_000) save(c, s.copy(lastSeen = now))
     }
 
-    fun load(c: Context) = ensure(c)
-    fun isPremium(c: Context): Boolean { ensure(c); return Rules.isPremium(state, System.currentTimeMillis()) }
-    fun isAdFree(c: Context): Boolean { ensure(c); return Rules.isAdFree(state, System.currentTimeMillis()) }
-    fun clockTampered(c: Context): Boolean { ensure(c); return Rules.clockTampered(state, System.currentTimeMillis()) }
+    @Synchronized fun load(c: Context) = ensure(c)
+    @Synchronized fun isPremium(c: Context): Boolean { ensure(c); return Rules.isPremium(state, System.currentTimeMillis()) }
+    @Synchronized fun isAdFree(c: Context): Boolean { ensure(c); return Rules.isAdFree(state, System.currentTimeMillis()) }
+    @Synchronized fun clockTampered(c: Context): Boolean { ensure(c); return Rules.clockTampered(state, System.currentTimeMillis()) }
 
-    fun onAdWatched(c: Context) { ensure(c); save(c, Rules.onAdWatched(state, System.currentTimeMillis())) }
+    @Synchronized
+    fun onAdWatched(c: Context) {
+        ensure(c)
+        if (unreadable) return
+        save(c, Rules.onAdWatched(state, System.currentTimeMillis()))
+        dz.hrez.app.catcher.ExpiryReminder.sync(c)
+    }
 
+    @Synchronized
     fun redeem(c: Context, code: String): RedeemResult {
         ensure(c)
+        if (unreadable) return RedeemResult.ERROR
         val (s, r) = Rules.redeem(state, ActivationCode.verify(code), Prefs.installId(c), System.currentTimeMillis())
-        if (r == RedeemResult.OK) save(c, s)
+        if (r == RedeemResult.OK) {
+            save(c, s)
+            dz.hrez.app.catcher.ExpiryReminder.sync(c)
+        }
         return r
     }
 
-    fun rewrite(c: Context) { ensure(c); save(c, state) }
+    /** Updates Play subscription state. Returns true only when an active subscription just lapsed. */
+    @Synchronized
+    fun setSubscription(c: Context, active: Boolean, now: Long = System.currentTimeMillis()): Boolean {
+        ensure(c)
+        if (unreadable) return false
+        val wasActive = state.subActive
+        if (active) {
+            save(c, state.copy(subActive = true, subVerifiedAt = now, lastSeen = maxOf(state.lastSeen, now)))
+            dz.hrez.app.catcher.ExpiryReminder.sync(c, now)
+            return false
+        }
+        if (wasActive || state.subVerifiedAt != 0L) {
+            save(c, state.copy(subActive = false, subVerifiedAt = 0L))
+            dz.hrez.app.catcher.ExpiryReminder.sync(c, now)
+        }
+        return wasActive
+    }
+
+    @Synchronized fun rewrite(c: Context) { ensure(c); if (unreadable) return; save(c, state) }
 }

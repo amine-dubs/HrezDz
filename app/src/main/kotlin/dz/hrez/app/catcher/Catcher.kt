@@ -33,14 +33,30 @@ import dz.hrez.app.data.Locales
 import dz.hrez.app.data.Prefs
 
 /** One number per notification. A shared number makes one replace the other, and the end of a service then removes both. */
-object NoticeId { const val CAPTURE = 1; const val ALARM = 2; const val PHOTO = 3 }
+object NoticeId { const val CAPTURE = 1; const val ALARM = 2; const val PHOTO = 3; const val EXPIRY = 4; const val FOUND = 5 }
 
 /**
  * Android calls this only when an unlock attempt fails. Nothing runs in between,
  * so there is no battery cost while the phone is just sitting in a pocket.
  */
+/** Pure rules for capturing a photo when the phone is unlocked shortly after a failed attempt. */
+internal object BreakInRule {
+    const val WINDOW_MS = 10 * 60 * 1000L
+    fun shouldCapture(dueAt: Long, now: Long, breakInOn: Boolean, captureOn: Boolean, premium: Boolean): Boolean =
+        breakInOn && captureOn && premium && dueAt > 0L && now >= dueAt && (now - dueAt) <= WINDOW_MS
+}
+
 class AdminReceiver : DeviceAdminReceiver() {
-    private companion object { const val ATTEMPT_WINDOW_MS = 10 * 60 * 1000L }
+    private companion object { const val ATTEMPT_WINDOW_MS = BreakInRule.WINDOW_MS }
+
+    private fun startCapture(context: Context) {
+        try {
+            ContextCompat.startForegroundService(context, Intent(context, CaptureService::class.java).putExtra(CaptureService.REAL, true))
+        } catch (e: Exception) {
+            // Android refused to start the camera service from the background; the Catch screen shows why.
+            Prefs.setResult(context, false, e.javaClass.simpleName)
+        }
+    }
 
     override fun onPasswordFailed(context: Context, intent: Intent, user: UserHandle) {
         // Fingerprint and face unlocks never reset the counter, so attempts only add up when they are close in time.
@@ -49,9 +65,9 @@ class AdminReceiver : DeviceAdminReceiver() {
         val wrong = (if (stale) 0 else Prefs.alarmFails(context)) + 1
         Prefs.setLastFail(context, wrong)  // shown on the Catch tab, so a silent alarm can be diagnosed
         Prefs.alarmLog(context, "wrong code #$wrong")
-        // The alarm is Premium: from the 3rd wrong attempt in a row it shouts "thief" until the phone is unlocked.
+        // The alarm is Premium: from the chosen wrong attempt count it shouts "thief" until the phone is unlocked.
         Prefs.setAlarmFails(context, wrong)
-        if (wrong >= 3) {
+        if (wrong >= Prefs.alarmThreshold(context)) {
             if (!dz.hrez.app.data.Entitlement.isPremium(context)) Prefs.alarmLog(context, "alarm needs Premium")
             else if (!Prefs.alarmEnabled(context)) Prefs.alarmLog(context, "alarm switch is off")
             // A wrong code typed on an unlocked phone (a "confirm your PIN" screen, Hrez's own lock prompt) is the
@@ -69,21 +85,30 @@ class AdminReceiver : DeviceAdminReceiver() {
         val n = (if (stale) 0 else Prefs.fails(context)) + 1
         if (n < Prefs.threshold(context)) {
             Prefs.setFails(context, n)
+            Prefs.setBreakInDueAt(context, now)  // photo did not trigger yet; catch a lucky guess on unlock
             return
         }
         Prefs.setFails(context, 0)
-        try {
-            ContextCompat.startForegroundService(context, Intent(context, CaptureService::class.java).putExtra(CaptureService.REAL, true))
-        } catch (e: Exception) {
-            // Android refused to start the camera service from the background; the Catch screen shows why.
-            Prefs.setResult(context, false, e.javaClass.simpleName)
-        }
+        Prefs.setBreakInDueAt(context, 0L)  // photo is already running for this attempt; skip duplicate break-in shot
+        startCapture(context)
     }
 
     override fun onPasswordSucceeded(context: Context, intent: Intent, user: UserHandle) {
+        val now = System.currentTimeMillis()
+        val dueAt = Prefs.breakInDueAt(context)
+        Prefs.setBreakInDueAt(context, 0L)
         Prefs.setFails(context, 0)
         Prefs.setAlarmFails(context, 0)
         AlarmService.stop(context)
+        if (BreakInRule.shouldCapture(
+                dueAt = dueAt, now = now,
+                breakInOn = Prefs.breakInEnabled(context),
+                captureOn = Prefs.captureEnabled(context),
+                premium = dz.hrez.app.data.Entitlement.isPremium(context),
+            )
+        ) {
+            startCapture(context)
+        }
     }
 }
 
@@ -100,6 +125,9 @@ class CaptureService : LifecycleService() {
     private var busy = false
     private var done = false
     private var real = false
+    private var takeBack = false
+    private var frontShot: Triple<ByteArray, Int, Long>? = null
+    private var backShot: Triple<ByteArray, Int, Long>? = null
     private val fixes = mutableListOf<Location>()
     private val fixRequests = mutableListOf<android.os.CancellationSignal>()
     private var startedAt = 0L
@@ -109,16 +137,20 @@ class CaptureService : LifecycleService() {
         if (busy) return START_NOT_STICKY
         busy = true
         real = intent?.getBooleanExtra(REAL, false) == true
+        takeBack = Prefs.backCameraEnabled(this) && dz.hrez.app.data.Entitlement.isAdFree(this)
+        frontShot = null
+        backShot = null
         startedAt = System.currentTimeMillis()
         val text = Locales.wrap(this)
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel("capture", text.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_LOW),
         )
+        val discreet = Prefs.discreetMode(this)
         val notification: Notification = NotificationCompat.Builder(this, "capture")
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
-            .setContentTitle(text.getString(R.string.notif_title))
-            .setContentText(text.getString(R.string.notif_text))
+            .setSmallIcon(if (discreet) android.R.drawable.ic_menu_manage else android.R.drawable.ic_menu_camera)
+            .setContentTitle(text.getString(if (discreet) R.string.notif_discreet_title else R.string.notif_title))
+            .setContentText(text.getString(if (discreet) R.string.notif_discreet_text else R.string.notif_text))
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)
             .build()
@@ -131,9 +163,11 @@ class CaptureService : LifecycleService() {
             return START_NOT_STICKY
         }
         addOverlay()
-        handler.postDelayed({ finish(false, "timeout") }, 20_000)
+        handler.postDelayed({
+            if (frontShot != null) saveShots() else finish(false, "timeout")
+        }, if (takeBack) 25_000L else 20_000L)
         askFreshLocation()
-        capture()
+        captureLens(CameraSelector.DEFAULT_FRONT_CAMERA, isBack = false)
         return START_NOT_STICKY
     }
 
@@ -156,14 +190,15 @@ class CaptureService : LifecycleService() {
         }
     }
 
-    private fun capture() {
+    private fun captureLens(selector: CameraSelector, isBack: Boolean) {
         val future = ProcessCameraProvider.getInstance(this)
         future.addListener({
+            if (done) return@addListener
             try {
                 val p = future.get().also { provider = it }
                 val ic = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
                 p.unbindAll()
-                p.bindToLifecycle(this, CameraSelector.DEFAULT_FRONT_CAMERA, ic)
+                p.bindToLifecycle(this, selector, ic)
                 // Short pause so the sensor can settle exposure before the shot.
                 handler.postDelayed({
                     if (done) return@postDelayed
@@ -171,21 +206,32 @@ class CaptureService : LifecycleService() {
                         ContextCompat.getMainExecutor(this),
                         object : ImageCapture.OnImageCapturedCallback() {
                             override fun onCaptureSuccess(image: ImageProxy) {
+                                if (done) { image.close(); return }
                                 val buf = image.planes[0].buffer
                                 val bytes = ByteArray(buf.remaining()).also { buf.get(it) }
                                 val rotation = image.imageInfo.rotationDegrees
                                 image.close()
-                                save(bytes, rotation)
+                                val ts = System.currentTimeMillis()
+                                if (isBack) {
+                                    backShot = Triple(bytes, rotation, ts)
+                                    saveShots()
+                                } else {
+                                    frontShot = Triple(bytes, rotation, ts)
+                                    // Brief pause lets OEM camera HALs release the front lens cleanly before binding the rear one.
+                                    if (takeBack) handler.postDelayed({ if (!done) captureLens(CameraSelector.DEFAULT_BACK_CAMERA, isBack = true) }, 250)
+                                    else saveShots()
+                                }
                             }
 
                             override fun onError(exception: ImageCaptureException) {
-                                finish(false, "camera_${exception.imageCaptureError}")
+                                // A back-camera failure must not drop the front selfie we already captured.
+                                if (isBack) saveShots() else finish(false, "camera_${exception.imageCaptureError}")
                             }
                         },
                     )
                 }, 700)
             } catch (e: Exception) {
-                finish(false, e.javaClass.simpleName)
+                if (isBack) saveShots() else finish(false, e.javaClass.simpleName)
             }
         }, ContextCompat.getMainExecutor(this))
     }
@@ -221,19 +267,30 @@ class CaptureService : LifecycleService() {
         return recent.minByOrNull { if (it.hasAccuracy()) it.accuracy else Float.MAX_VALUE } ?: all.maxByOrNull { it.time }
     }
 
-    /** Waits for a precise fix (at most FIX_WAIT_MS from the start), then saves the photo with the best position. */
-    private fun save(bytes: ByteArray, rotation: Int) {
+    /** Waits for a precise fix (at most FIX_WAIT_MS from the start), then saves captured photo(s) with the best position. */
+    private fun saveShots() {
+        if (done) return
+        val front = frontShot ?: run { finish(false, "no_photo"); return }
         val precise = fixes.any { it.hasAccuracy() && it.accuracy <= 50f }
-        if (!precise && hasLocation() && System.currentTimeMillis() - startedAt < FIX_WAIT_MS && !done) {
-            handler.postDelayed({ if (!done) save(bytes, rotation) }, 500)
+        if (!precise && hasLocation() && System.currentTimeMillis() - startedAt < FIX_WAIT_MS) {
+            handler.postDelayed({ if (!done) saveShots() }, 500)
             return
         }
         try {
             val loc = bestLocation()
-            val ts = System.currentTimeMillis()
-            IntruderStore(this).save(ts, bytes, rotation, loc?.latitude, loc?.longitude)
-            AlertWorker.enqueue(this, ts)  // emails it as soon as the phone has internet
-            if (real) notifyOwner(ts)
+            val store = IntruderStore(this)
+            val frontTs = front.third
+            store.save(frontTs, front.first, front.second, loc?.latitude, loc?.longitude, lens = "front")
+            dz.hrez.app.data.SafExport.enqueue(this, frontTs)
+            AlertWorker.enqueue(this, frontTs)  // emails / Telegrams it as soon as the phone has internet
+            // Note: until send-alert accepts multiple attachments, the optional paid back-camera shot sends a second email.
+            backShot?.let { back ->
+                val backTs = maxOf(back.third, frontTs + 1L)
+                store.save(backTs, back.first, back.second, loc?.latitude, loc?.longitude, lens = "back")
+                dz.hrez.app.data.SafExport.enqueue(this, backTs)
+                AlertWorker.enqueue(this, backTs)
+            }
+            if (real && !Prefs.discreetMode(this)) notifyOwner(frontTs)
             finish(true, "")
         } catch (e: Exception) {
             finish(false, e.javaClass.simpleName)

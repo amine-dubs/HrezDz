@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">اشتراك بدون إعلانات</string>
+    <string name="sub_perks">يزيل الإعلانات ويفتح صور الكاميرا الخلفية وإرفاق الصور في تقرير الشرطة PDF.</string>
+    <string name="sub_yearly_trial">السنوي %1$s — تجربة مجانية 7 أيام</string>
+    <string name="sub_yearly">السنوي %1$s</string>
+    <string name="sub_monthly">الشهري %1$s</string>
+    <string name="sub_terms">يتجدد تلقائياً ما لم يُلغَ في Google Play قبل 24 ساعة على الأقل من موعد التجديد.</string>
+    <string name="sub_active_title">الاشتراك فعّال</string>
+    <string name="sub_active_body">الإعلانات متوقفة وجميع مزايا المشتركين مفتوحة. يمكنك الإدارة أو الإلغاء في أي وقت عبر Google Play.</string>
+    <string name="sub_manage">إدارة الاشتراك</string>
+    <string name="sub_pending">الدفع قيد الانتظار في Google Play. ستُفتح المزايا فور اكتماله.</string>
+</resources>

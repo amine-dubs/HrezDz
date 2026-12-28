@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Werbefreies Abo</string>
+    <string name="sub_perks">Entfernt Werbung und schaltet Rückkamera-Fotos sowie Beweisfotos im Polizei-PDF frei.</string>
+    <string name="sub_yearly_trial">Jährlich %1$s — 7 Tage kostenlos</string>
+    <string name="sub_yearly">Jährlich %1$s</string>
+    <string name="sub_monthly">Monatlich %1$s</string>
+    <string name="sub_terms">Verlängert sich automatisch, sofern nicht mindestens 24 Stunden vorher in Google Play gekündigt wird.</string>
+    <string name="sub_active_title">Abo aktiv</string>
+    <string name="sub_active_body">Werbung ist aus und alle Extras sind freigeschaltet. Jederzeit in Google Play verwalten oder kündigen.</string>
+    <string name="sub_manage">Abo verwalten</string>
+    <string name="sub_pending">Die Zahlung ist bei Google Play ausstehend. Funktionen werden nach Abschluss freigeschaltet.</string>
+</resources>

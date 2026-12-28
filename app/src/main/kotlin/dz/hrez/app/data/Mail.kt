@@ -16,15 +16,19 @@ object AlertStore {
     private fun file(c: Context) = File(c.filesDir, "mail.enc")
 
     fun load(c: Context): VerifiedEmail? = runCatching {
-        val o = JSONObject(String(Crypto.decrypt(file(c).readBytes())))
+        if (!hasAtomicFile(file(c))) return null
+        val o = JSONObject(String(Crypto.decrypt(readAtomic(file(c)))))
         VerifiedEmail(o.getString("email"), o.getString("token"))
     }.getOrNull()
 
     fun save(c: Context, v: VerifiedEmail) {
-        file(c).writeBytes(Crypto.encrypt(JSONObject().put("email", v.email).put("token", v.token).toString().toByteArray()))
+        writeAtomic(file(c), Crypto.encrypt(JSONObject().put("email", v.email).put("token", v.token).toString().toByteArray()))
     }
 
-    fun clear(c: Context) { file(c).delete() }
+    fun clear(c: Context) {
+        file(c).delete()
+        File(c.filesDir, "mail.enc.bak").delete()
+    }
 }
 
 class RelayException(val status: Int, message: String) : IOException(message) {
@@ -70,9 +74,20 @@ object Relay {
         if (e.status == 403) null else throw e
     }
 
-    fun sendAlert(v: VerifiedEmail, installId: String, lang: String, ts: Long, lat: Double?, lng: Double?, jpeg: ByteArray?, test: Boolean = false) {
+    fun sendAlert(
+        v: VerifiedEmail,
+        installId: String,
+        lang: String,
+        ts: Long,
+        lat: Double?,
+        lng: Double?,
+        jpeg: ByteArray?,
+        test: Boolean = false,
+        kind: String? = null,
+    ) {
         val o = JSONObject().put("email", v.email).put("install_id", installId).put("token", v.token)
             .put("lang", lang).put("ts", ts / 1000).put("test", test)
+        if (kind != null) o.put("kind", kind)
         if (lat != null && lng != null) o.put("lat", lat).put("lng", lng)
         if (jpeg != null) o.put("photo_b64", Base64.encodeToString(jpeg, Base64.NO_WRAP))
         post("send-alert", o)

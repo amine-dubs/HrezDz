@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Subscription na walang ad</string>
+    <string name="sub_perks">Inaalis ang mga ad at binubuksan ang back-camera shots at ebidensiya sa police PDF.</string>
+    <string name="sub_yearly_trial">Taunan %1$s — 7-araw na libreng trial</string>
+    <string name="sub_yearly">Taunan %1$s</string>
+    <string name="sub_monthly">Buwanan %1$s</string>
+    <string name="sub_terms">Awtomatikong magre-renew maliban kung kanselahin sa Google Play nang hindi bababa sa 24 oras bago ito.</string>
+    <string name="sub_active_title">Aktibo ang subscription</string>
+    <string name="sub_active_body">Walang ad at bukas ang lahat ng extra. Pamahalaan o kanselahin anumang oras sa Google Play.</string>
+    <string name="sub_manage">Pamahalaan ang subscription</string>
+    <string name="sub_pending">Nakabinbin ang bayad sa Google Play. Magbubukas ang mga feature pagkatapos nito.</string>
+</resources>

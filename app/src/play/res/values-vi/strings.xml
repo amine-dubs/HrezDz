@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Gói không quảng cáo</string>
+    <string name="sub_perks">Xóa quảng cáo và mở chụp camera sau cùng ảnh bằng chứng trong PDF cảnh sát.</string>
+    <string name="sub_yearly_trial">Hàng năm %1$s — dùng thử 7 ngày</string>
+    <string name="sub_yearly">Hàng năm %1$s</string>
+    <string name="sub_monthly">Hàng tháng %1$s</string>
+    <string name="sub_terms">Tự động gia hạn trừ khi hủy trên Google Play ít nhất 24 giờ trước khi gia hạn.</string>
+    <string name="sub_active_title">Gói đang hoạt động</string>
+    <string name="sub_active_body">Đã tắt quảng cáo và mở mọi tính năng thêm. Quản lý hoặc hủy bất cứ lúc nào trên Google Play.</string>
+    <string name="sub_manage">Quản lý gói đăng ký</string>
+    <string name="sub_pending">Thanh toán đang chờ xử lý trên Google Play. Tính năng sẽ mở ngay khi hoàn tất.</string>
+</resources>

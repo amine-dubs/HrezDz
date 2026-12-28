@@ -97,6 +97,7 @@ fun CatchTab() {
 
     // Everything below re-reads on resume (after the user comes back from a Settings screen).
     val premium = remember(tick, rev, Entitlement.state) { Entitlement.isPremium(ctx) }
+    val adFree = remember(tick, rev, Entitlement.state) { Entitlement.isAdFree(ctx) }
     val adminOn = remember(tick, rev) { dpm.isAdminActive(admin) }
     val cameraOn = remember(tick, rev) { ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED }
     val locationOn = remember(tick, rev) { ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED }
@@ -113,6 +114,8 @@ fun CatchTab() {
     val autostartOn = autostartRead ?: if (autostartScreen) autostartSaid else null
     val batteryOn = remember(tick, rev) { ctx.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName) }
     var enabled by remember(tick) { mutableStateOf(Prefs.captureEnabled(ctx)) }
+    var breakIn by remember(tick) { mutableStateOf(Prefs.breakInEnabled(ctx)) }
+    var backCam by remember(tick) { mutableStateOf(Prefs.backCameraEnabled(ctx)) }
     var threshold by remember(tick) { mutableIntStateOf(Prefs.threshold(ctx)) }
     var showDisclosure by remember { mutableStateOf(false) }
     val photos = remember(tick, rev) { IntruderStore(ctx).list() }
@@ -141,20 +144,28 @@ fun CatchTab() {
     val reqAdmin = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { rev++ }
 
     // Weakening the protection needs the phone's screen lock. Turning things on does not.
-    val stopCapture = rememberLockGate { Prefs.setCaptureEnabled(ctx, false); enabled = false }
+    val stopCapture = rememberLockGate { Prefs.setCaptureEnabled(ctx, false); Prefs.setBreakInDueAt(ctx, 0L); enabled = false; dz.hrez.app.catcher.ExpiryReminder.sync(ctx) }
+    val stopBreakIn = rememberLockGate { Prefs.setBreakInEnabled(ctx, false); Prefs.setBreakInDueAt(ctx, 0L); breakIn = false }
+    val stopBackCam = rememberLockGate { Prefs.setBackCameraEnabled(ctx, false); backCam = false }
     // Android removes the admin a moment later and throws if it is already gone, so refresh until the row shows it.
     var adminRemoved by remember { mutableIntStateOf(0) }
     LaunchedEffect(adminRemoved) { if (adminRemoved > 0) repeat(6) { kotlinx.coroutines.delay(500); rev++ } }
     val removeAdmin = rememberLockGate {
         runCatching { dpm.removeActiveAdmin(admin) }
-        Prefs.setCaptureEnabled(ctx, false); rev++; adminRemoved++
+        Prefs.setCaptureEnabled(ctx, false); dz.hrez.app.catcher.ExpiryReminder.sync(ctx); rev++; adminRemoved++
     }
     // Saved, so the right photo is still deleted if the screen is recreated behind the lock.
     var photoToDelete by rememberSaveable { mutableLongStateOf(0L) }
+    var confirmDeleteAll by rememberSaveable { mutableStateOf(false) }
     val deletePhoto = rememberLockGate {
         val store = IntruderStore(ctx)
         store.list().firstOrNull { it.ts == photoToDelete }?.let(store::delete)
         viewing = null; rev++
+    }
+    val deleteAllPhotos = rememberLockGate {
+        IntruderStore(ctx).deleteAll()
+        viewing = null; rev++
+        android.widget.Toast.makeText(ctx, R.string.gallery_deleted_all, android.widget.Toast.LENGTH_SHORT).show()
     }
     // The whole sound list is behind the lock: choosing a silent file would mute the alarm.
     val openSounds = rememberLockGate { showSounds = true }
@@ -172,6 +183,7 @@ fun CatchTab() {
                         if (!on) { stopCapture(); return@Switch }
                         if (!(adminOn && cameraOn && premium)) return@Switch  // premium and the setup list come first
                         Prefs.setCaptureEnabled(ctx, true); enabled = true; Prefs.resetAttempts(ctx)
+                        dz.hrez.app.catcher.ExpiryReminder.sync(ctx)
                     },
                 )
             }
@@ -181,11 +193,66 @@ fun CatchTab() {
                     FilterChip(selected = threshold == n, onClick = { Prefs.setThreshold(ctx, n); threshold = n }, label = { Text(stringResource(R.string.attempts_fmt, n)) })
                 }
             }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val canBreakIn = enabled && adminOn && cameraOn && premium
+                Text(
+                    stringResource(R.string.catch_breakin), Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
+                    color = if (canBreakIn) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Switch(
+                    checked = breakIn && enabled && adminOn && cameraOn && premium,
+                    onCheckedChange = { on ->
+                        if (!on) { stopBreakIn(); return@Switch }
+                        if (!premium) {
+                            android.widget.Toast.makeText(ctx, R.string.alarm_locked, android.widget.Toast.LENGTH_LONG).show()
+                            return@Switch
+                        }
+                        if (!(enabled && adminOn && cameraOn)) {
+                            android.widget.Toast.makeText(ctx, R.string.catch_needs_capture, android.widget.Toast.LENGTH_LONG).show()
+                            return@Switch
+                        }
+                        Prefs.setBreakInEnabled(ctx, true); breakIn = true
+                    },
+                )
+            }
+            Muted(stringResource(R.string.catch_breakin_note))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val canBackCam = enabled && adminOn && cameraOn && adFree
+                Text(
+                    stringResource(R.string.catch_back_cam), Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
+                    color = if (canBackCam) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Switch(
+                    checked = backCam && enabled && adminOn && cameraOn && adFree,
+                    onCheckedChange = { on ->
+                        if (!on) { stopBackCam(); return@Switch }
+                        if (!adFree) {
+                            android.widget.Toast.makeText(ctx, R.string.catch_back_cam_paid, android.widget.Toast.LENGTH_LONG).show()
+                            return@Switch
+                        }
+                        if (!(enabled && adminOn && cameraOn)) {
+                            android.widget.Toast.makeText(ctx, R.string.catch_needs_capture, android.widget.Toast.LENGTH_LONG).show()
+                            return@Switch
+                        }
+                        Prefs.setBackCameraEnabled(ctx, true); backCam = true
+                    },
+                )
+            }
+            Muted(stringResource(if (adFree) R.string.catch_back_cam_note else R.string.catch_back_cam_paid))
         }
 
         HrezCard {
             var alarmOn by remember { mutableStateOf(Prefs.alarmEnabled(ctx)) }
-            val stopAlarm = rememberLockGate { Prefs.setAlarmEnabled(ctx, false); alarmOn = false }
+            var alarmThreshold by remember(tick) { mutableIntStateOf(Prefs.alarmThreshold(ctx)) }
+            var pendingAlarmThreshold by rememberSaveable { mutableIntStateOf(0) }
+            val stopAlarm = rememberLockGate { Prefs.setAlarmEnabled(ctx, false); alarmOn = false; dz.hrez.app.catcher.ExpiryReminder.sync(ctx) }
+            val raiseAlarmThreshold = rememberLockGate {
+                val next = pendingAlarmThreshold
+                if (next in 1..5) { Prefs.setAlarmThreshold(ctx, next); alarmThreshold = next }
+                pendingAlarmThreshold = 0
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.alarm_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 HelpButton(HelpTopic.ALARM)
@@ -200,10 +267,24 @@ fun CatchTab() {
                         return@Switch
                     }
                     Prefs.setAlarmEnabled(ctx, true); alarmOn = true; Prefs.resetAttempts(ctx)
+                    dz.hrez.app.catcher.ExpiryReminder.sync(ctx)
                 })
             }
             if (!premium) Muted(stringResource(R.string.alarm_locked))
             else if (!adminOn) Muted(stringResource(R.string.alarm_needs))
+            Muted(stringResource(R.string.alarm_threshold))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                (1..5).forEach { n ->
+                    FilterChip(
+                        selected = alarmThreshold == n,
+                        onClick = {
+                            if (n > alarmThreshold) { pendingAlarmThreshold = n; raiseAlarmThreshold() }
+                            else { Prefs.setAlarmThreshold(ctx, n); alarmThreshold = n }
+                        },
+                        label = { Text(stringResource(R.string.attempts_fmt, n)) },
+                    )
+                }
+            }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Muted(stringResource(R.string.alarm_current))
                 val now = AlarmSounds.find(sound)
@@ -328,9 +409,17 @@ fun CatchTab() {
             }
         }
 
-        EmailCard(tick, rev)
+        AlertsSection(tick, rev) { EmailCard(tick, rev) }
+        ProtectionExtrasCard(tick)
 
-        Text(stringResource(R.string.gallery_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.gallery_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            if (photos.isNotEmpty()) {
+                TextButton(onClick = { confirmDeleteAll = true }) {
+                    Text(stringResource(R.string.gallery_delete_all), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
         if (photos.isEmpty()) Muted(stringResource(R.string.gallery_empty))
         photos.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -341,6 +430,21 @@ fun CatchTab() {
     }
 
     if (showSounds) AlarmSoundDialog(sound, onPick = { Prefs.setAlarmSound(ctx, it); sound = it }, onPickFile = { pickFile.launch("audio/*") }, onClose = { showSounds = false })
+
+    if (confirmDeleteAll) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteAll = false },
+            text = { Text(stringResource(R.string.gallery_delete_all_confirm)) },
+            confirmButton = {
+                TextButton(onClick = { confirmDeleteAll = false; deleteAllPhotos() }) {
+                    Text(stringResource(R.string.del), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDeleteAll = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
 
     if (showDisclosure) {
         AlertDialog(

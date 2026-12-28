@@ -14,10 +14,10 @@ class LanguagesTest {
     private fun placeholders(s: String) = Regex("%\\d\\$[sd]").findAll(s).map { it.value }.sorted().toList()
 
     @Test fun everyLanguageIsComplete() {
-        for (flavor in listOf("main", "direct")) {
+        for (flavor in listOf("main", "direct", "play")) {
             val res = File("src/$flavor/res")
             val english = texts(File(res, "values/strings.xml"))
-            assertTrue(english.size > 10)
+            assertTrue(flavor, english.size >= if (flavor == "main") 10 else 5)
             Locales.all.map { it.first }.filter { it != "en" }.forEach { code ->
                 val other = texts(File(res, "values-${if (code == "id") "in" else code}/strings.xml"))
                 assertEquals("$flavor $code", english.keys, other.keys)

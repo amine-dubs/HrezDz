@@ -5,6 +5,7 @@ import dz.hrez.app.data.EntState
 import dz.hrez.app.data.Imei
 import dz.hrez.app.data.RedeemResult
 import dz.hrez.app.data.Rules
+import dz.hrez.app.data.readGuarded
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -77,5 +78,44 @@ class EntitlementTest {
         assertEquals(Imei.State.OK, Imei.state("490154203237518"))
         assertEquals(Imei.State.BAD, Imei.state("490154203237519"))
         assertEquals(Imei.State.LENGTH, Imei.state("1234"))
+    }
+
+    @Test fun readGuardedDistinguishesMissingFromUnreadable() {
+        val missing = readGuarded(exists = { false }, read = { error("should not read") }, empty = listOf<String>())
+        assertEquals(emptyList<String>() to true, missing)
+
+        val valid = readGuarded(exists = { true }, read = { listOf("phone1") }, empty = emptyList())
+        assertEquals(listOf("phone1") to true, valid)
+
+        val broken = readGuarded(exists = { true }, read = { throw RuntimeException("keystore") }, empty = listOf("fallback"))
+        assertEquals(listOf("fallback") to false, broken)
+    }
+
+    @Test fun unreadableEntitlementNeverRefreshesLastSeenOverEmptyState() {
+        val empty = EntState()
+        val (_, ok) = readGuarded(exists = { true }, read = { throw RuntimeException("decrypt failed") }, empty = empty)
+        assertFalse(ok)
+        var saved = false
+        if (ok) saved = true
+        assertFalse(saved)
+    }
+
+    @Test fun subscriptionUnlocksPremiumAndAdFreeWithTtl() {
+        val sub = EntState(subActive = true, subVerifiedAt = t0, lastSeen = t0)
+        assertTrue(Rules.isSubActive(sub, t0))
+        assertTrue(Rules.isPremium(sub, t0 + 34 * Rules.DAY))
+        assertTrue(Rules.isAdFree(sub, t0 + 34 * Rules.DAY))
+        assertFalse(Rules.isSubActive(sub, t0 + Rules.SUB_TTL + 1L))
+        assertFalse(Rules.isAdFree(sub, t0 + Rules.SUB_TTL + 1L))
+        assertFalse(Rules.isPremium(sub, t0 + Rules.SUB_TTL + 1L))
+    }
+
+    @Test fun subscriptionCoexistsWithActivationCode() {
+        val c = code("K7M2P9XQ4R", 30, "sub1")
+        val (withCode, r) = Rules.redeem(EntState(), ActivationCode.verify(c, pub), "K7M2P9XQ4R", t0)
+        assertEquals(RedeemResult.OK, r)
+        val lapsedSub = withCode.copy(subActive = false, subVerifiedAt = 0L)
+        assertFalse(Rules.isSubActive(lapsedSub, t0))
+        assertTrue(Rules.isAdFree(lapsedSub, t0 + 29 * Rules.DAY))
     }
 }

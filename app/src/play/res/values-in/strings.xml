@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Langganan bebas iklan</string>
+    <string name="sub_perks">Menghapus iklan dan membuka foto kamera belakang serta bukti di PDF polisi.</string>
+    <string name="sub_yearly_trial">Tahunan %1$s — uji coba gratis 7 hari</string>
+    <string name="sub_yearly">Tahunan %1$s</string>
+    <string name="sub_monthly">Bulanan %1$s</string>
+    <string name="sub_terms">Diperpanjang otomatis kecuali dibatalkan di Google Play minimal 24 jam sebelumnya.</string>
+    <string name="sub_active_title">Langganan aktif</string>
+    <string name="sub_active_body">Iklan nonaktif dan semua fitur tambahan aktif. Kelola atau batalkan kapan saja di Google Play.</string>
+    <string name="sub_manage">Kelola langganan</string>
+    <string name="sub_pending">Pembayaran sedang menunggu di Google Play. Fitur akan terbuka begitu selesai.</string>
+</resources>

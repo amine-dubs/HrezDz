@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">広告なしプラン</string>
+    <string name="sub_perks">広告を非表示にし、背面カメラ撮影と警察提出用 PDF への証拠添付を解放します。</string>
+    <string name="sub_yearly_trial">年額 %1$s — 7日間無料トライアル</string>
+    <string name="sub_yearly">年額 %1$s</string>
+    <string name="sub_monthly">月額 %1$s</string>
+    <string name="sub_terms">更新の 24 時間前までに Google Play で解約しない限り自動更新されます。</string>
+    <string name="sub_active_title">サブスクリプション有効</string>
+    <string name="sub_active_body">広告は非表示で、すべての追加機能が有効です。Google Play でいつでも管理・解約できます。</string>
+    <string name="sub_manage">サブスクリプションを管理</string>
+    <string name="sub_pending">Google Play でのお支払いが保留中です。完了すると機能が解放されます。</string>
+</resources>

@@ -43,6 +43,32 @@ const T: Record<string, { subject: string; test: string; intro: string; when: st
   sw: { subject: "Hrez: mtu ameweka msimbo usio sahihi kwenye simu yako", test: "Arifa ya jaribio ya Hrez: barua pepe yako imewekwa sawasawa.", intro: "Mtu ameshindwa kufungua simu yako. Picha imeambatishwa ikiwa ipo.", when: "Saa (UTC)", where: "Mahali pa mwisho panapojulikana", none: "Mahali hapapatikani" },
 };
 
+const EXTRA_INTRO: Record<string, { restart: string; sim: string }> = {
+  en: { restart: "Your phone was restarted.", sim: "The SIM card in your phone was changed or removed." },
+  fr: { restart: "Votre téléphone a redémarré.", sim: "La carte SIM de votre téléphone a été changée ou retirée." },
+  ar: { restart: "تمت إعادة تشغيل هاتفك.", sim: "تم تغيير أو إزالة شريحة SIM من هاتفك." },
+  es: { restart: "Tu teléfono se reinició.", sim: "La tarjeta SIM de tu teléfono fue cambiada o retirada." },
+  pt: { restart: "Seu celular foi reiniciado.", sim: "O chip SIM do seu celular foi trocado ou removido." },
+  de: { restart: "Dein Handy wurde neu gestartet.", sim: "Die SIM-Karte in deinem Handy wurde geändert oder entfernt." },
+  it: { restart: "Il tuo telefono è stato riavviato.", sim: "La scheda SIM nel tuo telefono è stata cambiata o rimossa." },
+  tr: { restart: "Telefonunuz yeniden başlatıldı.", sim: "Telefonunuzdaki SIM kart değiştirildi veya çıkarıldı." },
+  ur: { restart: "آپ کا فون دوبارہ شروع ہوا۔", sim: "آپ کے فون کی سم تبدیل یا نکال دی گئی۔" },
+  hi: { restart: "आपका फ़ोन रीस्टार्ट हुआ।", sim: "आपके फ़ोन का SIM कार्ड बदला या हटाया गया।" },
+  bn: { restart: "আপনার ফোন রিস্টার্ট হয়েছে।", sim: "আপনার ফোনের SIM কার্ড বদলানো বা খোলা হয়েছে।" },
+  fil: { restart: "Nag-restart ang telepono mo.", sim: "Pinalitan o inalis ang SIM card sa telepono mo." },
+  id: { restart: "Ponsel Anda telah dimulai ulang.", sim: "Kartu SIM di ponsel Anda diganti atau dilepas." },
+  zh: { restart: "您的手机已重启。", sim: "您手机中的 SIM 卡已被更换或拔出。" },
+  ru: { restart: "Ваш телефон был перезагружен.", sim: "SIM-карта в вашем телефоне заменена или извлечена." },
+  ja: { restart: "スマホが再起動されました。", sim: "スマホの SIM カードが変更または取り外されました。" },
+  ko: { restart: "휴대폰이 재부팅되었습니다.", sim: "휴대폰의 SIM 카드가 변경되거나 제거되었습니다." },
+  vi: { restart: "Điện thoại của bạn đã khởi động lại.", sim: "Thẻ SIM trong điện thoại của bạn đã bị thay hoặc tháo." },
+  fa: { restart: "گوشی شما مجدداً راه‌اندازی شد.", sim: "سیم‌کارت گوشی شما تغییر کرده یا خارج شده است." },
+  th: { restart: "โทรศัพท์ของคุณถูกรีสตาร์ต", sim: "ซิมการ์ดในโทรศัพท์ของคุณถูกเปลี่ยนหรือถอดออก" },
+  pl: { restart: "Twój telefon został uruchomiony ponownie.", sim: "Karta SIM w Twoim telefonie została zmieniona lub wyjęta." },
+  nl: { restart: "Je telefoon is opnieuw opgestart.", sim: "De simkaart in je telefoon is gewijzigd of verwijderd." },
+  sw: { restart: "Simu yako imeanzishwa upya.", sim: "SIM kadi kwenye simu yako imebadilishwa au kutolewa." },
+};
+
 export type Env = { HMAC_SECRET: string; BREVO_API_KEY: string; SENDER_EMAIL: string };
 export type Deps = LimitDeps & { fetch: typeof fetch };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
@@ -53,7 +79,7 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
   try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
   const email = String(b.email ?? "").trim().toLowerCase();
   const install = String(b.install_id ?? "");
-  if (!EMAIL.test(email) || !INSTALL.test(install)) return json({ error: "input" }, 400);
+  if (!EMAIL.test(email) || email.length > 254 || !INSTALL.test(install)) return json({ error: "input" }, 400);
   const expected = await hmacHex(env.HMAC_SECRET, `t|${email}|${install}`);
   if (!same(expected, String(b.token ?? ""))) return json({ error: "token" }, 403);
 
@@ -68,20 +94,30 @@ export async function handle(req: Request, env: Env, d: Deps): Promise<Response>
   }
 
   const photo = typeof b.photo_b64 === "string" ? b.photo_b64 : "";
+  const extraPhoto = typeof b.extra_photo_b64 === "string" ? b.extra_photo_b64 : "";
   // Only JPEG (base64 of FF D8 FF starts with /9j/), so the relay cannot be used to deliver other files.
-  if (photo.length > MAX_PHOTO_B64 || !/^[A-Za-z0-9+/=]*$/.test(photo) || (photo && !photo.startsWith("/9j/"))) return json({ error: "photo" }, 400);
-  const tx = T[String(b.lang) === "in" ? "id" : String(b.lang)] ?? T.en;  // older Androids call Indonesian "in"
+  const validJpeg = (p: string) => p.length <= MAX_PHOTO_B64 && /^[A-Za-z0-9+/=]*$/.test(p) && (!p || p.startsWith("/9j/"));
+  if (!validJpeg(photo) || !validJpeg(extraPhoto) || photo.length + extraPhoto.length > 3_000_000) return json({ error: "photo" }, 400);
+  const langKey = String(b.lang) === "in" ? "id" : String(b.lang);  // older Androids call Indonesian "in"
+  const tx = T[langKey] ?? T.en;
+  const ex = EXTRA_INTRO[langKey] ?? EXTRA_INTRO.en;
+  const kind = b.kind === "restart" || b.kind === "sim" ? b.kind : "alert";
+  const intro = kind === "restart" ? ex.restart : kind === "sim" ? ex.sim : tx.intro;
+  const subject = kind === "alert" ? tx.subject : `Hrez: ${intro}`;
   const lat = Number(b.lat), lng = Number(b.lng);
-  const hasLoc = Number.isFinite(lat) && Number.isFinite(lng) && b.lat != null && b.lng != null;
+  const hasLoc = Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 && b.lat != null && b.lng != null;
   const secs = Number(b.ts);
   const ts = secs > 0 && secs < 1e11 ? new Date(secs * 1000).toISOString().replace("T", " ").slice(0, 19) : "";
   const lines = b.test === true
     ? [tx.test]
-    : [tx.intro, `${tx.when}: ${ts}`, hasLoc ? `${tx.where}: https://maps.google.com/?q=${lat},${lng}` : tx.none];
+    : [intro, `${tx.when}: ${ts}`, hasLoc ? `${tx.where}: https://maps.google.com/?q=${lat},${lng}` : tx.none];
   const payload: Record<string, unknown> = {
-    sender: { name: "Hrez", email: env.SENDER_EMAIL }, to: [{ email }], subject: tx.subject, textContent: lines.join("\n\n"),
+    sender: { name: "Hrez", email: env.SENDER_EMAIL }, to: [{ email }], subject, textContent: lines.join("\n\n"),
   };
-  if (photo) payload.attachment = [{ name: "intruder.jpg", content: photo }];
+  const attachments: Array<{ name: string; content: string }> = [];
+  if (photo) attachments.push({ name: "intruder.jpg", content: photo });
+  if (extraPhoto) attachments.push({ name: "surroundings.jpg", content: extraPhoto });
+  if (attachments.length) payload.attachment = attachments;
   const r = await d.fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST", headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(payload),
   });

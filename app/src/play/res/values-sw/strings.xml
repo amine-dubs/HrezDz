@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_title">Usajili bila matangazo</string>
+    <string name="sub_perks">Huondoa matangazo na kufungua picha za kamera ya nyuma na ushahidi kwenye PDF ya polisi.</string>
+    <string name="sub_yearly_trial">Kwa mwaka %1$s — jaribio la bure siku 7</string>
+    <string name="sub_yearly">Kwa mwaka %1$s</string>
+    <string name="sub_monthly">Kwa mwezi %1$s</string>
+    <string name="sub_terms">Huendelea kiotomatiki isipokuwa ukifuta kwenye Google Play angalau saa 24 kabla ya kusasishwa.</string>
+    <string name="sub_active_title">Usajili unafanya kazi</string>
+    <string name="sub_active_body">Matangazo yamezimwa na vipengele vyote vya ziada vimefunguliwa. Dhibiti kwenye Google Play.</string>
+    <string name="sub_manage">Dhibiti usajili</string>
+    <string name="sub_pending">Malipo yanasubiri kwenye Google Play. Vipengele vitafunguliwa mara tu yatakapokamilika.</string>
+</resources>
