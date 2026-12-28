@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d actif</string>
     <string name="notif_attempts_title">Tentatives de déverrouillage échouées</string>
     <string name="notif_attempts_text">Tentatives de déverrouillage erronées téléphone verrouillé : %1$d</string>
+    <string name="status_protected">Protégé</string>
+    <string name="status_setup_needed">Configuration %1$d/%2$d — à terminer</string>
+    <string name="status_paused_premium">En pause — débloquez Premium</string>
+    <string name="status_off">Interrupteurs de protection désactivés</string>
+    <string name="found_lock_tip">Astuce : Android n\'autorise qu\'une notification. Pour afficher un texte directement sur l\'écran de verrouillage, ajoutez-le dans les réglages d\'écran de verrouillage.</string>
+    <string name="found_open_lock_settings">Ouvrir les réglages d\'écran verrouillé</string>
+    <string name="state_expanded">Déployé</string>
+    <string name="state_collapsed">Replié</string>
+    <string name="vault_setup_catch">Configurer l\'alarme et la photo d\'intrus</string>
+    <string name="lens_front_short">Avant</string>
+    <string name="lens_back_short">Arrière</string>
 </resources>

@@ -10,12 +10,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -116,16 +120,19 @@ private fun PoliceNumbers() {
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(num, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(
-                        stringResource(
-                            when (force) {
-                                Country.Force.POLICE -> R.string.police
-                                Country.Force.GENDARMERIE -> R.string.gendarmerie
-                                Country.Force.NATIONAL_GUARD -> R.string.national_guard
-                            },
-                        ),
-                        fontSize = 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Icon(Icons.Filled.Phone, null, modifier = Modifier.size(12.dp))
+                        Text(
+                            stringResource(
+                                when (force) {
+                                    Country.Force.POLICE -> R.string.police
+                                    Country.Force.GENDARMERIE -> R.string.gendarmerie
+                                    Country.Force.NATIONAL_GUARD -> R.string.national_guard
+                                },
+                            ),
+                            fontSize = 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        )
+                    }
                 }
             }
         }

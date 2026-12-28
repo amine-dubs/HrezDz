@@ -400,4 +400,15 @@
     <string name="extras_count">เปิด %1$d</string>
     <string name="notif_attempts_title">ความพยายามปลดล็อกที่ล้มเหลว</string>
     <string name="notif_attempts_text">ใส่รหัสผิดขณะโทรศัพท์ล็อกอยู่: %1$d</string>
+    <string name="status_protected">ได้รับการปกป้อง</string>
+    <string name="status_setup_needed">ตั้งค่า %1$d/%2$d — ทำให้เสร็จ</string>
+    <string name="status_paused_premium">หยุดชั่วคราว — เปิด Premium</string>
+    <string name="status_off">สวิตช์ป้องกันปิดอยู่</string>
+    <string name="found_lock_tip">เคล็ดลับ: Android อนุญาตเฉพาะการแจ้งเตือน หากต้องการข้อความบนหน้าจอล็อกโดยตรง ให้เพิ่มในการตั้งค่าหน้าจอล็อก</string>
+    <string name="found_open_lock_settings">เปิดการตั้งค่าหน้าจอล็อก</string>
+    <string name="state_expanded">ขยายแล้ว</string>
+    <string name="state_collapsed">ยุบแล้ว</string>
+    <string name="vault_setup_catch">ตั้งค่าเสียงเตือนและรูปถ่าย</string>
+    <string name="lens_front_short">หน้า</string>
+    <string name="lens_back_short">หลัง</string>
 </resources>

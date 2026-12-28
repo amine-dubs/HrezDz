@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -130,7 +131,7 @@ private val ScreenSaver = Saver<V, String>(
 )
 
 @Composable
-fun VaultTab() {
+fun VaultTab(onGoCatch: () -> Unit = {}) {
     val ctx = LocalContext.current
     val store = remember { VaultStore(ctx) }
     var rev by remember { mutableIntStateOf(0) }
@@ -155,7 +156,7 @@ fun VaultTab() {
         when (val s = screen) {
             V.List -> VaultList(
                 phones, unreadable = unreadable, onRetry = { rev++ }, onRestored = { rev++ },
-                onAdd = { screen = V.Form(null) }, onOpen = { screen = V.Detail(it) },
+                onAdd = { screen = V.Form(null) }, onOpen = { screen = V.Detail(it) }, onGoCatch = onGoCatch,
             )
             is V.Form -> PhoneForm(
                 phones.firstOrNull { it.id == s.id },
@@ -179,14 +180,14 @@ fun VaultTab() {
             }
             is V.Decl -> {
                 val p = phones.firstOrNull { it.id == s.id }
-                if (p == null) screen = V.List else Declaration(p, onBack = { screen = V.Detail(p.id) })
+                if (p == null) screen = V.List else Declaration(p, scroll = scroll, onBack = { screen = V.Detail(p.id) })
             }
         }
     }
 }
 
 @Composable
-private fun VaultList(phones: List<Phone>, unreadable: Boolean, onRetry: () -> Unit, onRestored: () -> Unit, onAdd: () -> Unit, onOpen: (String) -> Unit) {
+private fun VaultList(phones: List<Phone>, unreadable: Boolean, onRetry: () -> Unit, onRestored: () -> Unit, onAdd: () -> Unit, onOpen: (String) -> Unit, onGoCatch: () -> Unit) {
     val ctx = LocalContext.current
     TitleWithHelp(stringResource(R.string.vault_title), HelpTopic.VAULT)
     UpdateCard(canPostpone = true)
@@ -200,7 +201,10 @@ private fun VaultList(phones: List<Phone>, unreadable: Boolean, onRetry: () -> U
         Icon(Icons.Filled.Add, null); Text("  " + stringResource(R.string.add_phone))
     }
     if (!unreadable && phones.isEmpty()) {
-        HrezCard { Muted(stringResource(R.string.empty_vault)) }
+        HrezCard {
+            Muted(stringResource(R.string.empty_vault))
+            TextButton(onClick = onGoCatch) { Text(stringResource(R.string.vault_setup_catch)) }
+        }
     }
     phones.forEach { p ->
         HrezCard(Modifier.clickable { onOpen(p.id) }) {
@@ -500,7 +504,20 @@ private fun printHtml(ctx: Context, html: String) {
 }
 
 @Composable
-private fun Declaration(p: Phone, onBack: () -> Unit) {
+private fun EvidenceThumb(item: Intruder) {
+    val ctx = LocalContext.current
+    val bmp by produceState<Bitmap?>(null, item.ts) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { Images.decodeAtLeast(IntruderStore(ctx).read(item), 160, rotation = item.rotation) }.getOrNull()
+        }
+    }
+    Box(Modifier.padding(end = 8.dp).size(44.dp).clip(RoundedCornerShape(8.dp))) {
+        bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+    }
+}
+
+@Composable
+private fun Declaration(p: Phone, scroll: androidx.compose.foundation.ScrollState, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val adFree = remember(Entitlement.state) { Entitlement.isAdFree(ctx) }
@@ -554,10 +571,11 @@ private fun Declaration(p: Phone, onBack: () -> Unit) {
                         selectedCsv = next.joinToString(",")
                     }
                     Row(
-                        Modifier.fillMaxWidth().clickable { toggle() },
+                        Modifier.fillMaxWidth().clickable { toggle() }.padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(checked = checked, onCheckedChange = { toggle() })
+                        EvidenceThumb(item)
                         Text("$stamp · $lensLabel", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     }
                 }
@@ -569,7 +587,11 @@ private fun Declaration(p: Phone, onBack: () -> Unit) {
         Button(
             onClick = {
                 tried = true
-                if (!ownerOk || !whenOk || !whereOk) { Toast.makeText(ctx, R.string.need_decl, Toast.LENGTH_SHORT).show(); return@Button }
+                if (!ownerOk || !whenOk || !whereOk) {
+                    Toast.makeText(ctx, R.string.need_decl, Toast.LENGTH_SHORT).show()
+                    scope.launch { scroll.animateScrollTo(0) }
+                    return@Button
+                }
                 val rtl = ctx.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
                 val today = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH).format(Date())
                 val rows = listOf(

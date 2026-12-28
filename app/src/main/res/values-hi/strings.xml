@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d चालू</string>
     <string name="notif_attempts_title">असफल अनलॉक प्रयास</string>
     <string name="notif_attempts_text">फ़ोन लॉक रहने के दौरान ग़लत अनलॉक प्रयास: %1$d</string>
+    <string name="status_protected">सुरक्षित</string>
+    <string name="status_setup_needed">सेटअप %1$d/%2$d — पूरा करें</string>
+    <string name="status_paused_premium">रुका हुआ — प्रीमियम अनलॉक करें</string>
+    <string name="status_off">सुरक्षा स्विच बंद हैं</string>
+    <string name="found_lock_tip">सुझाव: Android केवल नोटिफ़िकेशन की अनुमति देता है। सीधे लॉक स्क्रीन पर टेक्स्ट के लिए फ़ोन की लॉक स्क्रीन सेटिंग्स खोलें।</string>
+    <string name="found_open_lock_settings">लॉक स्क्रीन सेटिंग्स खोलें</string>
+    <string name="state_expanded">खुला</string>
+    <string name="state_collapsed">समेटा हुआ</string>
+    <string name="vault_setup_catch">अलार्म और घुसपैठिया फ़ोटो सेट करें</string>
+    <string name="lens_front_short">आगे</string>
+    <string name="lens_back_short">पीछे</string>
 </resources>

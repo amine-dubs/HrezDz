@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d চালু</string>
     <string name="notif_attempts_title">ব্যর্থ আনলক চেষ্টা</string>
     <string name="notif_attempts_text">ফোন লক থাকা অবস্থায় ভুল আনলক চেষ্টা: %1$d</string>
+    <string name="status_protected">সুরক্ষিত</string>
+    <string name="status_setup_needed">সেটআপ %1$d/%2$d — শেষ করুন</string>
+    <string name="status_paused_premium">বিরতি — প্রিমিয়াম চালু করুন</string>
+    <string name="status_off">সুরক্ষা সুইচ বন্ধ</string>
+    <string name="found_lock_tip">টিপ: Android শুধু বিজ্ঞপ্তির অনুমতি দেয়। সরাসরি লক স্ক্রিনে লেখার জন্য ফোনের লক স্ক্রিন সেটিংস ব্যবহার করুন।</string>
+    <string name="found_open_lock_settings">লক স্ক্রিন সেটিংস খুলুন</string>
+    <string name="state_expanded">প্রসারিত</string>
+    <string name="state_collapsed">সংকুচিত</string>
+    <string name="vault_setup_catch">অ্যালার্ম ও ছবি সেট করুন</string>
+    <string name="lens_front_short">সামনে</string>
+    <string name="lens_back_short">পেছনে</string>
 </resources>

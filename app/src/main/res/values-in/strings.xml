@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d aktif</string>
     <string name="notif_attempts_title">Percobaan buka kunci gagal</string>
     <string name="notif_attempts_text">Percobaan buka kunci salah saat ponsel terkunci: %1$d</string>
+    <string name="status_protected">Terlindungi</string>
+    <string name="status_setup_needed">Pengaturan %1$d/%2$d — selesaikan</string>
+    <string name="status_paused_premium">Dijeda — buka Premium</string>
+    <string name="status_off">Sakelar perlindungan nonaktif</string>
+    <string name="found_lock_tip">Tips: Android hanya mengizinkan notifikasi. Untuk teks langsung di layar kunci, tambahkan di setelan Layar kunci ponsel.</string>
+    <string name="found_open_lock_settings">Buka setelan layar kunci</string>
+    <string name="state_expanded">Terbuka</string>
+    <string name="state_collapsed">Terlipat</string>
+    <string name="vault_setup_catch">Atur alarm &amp; foto penyusup</string>
+    <string name="lens_front_short">Depan</string>
+    <string name="lens_back_short">Belakang</string>
 </resources>

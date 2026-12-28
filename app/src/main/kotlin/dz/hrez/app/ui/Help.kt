@@ -49,6 +49,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -132,7 +135,13 @@ fun HelpScreen(start: HelpTopic?, onShowIntro: () -> Unit, onClose: () -> Unit) 
                 Box(if (t == start && start != HelpTopic.entries.first()) Modifier.onGloballyPositioned { c ->
                     if (startY == null) startY = c.positionInParent().y.toInt()
                 } else Modifier) { HrezCard {
-                    Row(Modifier.fillMaxWidth().clickable { open = if (open == t) null else t }, verticalAlignment = Alignment.CenterVertically) {
+                    val stateLabel = stringResource(if (open == t) R.string.state_expanded else R.string.state_collapsed)
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clickable(role = Role.Button) { open = if (open == t) null else t }
+                            .semantics { stateDescription = stateLabel },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(stringResource(t.title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(if (open == t) "▲" else "▼", color = MaterialTheme.colorScheme.primary)
                     }

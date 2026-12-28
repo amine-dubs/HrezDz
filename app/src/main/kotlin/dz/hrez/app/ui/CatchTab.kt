@@ -57,11 +57,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -169,9 +172,43 @@ fun CatchTab() {
     }
     // The whole sound list is behind the lock: choosing a silent file would mute the alarm.
     val openSounds = rememberLockGate { showSounds = true }
+    var alarmOn by remember(tick) { mutableStateOf(Prefs.alarmEnabled(ctx)) }
+    val ready = listOfNotNull(adminOn, cameraOn, locationOn, notifOn, overlayOn, exactOn, autostartOn)
+    var setupOpen by remember { mutableStateOf(!ready.all { it }) }
+    val catchScroll = rememberScrollState()
+    val catchScope = androidx.compose.runtime.rememberCoroutineScope()
+    var setupY by remember { mutableIntStateOf(0) }
+    val captureActive = enabled && adminOn && cameraOn && premium
+    val alarmActive = alarmOn && adminOn && premium
+    val allReady = ready.all { it }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(catchScroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TitleWithHelp(stringResource(R.string.catch_title), HelpTopic.PHOTO)
+        val (statusText, statusColor, statusTapSetup) = when {
+            !premium -> Triple(stringResource(R.string.status_paused_premium), MaterialTheme.colorScheme.error, false)
+            !allReady -> Triple(stringResource(R.string.status_setup_needed, ready.count { it }, ready.size), MaterialTheme.colorScheme.tertiary, true)
+            captureActive || alarmActive -> Triple(stringResource(R.string.status_protected), MaterialTheme.colorScheme.primary, false)
+            else -> Triple(stringResource(R.string.status_off), MaterialTheme.colorScheme.onSurfaceVariant, false)
+        }
+        androidx.compose.material3.Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = statusColor.copy(alpha = 0.14f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, statusColor.copy(alpha = 0.45f)),
+            modifier = Modifier.fillMaxWidth().let { m ->
+                if (statusTapSetup) m.clickable {
+                    setupOpen = true
+                    catchScope.launch { catchScroll.animateScrollTo(setupY) }
+                } else m
+            },
+        ) {
+            Text(
+                (if (!premium) "⚠ " else if (!allReady) "● " else if (captureActive || alarmActive) "✓ " else "○ ") + statusText,
+                color = statusColor,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            )
+        }
         PremiumCard()
 
         HrezCard {
@@ -244,7 +281,6 @@ fun CatchTab() {
         }
 
         HrezCard {
-            var alarmOn by remember { mutableStateOf(Prefs.alarmEnabled(ctx)) }
             var alarmThreshold by remember(tick) { mutableIntStateOf(Prefs.alarmThreshold(ctx)) }
             var pendingAlarmThreshold by rememberSaveable { mutableIntStateOf(0) }
             val stopAlarm = rememberLockGate { Prefs.setAlarmEnabled(ctx, false); alarmOn = false; dz.hrez.app.catcher.ExpiryReminder.sync(ctx) }
@@ -293,7 +329,13 @@ fun CatchTab() {
             }
             OutlinedButton(onClick = openSounds, Modifier.fillMaxWidth()) { Text(stringResource(R.string.alarm_pick)) }
             var details by remember { mutableStateOf(false) }
-            Row(Modifier.fillMaxWidth().clickable { details = !details }, verticalAlignment = Alignment.CenterVertically) {
+            val detailsState = stringResource(if (details) R.string.state_expanded else R.string.state_collapsed)
+            Row(
+                Modifier.fillMaxWidth()
+                    .clickable(role = Role.Button) { details = !details }
+                    .semantics { stateDescription = detailsState },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(stringResource(R.string.alarm_details), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Text(if (details) "▲" else "▼", color = MaterialTheme.colorScheme.primary)
             }
@@ -321,10 +363,14 @@ fun CatchTab() {
             }
         }
 
-        HrezCard {
-            val ready = listOfNotNull(adminOn, cameraOn, locationOn, notifOn, overlayOn, exactOn, autostartOn)
-            var setupOpen by remember { mutableStateOf(!ready.all { it }) }
-            Row(Modifier.fillMaxWidth().clickable { setupOpen = !setupOpen }, verticalAlignment = Alignment.CenterVertically) {
+        HrezCard(Modifier.onGloballyPositioned { setupY = it.positionInParent().y.toInt() }) {
+            val setupState = stringResource(if (setupOpen) R.string.state_expanded else R.string.state_collapsed)
+            Row(
+                Modifier.fillMaxWidth()
+                    .clickable(role = Role.Button) { setupOpen = !setupOpen }
+                    .semantics { stateDescription = setupState },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(stringResource(R.string.setup_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
                     stringResource(R.string.setup_progress, ready.count { it }, ready.size),
@@ -570,8 +616,20 @@ private fun IntruderThumb(p: Intruder, modifier: Modifier) {
     val bmp by produceState<Bitmap?>(null, p.ts) {
         value = withContext(Dispatchers.IO) { runCatching { Images.decode(IntruderStore(ctx).read(p), sample = 4, rotation = p.rotation) }.getOrNull() }
     }
-    Box(modifier.aspectRatio(1f).clip(RoundedCornerShape(10.dp))) {
+    Box(modifier.aspectRatio(1f).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
         bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        Text(
+            stringResource(if (p.lens == "back") R.string.lens_back_short else R.string.lens_front_short),
+            style = MaterialTheme.typography.labelSmall,
+            color = androidx.compose.ui.graphics.Color.White,
+            maxLines = 1,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(4.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.65f))
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+        )
     }
 }
 

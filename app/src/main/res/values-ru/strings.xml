@@ -400,4 +400,15 @@
     <string name="extras_count">Вкл.: %1$d</string>
     <string name="notif_attempts_title">Неудачные попытки разблокировки</string>
     <string name="notif_attempts_text">Неверные попытки разблокировки, пока телефон был заблокирован: %1$d</string>
+    <string name="status_protected">Защищено</string>
+    <string name="status_setup_needed">Настройка %1$d/%2$d — завершите</string>
+    <string name="status_paused_premium">Пауза — откройте Premium</string>
+    <string name="status_off">Защита выключена</string>
+    <string name="found_lock_tip">Совет: Android разрешает только уведомление. Для текста прямо на экране блокировки добавьте его в настройках экрана блокировки.</string>
+    <string name="found_open_lock_settings">Открыть настройки блокировки</string>
+    <string name="state_expanded">Развёрнуто</string>
+    <string name="state_collapsed">Свёрнуто</string>
+    <string name="vault_setup_catch">Настроить сигнал и фото</string>
+    <string name="lens_front_short">Фронт</string>
+    <string name="lens_back_short">Тыл</string>
 </resources>

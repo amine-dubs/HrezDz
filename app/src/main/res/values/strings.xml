@@ -401,4 +401,15 @@
     <string name="extras_count">%1$d on</string>
     <string name="notif_attempts_title">Failed unlock attempts</string>
     <string name="notif_attempts_text">Wrong unlock attempts while your phone was locked: %1$d</string>
+    <string name="status_protected">Protected</string>
+    <string name="status_setup_needed">Setup %1$d/%2$d — finish setup</string>
+    <string name="status_paused_premium">Paused — unlock Premium</string>
+    <string name="status_off">Protection switches are off</string>
+    <string name="found_lock_tip">Tip: Android only lets apps show a shade notification. To put text directly on the lock screen, add it in your phone\'s Lock screen settings.</string>
+    <string name="found_open_lock_settings">Open lock screen settings</string>
+    <string name="state_expanded">Expanded</string>
+    <string name="state_collapsed">Collapsed</string>
+    <string name="vault_setup_catch">Set up alarm &amp; intruder photo</string>
+    <string name="lens_front_short">Front</string>
+    <string name="lens_back_short">Back</string>
 </resources>

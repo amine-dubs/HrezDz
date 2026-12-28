@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d فعّال</string>
     <string name="notif_attempts_title">محاولات فتح قفل فاشلة</string>
     <string name="notif_attempts_text">محاولات فتح قفل خاطئة أثناء قفل هاتفك: %1$d</string>
+    <string name="status_protected">محمي</string>
+    <string name="status_setup_needed">الإعداد %1$d/%2$d — أكمل الإعداد</string>
+    <string name="status_paused_premium">متوقف مؤقتاً — فعّل بريميوم</string>
+    <string name="status_off">مفاتيح الحماية متوقفة</string>
+    <string name="found_lock_tip">ملاحظة: يسمح أندرويد للتطبيقات بإشعار فقط. لإظهار نص مباشر على شاشة القفل، أضفه من إعدادات شاشة القفل في الهاتف.</string>
+    <string name="found_open_lock_settings">فتح إعدادات شاشة القفل</string>
+    <string name="state_expanded">مفتوح</string>
+    <string name="state_collapsed">مطوي</string>
+    <string name="vault_setup_catch">إعداد الإنذار وصورة المتسلل</string>
+    <string name="lens_front_short">أمامية</string>
+    <string name="lens_back_short">خلفية</string>
 </resources>

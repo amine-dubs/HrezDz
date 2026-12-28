@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,6 +32,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -65,7 +69,13 @@ fun AlertsSection(tick: Int, rev: Int, emailContent: @Composable () -> Unit) {
         else -> stringResource(R.string.alerts_off)
     }
     HrezCard {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
+        val alertsState = stringResource(if (open) R.string.state_expanded else R.string.state_collapsed)
+        Row(
+            Modifier.fillMaxWidth()
+                .clickable(role = Role.Button) { open = !open }
+                .semantics { stateDescription = alertsState },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(stringResource(R.string.alerts_section_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 summary,
@@ -238,7 +248,13 @@ fun ProtectionExtrasCard(tick: Int) {
     }
 
     HrezCard {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
+        val extrasState = stringResource(if (open) R.string.state_expanded else R.string.state_collapsed)
+        Row(
+            Modifier.fillMaxWidth()
+                .clickable(role = Role.Button) { open = !open }
+                .semantics { stateDescription = extrasState },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(stringResource(R.string.extras_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 if (activeCount > 0) stringResource(R.string.extras_count, activeCount) else stringResource(R.string.alerts_off),
@@ -328,6 +344,16 @@ fun ProtectionExtrasCard(tick: Int) {
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.found_clear)) }
             }
+            Muted(stringResource(R.string.found_lock_tip))
+            OutlinedButton(
+                onClick = {
+                    val ok = runCatching {
+                        ctx.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }.isSuccess
+                    if (!ok) ctx.openSafely(Intent(Settings.ACTION_SETTINGS))
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.found_open_lock_settings)) }
         }
     }
 }

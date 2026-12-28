@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d개 켜짐</string>
     <string name="notif_attempts_title">잠금 해제 실패 시도</string>
     <string name="notif_attempts_text">잠금 상태에서 잘못된 잠금 해제 시도: %1$d</string>
+    <string name="status_protected">보호 중</string>
+    <string name="status_setup_needed">설정 %1$d/%2$d — 완료 필요</string>
+    <string name="status_paused_premium">일시 중지 — 프리미엄 잠금 해제</string>
+    <string name="status_off">보호 스위치가 꺼져 있습니다</string>
+    <string name="found_lock_tip">팁: Android는 알림 표시만 허용합니다. 잠금 화면에 직접 문구를 넣으려면 휴대폰의 잠금 화면 설정에서 추가하세요.</string>
+    <string name="found_open_lock_settings">잠금 화면 설정 열기</string>
+    <string name="state_expanded">펼쳐짐</string>
+    <string name="state_collapsed">접힘</string>
+    <string name="vault_setup_catch">경보 및 침입자 사진 설정</string>
+    <string name="lens_front_short">전면</string>
+    <string name="lens_back_short">후면</string>
 </resources>

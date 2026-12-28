@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d aktiv</string>
     <string name="notif_attempts_title">Fehlgeschlagene Entsperrversuche</string>
     <string name="notif_attempts_text">Falsche Entsperrversuche bei gesperrtem Handy: %1$d</string>
+    <string name="status_protected">Geschützt</string>
+    <string name="status_setup_needed">Einrichtung %1$d/%2$d — abschließen</string>
+    <string name="status_paused_premium">Pausiert — Premium freischalten</string>
+    <string name="status_off">Schutzschalter sind aus</string>
+    <string name="found_lock_tip">Tipp: Android erlaubt nur eine Benachrichtigung. Für Text direkt auf dem Sperrbildschirm nutze die Sperrbildschirm-Einstellungen.</string>
+    <string name="found_open_lock_settings">Sperrbildschirm-Einstellungen öffnen</string>
+    <string name="state_expanded">Ausgeklappt</string>
+    <string name="state_collapsed">Eingeklappt</string>
+    <string name="vault_setup_catch">Alarm &amp; Eindringlingsfoto einrichten</string>
+    <string name="lens_front_short">Vorne</string>
+    <string name="lens_back_short">Hinten</string>
 </resources>

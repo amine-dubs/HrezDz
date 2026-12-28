@@ -106,19 +106,20 @@ private fun HrezScaffold(onLanguageChanged: () -> Unit) {
     // Back on another tab returns to the first one; Back there leaves the app.
     androidx.activity.compose.BackHandler(enabled = tab != 0) { tab = 0 }
     val openHelp = LocalOpenHelp.current
+    val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Row(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = if (compact) 4.dp else 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    HrezMark(38.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Wordmark()
+                    HrezMark(if (compact) 28.dp else 38.dp)
+                    Spacer(Modifier.width(if (compact) 8.dp else 10.dp))
+                    Wordmark(compact = compact)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.material3.IconButton(onClick = { openHelp(null) }) {
@@ -127,7 +128,7 @@ private fun HrezScaffold(onLanguageChanged: () -> Unit) {
                         contentAlignment = Alignment.Center,
                     ) { Text("?", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
                 }
-                Button(
+                if (tab != 1) Button(
                     onClick = { tab = 1 },
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
@@ -135,12 +136,12 @@ private fun HrezScaffold(onLanguageChanged: () -> Unit) {
                 }
             }
         },
-        bottomBar = { HrezNavBar(tab) { tab = it } },
+        bottomBar = { HrezNavBar(tab, compact = compact) { tab = it } },
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             Box(Modifier.weight(1f)) {
                 when (tab) {
-                    0 -> VaultTab()
+                    0 -> VaultTab(onGoCatch = { tab = 2 })
                     1 -> StolenTab()
                     2 -> CatchTab()
                     3 -> ChecklistTab(onGoVault = { tab = 0 })
@@ -160,18 +161,20 @@ private data class NavItem(val index: Int, val label: Int, val icon: ImageVector
  * The strip above the bar stays empty so the disc never covers the ad banner.
  */
 @Composable
-private fun HrezNavBar(selected: Int, onSelect: (Int) -> Unit) {
+private fun HrezNavBar(selected: Int, compact: Boolean = false, onSelect: (Int) -> Unit) {
     val c = MaterialTheme.colorScheme
     val items = listOf(
         NavItem(0, R.string.tab_vault, Icons.Filled.Lock), NavItem(1, R.string.tab_stolen, Icons.Filled.Warning),
         NavItem(2, R.string.tab_catch, null), NavItem(3, R.string.tab_check, Icons.Filled.CheckCircle),
         NavItem(4, R.string.tab_more, Icons.Filled.Settings),
     )
+    val barH = if (compact) 68.dp else 92.dp
+    val surfaceH = if (compact) 56.dp else 70.dp
     Column(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(92.dp)) {
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(70.dp).background(c.surface))
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(c.outlineVariant).offset(y = (-69).dp))
-            Row(Modifier.fillMaxWidth().height(92.dp).padding(horizontal = 4.dp)) {
+        Box(Modifier.fillMaxWidth().height(barH)) {
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(surfaceH).background(c.surface))
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(c.outlineVariant).offset(y = -(surfaceH - 1.dp)))
+            Row(Modifier.fillMaxWidth().height(barH).padding(horizontal = 4.dp)) {
                 items.forEach { item ->
                     val on = selected == item.index
                     Column(
@@ -180,18 +183,18 @@ private fun HrezNavBar(selected: Int, onSelect: (Int) -> Unit) {
                     ) {
                         if (item.icon == null) {
                             Box(
-                                Modifier.padding(top = 2.dp).size(60.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(Ink)
-                                    .border(4.dp, if (on) c.primary else c.surface, CircleShape),
+                                Modifier.padding(top = if (compact) 2.dp else 2.dp).size(if (compact) 46.dp else 60.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(Ink)
+                                    .border(if (compact) 3.dp else 4.dp, if (on) c.primary else c.surface, CircleShape),
                                 contentAlignment = Alignment.Center,
-                            ) { HrezMark(38.dp, plate = null) }
-                            Spacer(Modifier.height(4.dp))
+                            ) { HrezMark(if (compact) 28.dp else 38.dp, plate = null) }
+                            Spacer(Modifier.height(if (compact) 2.dp else 4.dp))
                         } else {
-                            Spacer(Modifier.height(30.dp))
+                            Spacer(Modifier.height(if (compact) 16.dp else 30.dp))
                             Box(
-                                Modifier.width(54.dp).height(28.dp).clip(RoundedCornerShape(14.dp)).background(if (on) c.primary else Color.Transparent),
+                                Modifier.width(if (compact) 46.dp else 54.dp).height(if (compact) 24.dp else 28.dp).clip(RoundedCornerShape(14.dp)).background(if (on) c.primary else Color.Transparent),
                                 contentAlignment = Alignment.Center,
                             ) { Icon(item.icon, null, tint = if (on) c.onPrimary else c.onSurfaceVariant) }
-                            Spacer(Modifier.height(3.dp))
+                            Spacer(Modifier.height(if (compact) 1.dp else 3.dp))
                         }
                         OneLineText(
                             stringResource(item.label), color = if (on) c.primary else c.onSurfaceVariant,
@@ -214,7 +217,7 @@ object PhotoToOpen {
 
 /** "Hrez", and for Arab users the Arabic "حرز" beneath it, stretched with a kashida (tatweel) so both lines are the same width. */
 @Composable
-private fun Wordmark() {
+private fun Wordmark(compact: Boolean = false) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val name = stringResource(R.string.app_name)
     val latin = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
@@ -233,6 +236,6 @@ private fun Wordmark() {
     val forArabs = AlarmSounds.arabicFirst(language, AlarmSounds.suggested(dz.hrez.app.data.Country.of(ctx), language))
     Column {
         Text(name, style = latin)
-        if (forArabs) Text(arabic, style = arabicStyle, maxLines = 1, softWrap = false)
+        if (forArabs && !compact) Text(arabic, style = arabicStyle, maxLines = 1, softWrap = false)
     }
 }

@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d 项开启</string>
     <string name="notif_attempts_title">解锁失败尝试</string>
     <string name="notif_attempts_text">手机锁定期间输错密码次数：%1$d</string>
+    <string name="status_protected">已受保护</string>
+    <string name="status_setup_needed">设置 %1$d/%2$d — 请完成</string>
+    <string name="status_paused_premium">已暂停 — 请解锁高级版</string>
+    <string name="status_off">保护开关已关闭</string>
+    <string name="found_lock_tip">提示：Android 仅允许显示通知。如需在锁屏上直接显示文字，请在手机锁屏设置中添加。</string>
+    <string name="found_open_lock_settings">打开锁屏设置</string>
+    <string name="state_expanded">已展开</string>
+    <string name="state_collapsed">已折叠</string>
+    <string name="vault_setup_catch">设置警报和防盗拍照</string>
+    <string name="lens_front_short">前置</string>
+    <string name="lens_back_short">后置</string>
 </resources>

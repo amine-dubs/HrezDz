@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d ativos</string>
     <string name="notif_attempts_title">Tentativas de desbloqueio falhadas</string>
     <string name="notif_attempts_text">Tentativas erradas de desbloqueio com o celular bloqueado: %1$d</string>
+    <string name="status_protected">Protegido</string>
+    <string name="status_setup_needed">Configuração %1$d/%2$d — concluir</string>
+    <string name="status_paused_premium">Pausado — ative o Premium</string>
+    <string name="status_off">Chaves de proteção desligadas</string>
+    <string name="found_lock_tip">Dica: o Android só permite notificação. Para texto direto na tela de bloqueio, adicione nas configurações da tela de bloqueio.</string>
+    <string name="found_open_lock_settings">Abrir ajustes de bloqueio</string>
+    <string name="state_expanded">Expandido</string>
+    <string name="state_collapsed">Recolhido</string>
+    <string name="vault_setup_catch">Configurar alarme e foto de intruso</string>
+    <string name="lens_front_short">Frontal</string>
+    <string name="lens_back_short">Traseira</string>
 </resources>

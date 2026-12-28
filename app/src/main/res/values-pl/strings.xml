@@ -400,4 +400,15 @@
     <string name="extras_count">Wł.: %1$d</string>
     <string name="notif_attempts_title">Nieudane próby odblokowania</string>
     <string name="notif_attempts_text">Błędne próby odblokowania przy zablokowanym telefonie: %1$d</string>
+    <string name="status_protected">Chroniony</string>
+    <string name="status_setup_needed">Konfiguracja %1$d/%2$d — dokończ</string>
+    <string name="status_paused_premium">Wstrzymano — odblokuj Premium</string>
+    <string name="status_off">Ochrona jest wyłączona</string>
+    <string name="found_lock_tip">Wskazówka: Android pozwala tylko na powiadomienie. Aby dodać tekst na ekranie blokady, użyj ustawień ekranu blokady.</string>
+    <string name="found_open_lock_settings">Otwórz ustawienia blokady</string>
+    <string name="state_expanded">Rozwinięte</string>
+    <string name="state_collapsed">Zwinięte</string>
+    <string name="vault_setup_catch">Skonfiguruj alarm i zdjęcie</string>
+    <string name="lens_front_short">Przód</string>
+    <string name="lens_back_short">Tył</string>
 </resources>

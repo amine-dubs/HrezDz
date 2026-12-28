@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d naka-on</string>
     <string name="notif_attempts_title">Nabigong pag-unlock</string>
     <string name="notif_attempts_text">Maling pagsubok na i-unlock habang naka-lock ang telepono: %1$d</string>
+    <string name="status_protected">Protektado</string>
+    <string name="status_setup_needed">Setup %1$d/%2$d — tapusin</string>
+    <string name="status_paused_premium">Naka-pause — i-unlock ang Premium</string>
+    <string name="status_off">Naka-off ang proteksyon</string>
+    <string name="found_lock_tip">Tip: Notification lang ang pinapayagan ng Android. Para sa text sa mismong lock screen, ilagay ito sa Lock screen settings ng telepono.</string>
+    <string name="found_open_lock_settings">Buksan ang lock screen settings</string>
+    <string name="state_expanded">Nakabukas</string>
+    <string name="state_collapsed">Nakatupi</string>
+    <string name="vault_setup_catch">I-set up ang alarm at larawan</string>
+    <string name="lens_front_short">Harap</string>
+    <string name="lens_back_short">Likod</string>
 </resources>

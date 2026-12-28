@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d açık</string>
     <string name="notif_attempts_title">Başarısız kilit açma denemeleri</string>
     <string name="notif_attempts_text">Telefon kilitliyken yapılan yanlış kilit açma denemeleri: %1$d</string>
+    <string name="status_protected">Korunuyor</string>
+    <string name="status_setup_needed">Kurulum %1$d/%2$d — tamamla</string>
+    <string name="status_paused_premium">Duraklatıldı — Premium aç</string>
+    <string name="status_off">Koruma anahtarları kapalı</string>
+    <string name="found_lock_tip">İpucu: Android yalnızca bildirim göstermeye izin verir. Doğrudan kilit ekranı metni için telefonun kilit ekranı ayarlarını kullanın.</string>
+    <string name="found_open_lock_settings">Kilit ekranı ayarlarını aç</string>
+    <string name="state_expanded">Açık</string>
+    <string name="state_collapsed">Kapalı</string>
+    <string name="vault_setup_catch">Alarm ve fotoğrafı kur</string>
+    <string name="lens_front_short">Ön</string>
+    <string name="lens_back_short">Arka</string>
 </resources>

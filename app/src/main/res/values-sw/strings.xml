@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d imewashwa</string>
     <string name="notif_attempts_title">Majaribio ya kufungua yaliyoshindwa</string>
     <string name="notif_attempts_text">Majaribio mabaya ya kufungua simu ikiwa imefungwa: %1$d</string>
+    <string name="status_protected">Imelindwa</string>
+    <string name="status_setup_needed">Mipangilio %1$d/%2$d — malizia</string>
+    <string name="status_paused_premium">Imesitishwa — fungua Premium</string>
+    <string name="status_off">Swichi za ulinzi zimezimwa</string>
+    <string name="found_lock_tip">Dokezo: Android inaruhusu arifa pekee. Kwa maandishi moja kwa moja kwenye skrini iliyofungwa, yaongeze kwenye mipangilio ya skrini iliyofungwa.</string>
+    <string name="found_open_lock_settings">Fungua mipangilio ya kufunga skrini</string>
+    <string name="state_expanded">Imefunguliwa</string>
+    <string name="state_collapsed">Imekunjwa</string>
+    <string name="vault_setup_catch">Weka king\'ora na picha</string>
+    <string name="lens_front_short">Mbele</string>
+    <string name="lens_back_short">Nyuma</string>
 </resources>

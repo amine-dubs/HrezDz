@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d فعال</string>
     <string name="notif_attempts_title">فون کھولنے کی ناکام کوششیں</string>
     <string name="notif_attempts_text">فون لاک ہونے کے دوران غلط کوششیں: %1$d</string>
+    <string name="status_protected">محفوظ</string>
+    <string name="status_setup_needed">سیٹ اپ %1$d/%2$d — مکمل کریں</string>
+    <string name="status_paused_premium">رکا ہوا — پریمیم کھولیں</string>
+    <string name="status_off">حفاظتی سوئچ بند ہیں</string>
+    <string name="found_lock_tip">مشورہ: اینڈرائیڈ صرف نوٹیفکیشن کی اجازت دیتا ہے۔ لاک اسکرین پر براہ راست پیغام کے لیے فون کی لاک اسکرین سیٹنگز استعمال کریں۔</string>
+    <string name="found_open_lock_settings">لاک اسکرین سیٹنگز کھولیں</string>
+    <string name="state_expanded">کھلا ہوا</string>
+    <string name="state_collapsed">بند</string>
+    <string name="vault_setup_catch">الارم اور تصویر سیٹ کریں</string>
+    <string name="lens_front_short">فرنٹ</string>
+    <string name="lens_back_short">بیک</string>
 </resources>

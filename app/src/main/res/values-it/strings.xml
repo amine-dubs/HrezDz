@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d attive</string>
     <string name="notif_attempts_title">Tentativi di sblocco non riusciti</string>
     <string name="notif_attempts_text">Tentativi di sblocco errati a telefono bloccato: %1$d</string>
+    <string name="status_protected">Protetto</string>
+    <string name="status_setup_needed">Config. %1$d/%2$d — completa</string>
+    <string name="status_paused_premium">In pausa — sblocca Premium</string>
+    <string name="status_off">Interruttori di protezione spenti</string>
+    <string name="found_lock_tip">Suggerimento: Android consente solo una notifica. Per testo diretto sulla schermata di blocco, aggiungilo nelle impostazioni di blocco.</string>
+    <string name="found_open_lock_settings">Apri impostazioni blocco schermo</string>
+    <string name="state_expanded">Espanso</string>
+    <string name="state_collapsed">Compresso</string>
+    <string name="vault_setup_catch">Configura allarme e foto intruso</string>
+    <string name="lens_front_short">Fronte</string>
+    <string name="lens_back_short">Retro</string>
 </resources>

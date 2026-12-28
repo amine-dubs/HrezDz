@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d bật</string>
     <string name="notif_attempts_title">Lần mở khóa thất bại</string>
     <string name="notif_attempts_text">Số lần nhập sai khi điện thoại đang khóa: %1$d</string>
+    <string name="status_protected">Đang bảo vệ</string>
+    <string name="status_setup_needed">Thiết lập %1$d/%2$d — hoàn tất</string>
+    <string name="status_paused_premium">Tạm dừng — mở Premium</string>
+    <string name="status_off">Công tắc bảo vệ đang tắt</string>
+    <string name="found_lock_tip">Mẹo: Android chỉ cho phép thông báo. Để hiện chữ trực tiếp trên màn hình khóa, hãy thêm trong cài đặt Màn hình khóa.</string>
+    <string name="found_open_lock_settings">Mở cài đặt màn hình khóa</string>
+    <string name="state_expanded">Đã mở rộng</string>
+    <string name="state_collapsed">Đã thu gọn</string>
+    <string name="vault_setup_catch">Cài đặt báo động &amp; ảnh</string>
+    <string name="lens_front_short">Trước</string>
+    <string name="lens_back_short">Sau</string>
 </resources>

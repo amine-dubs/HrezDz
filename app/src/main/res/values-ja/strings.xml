@@ -400,4 +400,15 @@
     <string name="extras_count">%1$d 件オン</string>
     <string name="notif_attempts_title">ロック解除の失敗</string>
     <string name="notif_attempts_text">ロック中の誤った解除試行回数：%1$d</string>
+    <string name="status_protected">保護中</string>
+    <string name="status_setup_needed">設定 %1$d/%2$d — 完了してください</string>
+    <string name="status_paused_premium">一時停止 — プレミアムを有効化</string>
+    <string name="status_off">保護スイッチがオフです</string>
+    <string name="found_lock_tip">ヒント：Android は通知表示のみ許可します。ロック画面に直接文字を出すには端末のロック画面設定を使ってください。</string>
+    <string name="found_open_lock_settings">ロック画面設定を開く</string>
+    <string name="state_expanded">展開中</string>
+    <string name="state_collapsed">折りたたみ</string>
+    <string name="vault_setup_catch">アラームと撮影を設定</string>
+    <string name="lens_front_short">前面</string>
+    <string name="lens_back_short">背面</string>
 </resources>
