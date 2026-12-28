@@ -84,12 +84,14 @@ object Relay {
         jpeg: ByteArray?,
         test: Boolean = false,
         kind: String? = null,
+        extraJpeg: ByteArray? = null,
     ) {
         val o = JSONObject().put("email", v.email).put("install_id", installId).put("token", v.token)
             .put("lang", lang).put("ts", ts / 1000).put("test", test)
         if (kind != null) o.put("kind", kind)
         if (lat != null && lng != null) o.put("lat", lat).put("lng", lng)
         if (jpeg != null) o.put("photo_b64", Base64.encodeToString(jpeg, Base64.NO_WRAP))
+        if (extraJpeg != null) o.put("extra_photo_b64", Base64.encodeToString(extraJpeg, Base64.NO_WRAP))
         post("send-alert", o)
     }
 }

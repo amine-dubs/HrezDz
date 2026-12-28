@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) readPhoto(intent)
         dz.hrez.app.data.Entitlement.load(this)
         dz.hrez.app.catcher.ExpiryReminder.sync(this)
-        dz.hrez.app.catcher.FoundNotice.sync(this)
+        dz.hrez.app.catcher.FoundNotice.sync(this, force = false)
         dz.hrez.app.data.Billing.init(this)
         justCreated = true
         dz.hrez.app.ads.Ads.init(this)

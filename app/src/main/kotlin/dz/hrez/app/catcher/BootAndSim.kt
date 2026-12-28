@@ -63,17 +63,23 @@ object SimCheck {
 
 /** Optional public lock-screen contact notice ("If found, call...") with no overlay permission needed. */
 object FoundNotice {
-    fun sync(c: Context) = runCatching {
+    fun sync(c: Context, force: Boolean = true) = runCatching {
         val msg = Prefs.foundMessage(c)
         val nm = c.getSystemService(NotificationManager::class.java)
         if (msg.isBlank() || !NotificationManagerCompat.from(c).areNotificationsEnabled()) {
             nm.cancel(NoticeId.FOUND)
             return@runCatching
         }
+        // Avoid re-posting an already visible notice on app open so OEMs never flash a heads-up banner.
+        if (!force && runCatching { nm.activeNotifications.any { it.id == NoticeId.FOUND } }.getOrDefault(false)) {
+            return@runCatching
+        }
         val text = Locales.wrap(c)
         nm.createNotificationChannel(
             NotificationChannel("found", text.getString(R.string.found_channel), NotificationManager.IMPORTANCE_LOW).apply {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                setSound(null, null)
+                enableVibration(false)
             },
         )
         val open = PendingIntent.getActivity(
@@ -89,6 +95,8 @@ object FoundNotice {
                 .setContentText(msg)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setOnlyAlertOnce(true)
+                .setSilent(true)
                 .setOngoing(true)
                 .setContentIntent(open)
                 .build(),

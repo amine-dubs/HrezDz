@@ -289,15 +289,15 @@ fun ProtectionExtrasCard(tick: Int) {
                 safReady -> Muted(stringResource(R.string.saf_body_on))
                 else -> Muted(stringResource(R.string.saf_body_off))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = {
                         if (safReady) changeSaf()
                         else runCatching { pickSaf.launch(null) }.onFailure { toast(R.string.dialer_fail) }
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(if (safReady) R.string.saf_change else R.string.saf_pick)) }
-                if (safUri.isNotBlank()) OutlinedButton(onClick = clearSaf, Modifier.weight(1f)) {
+                if (safUri.isNotBlank()) OutlinedButton(onClick = clearSaf, Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.saf_off))
                 }
             }

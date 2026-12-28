@@ -37,18 +37,28 @@ class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
     override suspend fun doWork(): Result {
         val c = applicationContext
         val ts = inputData.getLong("ts", 0L)
+        val extraTs = inputData.getLong("extra_ts", 0L)
         val channel = inputData.getString("channel") ?: CH_MAIL
-        val item = IntruderStore(c).list().firstOrNull { it.ts == ts } ?: return Result.failure()
+        val list = IntruderStore(c).list()
+        val item = list.firstOrNull { it.ts == ts } ?: return Result.failure()
         // A photo that cannot be read must not block the alert: time and location still go out.
-        val photo = try { jpegFor(item) } catch (e: Exception) { null } catch (e: OutOfMemoryError) { null }
-        return if (channel == CH_TG) sendTelegram(c, item, photo) else sendMail(c, item, photo)
+        val photo = try { jpegFor(item) } catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
+        val extraPhoto = if (channel == CH_MAIL && extraTs != 0L) {
+            list.firstOrNull { it.ts == extraTs }?.let { extra ->
+                try { jpegFor(extra) } catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
+            }
+        } else null
+        return if (channel == CH_TG) sendTelegram(c, item, photo) else sendMail(c, item, photo, extraPhoto)
     }
 
-    private fun sendMail(c: Context, item: Intruder, photo: ByteArray?): Result {
+    private fun sendMail(c: Context, item: Intruder, photo: ByteArray?, extraPhoto: ByteArray?): Result {
         val mail = AlertStore.load(c) ?: return Result.failure()
         val lang = Prefs.lang(c) ?: Locale.getDefault().language
+        // Stay safely below send-alert's 3,000,000 base64-char combined attachment cap.
+        fun b64Len(b: ByteArray?) = if (b == null) 0 else 4 * ((b.size + 2) / 3)
+        val safeExtra = extraPhoto?.takeIf { b64Len(photo) + b64Len(it) <= 2_900_000 }
         return try {
-            Relay.sendAlert(mail, Prefs.installId(c), lang, item.ts, item.lat, item.lng, photo)
+            Relay.sendAlert(mail, Prefs.installId(c), lang, item.ts, item.lat, item.lng, photo, extraJpeg = safeExtra)
             Prefs.setMailResult(c, true)
             Result.success()
         } catch (e: RelayException) {
@@ -89,19 +99,22 @@ class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
         private const val CH_MAIL = "mail"
         private const val CH_TG = "tg"
 
-        fun enqueue(ctx: Context, ts: Long) {
+        fun enqueue(ctx: Context, ts: Long, extraTs: Long = 0L) {
             val wm = WorkManager.getInstance(ctx)
             val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-            fun schedule(channel: String) {
+            fun schedule(channel: String, photoTs: Long, secondTs: Long = 0L) {
                 val req = OneTimeWorkRequestBuilder<AlertWorker>()
-                    .setInputData(workDataOf("ts" to ts, "channel" to channel))
+                    .setInputData(workDataOf("ts" to photoTs, "channel" to channel, "extra_ts" to secondTs))
                     .setConstraints(constraints)
                     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
                     .build()
-                wm.enqueueUniqueWork("alert-$channel-$ts", ExistingWorkPolicy.KEEP, req)
+                wm.enqueueUniqueWork("alert-$channel-$photoTs", ExistingWorkPolicy.KEEP, req)
             }
-            if (AlertStore.load(ctx) != null) schedule(CH_MAIL)
-            if (TelegramStore.load(ctx) != null) schedule(CH_TG)
+            if (AlertStore.load(ctx) != null) schedule(CH_MAIL, ts, extraTs)
+            if (TelegramStore.load(ctx) != null) {
+                schedule(CH_TG, ts)
+                if (extraTs != 0L) schedule(CH_TG, extraTs)
+            }
         }
     }
 }

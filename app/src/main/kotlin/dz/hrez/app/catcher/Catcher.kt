@@ -282,14 +282,13 @@ class CaptureService : LifecycleService() {
             val frontTs = front.third
             store.save(frontTs, front.first, front.second, loc?.latitude, loc?.longitude, lens = "front")
             dz.hrez.app.data.SafExport.enqueue(this, frontTs)
-            AlertWorker.enqueue(this, frontTs)  // emails / Telegrams it as soon as the phone has internet
-            // Note: until send-alert accepts multiple attachments, the optional paid back-camera shot sends a second email.
-            backShot?.let { back ->
-                val backTs = maxOf(back.third, frontTs + 1L)
-                store.save(backTs, back.first, back.second, loc?.latitude, loc?.longitude, lens = "back")
-                dz.hrez.app.data.SafExport.enqueue(this, backTs)
-                AlertWorker.enqueue(this, backTs)
-            }
+            val backTs = backShot?.let { back ->
+                val ts = maxOf(back.third, frontTs + 1L)
+                store.save(ts, back.first, back.second, loc?.latitude, loc?.longitude, lens = "back")
+                dz.hrez.app.data.SafExport.enqueue(this, ts)
+                ts
+            } ?: 0L
+            AlertWorker.enqueue(this, frontTs, extraTs = backTs)  // 1 email with both photos; Telegram sends each cleanly
             if (real && !Prefs.discreetMode(this)) notifyOwner(frontTs)
             finish(true, "")
         } catch (e: Exception) {

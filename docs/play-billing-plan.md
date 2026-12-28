@@ -127,7 +127,7 @@ Implemented in the current working tree (pending real-device test & `supabase fu
 - **Auto-backup of intruder photos via SAF** (user-chosen folder via `OpenDocumentTree`, standard JPEG copies, lock-gated off).
 - **Lock-screen "If found, contact..." notice** (persistent `VISIBILITY_PUBLIC` notification, no overlay permission).
 - **Phone-restarted alert (`BOOT_COMPLETED`) & SIM-swap alert (`READ_PHONE_STATE`)** (via `BootReceiver` + `BootWorker`, no camera from boot).
-- **Multi-photo & event-kind support in `supabase/functions/send-alert/index.ts`** (optional `extra_photo_b64` and `kind: "restart" | "sim"`; redeploy edge function before switching `AlertWorker` to combine front+back into 1 email).
+- **Multi-photo & event-kind support in `supabase/functions/send-alert/index.ts`** (deployed to production; `AlertWorker` combines front + back into 1 email with `intruder.jpg` and `surroundings.jpg`, plus `kind: "restart" | "sim"`).
 
 Still deferred / skipped:
 - **Short audio/video evidence clip (5–10 s)** — deferred because `RECORD_AUDIO` + microphone foreground service adds Play policy overhead and larger attachments.
