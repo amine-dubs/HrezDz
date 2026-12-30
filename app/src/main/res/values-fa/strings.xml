@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">هشدار متجاوز Hrez (%1$s)</string>
     <string name="extras_title">محافظت بیشتر</string>
     <string name="discreet_title">حالت مخفی</string>
-    <string name="discreet_body">از اعلان خنثی استفاده کن و اعلان‌های مزاحم را پنهان کن.</string>
+    <string name="discreet_body">اعلان خنثی نمایش بده و اعلان‌های مزاحم را پنهان کن (در صورت خاموش بودن، پس از باز کردن قفل ظاهر می‌شوند و حدس‌زننده رمز هم می‌تواند ببیند).</string>
     <string name="restart_title">هشدار راه‌اندازی مجدد</string>
     <string name="restart_body">پس از راه‌اندازی مجدد و باز کردن بعدی قفل، هشدار ایمیل/تلگرام با آخرین مکان ارسال شود.</string>
     <string name="sim_title">هشدار تغییر سیم‌کارت</string>

@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Alerta de invasor Hrez (%1$s)</string>
     <string name="extras_title">Proteção extra</string>
     <string name="discreet_title">Modo discreto</string>
-    <string name="discreet_body">Use um aviso neutro e oculte as notificações de intruso.</string>
+    <string name="discreet_body">Use um aviso neutro e oculte as notificações de intruso (desativado, aparecem após desbloquear e quem adivinhar o PIN também pode vê-las).</string>
     <string name="restart_title">Alerta ao reiniciar</string>
     <string name="restart_body">Após reiniciar e desbloquear, envie o alerta por e-mail/Telegram com a última localização conhecida.</string>
     <string name="sim_title">Alerta de troca de chip</string>

@@ -368,7 +368,7 @@
     <string name="tg_alert_caption">Hrez intruder alert (%1$s)</string>
     <string name="extras_title">Extra protection</string>
     <string name="discreet_title">Discreet mode</string>
-    <string name="discreet_body">Use a neutral capture notice and hide intruder notifications.</string>
+    <string name="discreet_body">Use a neutral capture notice and hide intruder notifications (when off, alerts appear after unlock, so a PIN guesser could also see them).</string>
     <string name="restart_title">Phone-restarted alert</string>
     <string name="restart_body">After a reboot and the next unlock, send your alert email/Telegram with the last known location.</string>
     <string name="sim_title">SIM-change alert</string>

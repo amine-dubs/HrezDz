@@ -103,9 +103,14 @@ object OwnerNotice {
 class AdminReceiver : DeviceAdminReceiver() {
     private companion object { const val ATTEMPT_WINDOW_MS = BreakInRule.WINDOW_MS }
 
-    private fun startCapture(context: Context) {
+    private fun startCapture(context: Context, breakIn: Boolean = false) {
         try {
-            ContextCompat.startForegroundService(context, Intent(context, CaptureService::class.java).putExtra(CaptureService.REAL, true))
+            ContextCompat.startForegroundService(
+                context,
+                Intent(context, CaptureService::class.java)
+                    .putExtra(CaptureService.REAL, true)
+                    .putExtra(CaptureService.BREAK_IN, breakIn),
+            )
         } catch (e: Exception) {
             // Android refused to start the camera service from the background; the Catch screen shows why.
             Prefs.setResult(context, false, e.javaClass.simpleName)
@@ -165,6 +170,7 @@ class AdminReceiver : DeviceAdminReceiver() {
         Prefs.setFails(context, 0)
         Prefs.setAlarmFails(context, 0)
         AlarmService.stop(context)
+        OwnerNotice.flush(context)
         if (BreakInRule.shouldCapture(
                 dueAt = dueAt, now = now,
                 breakInOn = Prefs.breakInEnabled(context),
@@ -172,7 +178,7 @@ class AdminReceiver : DeviceAdminReceiver() {
                 premium = dz.hrez.app.data.Entitlement.isPremium(context),
             )
         ) {
-            startCapture(context)
+            startCapture(context, breakIn = true)
         }
     }
 }
@@ -182,6 +188,8 @@ class CaptureService : LifecycleService() {
     companion object {
         /** Set when a wrong unlock started the capture (not the "test" button): the owner then gets a notice. */
         const val REAL = "real"
+        /** Set when triggered right after unlock (break-in photo): skips queueing a notification. */
+        const val BREAK_IN = "break_in"
         private const val FIX_WAIT_MS = 10_000L
     }
     private val handler = Handler(Looper.getMainLooper())
@@ -190,6 +198,7 @@ class CaptureService : LifecycleService() {
     private var busy = false
     private var done = false
     private var real = false
+    private var breakIn = false
     private var takeBack = false
     private var frontShot: Triple<ByteArray, Int, Long>? = null
     private var backShot: Triple<ByteArray, Int, Long>? = null
@@ -202,6 +211,7 @@ class CaptureService : LifecycleService() {
         if (busy) return START_NOT_STICKY
         busy = true
         real = intent?.getBooleanExtra(REAL, false) == true
+        breakIn = intent?.getBooleanExtra(BREAK_IN, false) == true
         takeBack = Prefs.backCameraEnabled(this) && dz.hrez.app.data.Entitlement.isAdFree(this)
         frontShot = null
         backShot = null
@@ -354,7 +364,7 @@ class CaptureService : LifecycleService() {
                 ts
             } ?: 0L
             AlertWorker.enqueue(this, frontTs, extraTs = backTs)  // 1 email with both photos; Telegram sends each cleanly
-            if (real) OwnerNotice.recordPhoto(this, frontTs)
+            if (real && !breakIn) OwnerNotice.recordPhoto(this, frontTs)
             finish(true, "")
         } catch (e: Exception) {
             finish(false, e.javaClass.simpleName)

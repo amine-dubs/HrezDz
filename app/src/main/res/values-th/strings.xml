@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">แจ้งเตือนผู้บุกรุก Hrez (%1$s)</string>
     <string name="extras_title">การป้องกันเพิ่มเติม</string>
     <string name="discreet_title">โหมดไม่เปิดเผย</string>
-    <string name="discreet_body">ใช้การแจ้งเตือนแบบปกติและซ่อนการแจ้งเตือนผู้บุกรุก</string>
+    <string name="discreet_body">ใช้การแจ้งเตือนปกติและซ่อนแจ้งเตือนผู้บุกรุก (หากปิดจะแสดงหลังปลดล็อก ผู้เดา PIN อาจเห็นได้เช่นกัน)</string>
     <string name="restart_title">แจ้งเตือนเมื่อรีสตาร์ต</string>
     <string name="restart_body">หลังรีสตาร์ตและปลดล็อกครั้งถัดไป ให้ส่งอีเมล/Telegram พร้อมตำแหน่งล่าสุด</string>
     <string name="sim_title">แจ้งเตือนเมื่อเปลี่ยนซิม</string>

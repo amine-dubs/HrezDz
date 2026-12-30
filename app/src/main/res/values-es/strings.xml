@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Alerta de intruso Hrez (%1$s)</string>
     <string name="extras_title">Protección extra</string>
     <string name="discreet_title">Modo discreto</string>
-    <string name="discreet_body">Usa un aviso neutro y oculta las notificaciones de intrusos.</string>
+    <string name="discreet_body">Usa un aviso neutro y oculta las notificaciones de intrusos (si está apagado, aparecen al desbloquear y quien adivine el PIN también podría verlas).</string>
     <string name="restart_title">Alerta al reiniciar</string>
     <string name="restart_body">Tras reiniciar y desbloquear, envía la alerta por correo/Telegram con la última ubicación conocida.</string>
     <string name="sim_title">Alerta de cambio de SIM</string>

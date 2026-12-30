@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez alert sa nanghimasok (%1$s)</string>
     <string name="extras_title">Dagdag na proteksiyon</string>
     <string name="discreet_title">Discreet mode</string>
-    <string name="discreet_body">Gumamit ng neutral na abiso at itago ang mga abiso sa nanghihimasok.</string>
+    <string name="discreet_body">Gumamit ng neutral na abiso at itago ang mga abiso sa nanghihimasok (kapag naka-off, lalabas ito pagkatapos mag-unlock at makikita rin ng nakahula ng PIN).</string>
     <string name="restart_title">Alert sa pag-restart</string>
     <string name="restart_body">Pagkatapos mag-reboot at susunod na mag-unlock, ipadala ang alerto sa email/Telegram gamit ang huling lokasyon.</string>
     <string name="sim_title">Alert sa palit ng SIM</string>

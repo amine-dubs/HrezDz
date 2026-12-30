@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Peringatan penyusup Hrez (%1$s)</string>
     <string name="extras_title">Perlindungan ekstra</string>
     <string name="discreet_title">Mode senyap</string>
-    <string name="discreet_body">Gunakan notifikasi netral dan sembunyikan notifikasi penyusup.</string>
+    <string name="discreet_body">Gunakan notifikasi netral dan sembunyikan notifikasi penyusup (saat mati, muncul setelah dibuka dan penebak PIN juga bisa melihatnya).</string>
     <string name="restart_title">Peringatan mulai ulang</string>
     <string name="restart_body">Setelah mulai ulang dan buka kunci berikutnya, kirim peringatan email/Telegram dengan lokasi terakhir.</string>
     <string name="sim_title">Peringatan ganti SIM</string>

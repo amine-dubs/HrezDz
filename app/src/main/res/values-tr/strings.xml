@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez davetsiz misafir uyarısı (%1$s)</string>
     <string name="extras_title">Ek koruma</string>
     <string name="discreet_title">Gizli mod</string>
-    <string name="discreet_body">Sade bir yakalama bildirimi kullan ve izinsiz giriş bildirimlerini gizle.</string>
+    <string name="discreet_body">Sade bir bildirim kullan ve izinsiz giriş bildirimlerini gizle (kapalıyken kilit açılınca görünür; PIN\'i tahmin eden de görebilir).</string>
     <string name="restart_title">Yeniden başlatma uyarısı</string>
     <string name="restart_body">Yeniden başlatma ve bir sonraki kilit açmadan sonra son konumu e-posta/Telegram ile gönder.</string>
     <string name="sim_title">SIM değişikliği uyarısı</string>

@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">تنبيه متسلل من حرز (%1$s)</string>
     <string name="extras_title">حماية إضافية</string>
     <string name="discreet_title">الوضع الخفي</string>
-    <string name="discreet_body">اعرض إشعار التقاط محايداً وأخفِ إشعارات المتسلل.</string>
+    <string name="discreet_body">اعرض إشعار التقاط محايداً وأخفِ إشعارات المتسلل (عند الإيقاف تظهر بعد فتح القفل وقد يراها من خمّن الرمز).</string>
     <string name="restart_title">تنبيه إعادة التشغيل</string>
     <string name="restart_body">بعد إعادة التشغيل وأول فتح للقفل، أرسل تنبيه البريد أو تيليغرام بآخر موقع معروف.</string>
     <string name="sim_title">تنبيه تغيير شريحة SIM</string>

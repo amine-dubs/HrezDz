@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez घुसपैठिया अलर्ट (%1$s)</string>
     <string name="extras_title">अतिरिक्त सुरक्षा</string>
     <string name="discreet_title">गोपनीय मोड</string>
-    <string name="discreet_body">सामान्य कैप्चर सूचना दिखाएँ और घुसपैठिया सूचनाएँ छिपाएँ।</string>
+    <string name="discreet_body">सामान्य सूचना दिखाएँ और घुसपैठिया सूचनाएँ छिपाएँ (बंद होने पर अनलॉक के बाद दिखती हैं, PIN जानने वाला भी देख सकता है)।</string>
     <string name="restart_title">रीस्टार्ट अलर्ट</string>
     <string name="restart_body">रीस्टार्ट और अगली अनलॉक के बाद पिछली लोकेशन के साथ ईमेल/टेलीग्राम अलर्ट भेजें।</string>
     <string name="sim_title">SIM बदलाव अलर्ट</string>

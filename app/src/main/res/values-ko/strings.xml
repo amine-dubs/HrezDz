@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez 침입 알림 (%1$s)</string>
     <string name="extras_title">추가 보호</string>
     <string name="discreet_title">은밀 모드</string>
-    <string name="discreet_body">일반 캡처 알림을 사용하고 침입 알림을 숨깁니다.</string>
+    <string name="discreet_body">일반 알림을 사용하고 침입 알림을 숨깁니다 (꺼두면 잠금 해제 후 표시되어 PIN을 맞힌 사람도 볼 수 있습니다).</string>
     <string name="restart_title">재부팅 알림</string>
     <string name="restart_body">재부팅 후 다음 잠금 해제 시 마지막 위치를 이메일/Telegram으로 보냅니다.</string>
     <string name="sim_title">SIM 변경 알림</string>

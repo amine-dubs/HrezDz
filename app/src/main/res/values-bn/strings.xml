@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez অনুপ্রবেশকারী সতর্কতা (%1$s)</string>
     <string name="extras_title">অতিরিক্ত সুরক্ষা</string>
     <string name="discreet_title">গোপন মোড</string>
-    <string name="discreet_body">সাধারণ ক্যাপচার বিজ্ঞপ্তি ব্যবহার করুন এবং অনুপ্রবেশকারীর বিজ্ঞপ্তি লুকান।</string>
+    <string name="discreet_body">সাধারণ বিজ্ঞপ্তি দেখান এবং অনুপ্রবেশকারীর বিজ্ঞপ্তি লুকান (বন্ধ থাকলে আনলকের পর দেখা যায়, PIN অনুমানকারীও দেখতে পারে)।</string>
     <string name="restart_title">রিস্টার্ট সতর্কতা</string>
     <string name="restart_body">রিস্টার্ট ও পরের আনলকের পর সর্বশেষ অবস্থানসহ ইমেইল/টেলিগ্রাম সতর্কবার্তা পাঠান।</string>
     <string name="sim_title">SIM পরিবর্তন সতর্কতা</string>

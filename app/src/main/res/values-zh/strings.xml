@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez 入侵提醒（%1$s）</string>
     <string name="extras_title">额外保护</string>
     <string name="discreet_title">隐蔽模式</string>
-    <string name="discreet_body">使用中性提示并隐藏防盗入侵通知。</string>
+    <string name="discreet_body">使用中性提示并隐藏防盗入侵通知（关闭时会在解锁后显示，猜中密码的人也可能看到）。</string>
     <string name="restart_title">重启提醒</string>
     <string name="restart_body">重启并在下次解锁后，通过邮件/Telegram 发送最后已知位置。</string>
     <string name="sim_title">换卡提醒</string>

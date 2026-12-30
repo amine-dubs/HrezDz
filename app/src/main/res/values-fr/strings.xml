@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Alerte d\'intrus Hrez (%1$s)</string>
     <string name="extras_title">Protection supplémentaire</string>
     <string name="discreet_title">Mode discret</string>
-    <string name="discreet_body">Utilise un avis neutre et masque les notifications d\'intrus.</string>
+    <string name="discreet_body">Utilise un avis neutre et masque les notifications d\'intrus (désactivé, l\'alerte apparaît après déverrouillage et un voleur devinant le code pourrait la voir).</string>
     <string name="restart_title">Alerte redémarrage</string>
     <string name="restart_body">Après un redémarrage et le prochain déverrouillage, envoie l\'alerte e-mail/Telegram avec la dernière position.</string>
     <string name="sim_title">Alerte changement de SIM</string>

@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Оповещение Hrez (%1$s)</string>
     <string name="extras_title">Доп. защита</string>
     <string name="discreet_title">Скрытый режим</string>
-    <string name="discreet_body">Нейтральное уведомление и скрытие оповещений о вторжении.</string>
+    <string name="discreet_body">Нейтральное уведомление и скрытие оповещений о вторжении (если выкл., видны после разблокировки — их увидит и тот, кто угадал PIN).</string>
     <string name="restart_title">Оповещение о перезагрузке</string>
     <string name="restart_body">После перезагрузки и следующей разблокировки отправить email/Telegram с последним местом.</string>
     <string name="sim_title">Оповещение о смене SIM</string>

@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Alert intruza Hrez (%1$s)</string>
     <string name="extras_title">Dodatkowa ochrona</string>
     <string name="discreet_title">Tryb dyskretny</string>
-    <string name="discreet_body">Neutralne powiadomienie i ukrywanie alertów o włamaniu.</string>
+    <string name="discreet_body">Neutralne powiadomienie i ukrywanie alertów (po wyłączeniu pojawiają się po odblokowaniu i zobaczy je też osoba, która zgadła PIN).</string>
     <string name="restart_title">Alert po restarcie</string>
     <string name="restart_body">Po restarcie i następnym odblokowaniu wyślij alert e-mail/Telegram z ostatnią lokalizacją.</string>
     <string name="sim_title">Alert zmiany SIM</string>

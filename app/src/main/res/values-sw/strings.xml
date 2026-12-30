@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Arifa ya mvamizi Hrez (%1$s)</string>
     <string name="extras_title">Ulinzi wa ziada</string>
     <string name="discreet_title">Hali ya siri</string>
-    <string name="discreet_body">Tumia arifa ya kawaida na ufiche arifa za mvamizi.</string>
+    <string name="discreet_body">Tumia arifa ya kawaida na ufiche arifa za mvamizi (ikizimwa huonekana baada ya kufungua; hata mwenye kubahatisha PIN anaweza kuziona).</string>
     <string name="restart_title">Arifa ya kuanzisha upya</string>
     <string name="restart_body">Baada ya kuanzisha upya na kufungua tena, tuma barua pepe/Telegram yenye mahali pa mwisho.</string>
     <string name="sim_title">Arifa ya kubadilisha SIM</string>

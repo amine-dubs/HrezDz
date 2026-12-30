@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Avviso intruso Hrez (%1$s)</string>
     <string name="extras_title">Protezione extra</string>
     <string name="discreet_title">Modalità discreta</string>
-    <string name="discreet_body">Usa un avviso neutro e nascondi le notifiche di intrusione.</string>
+    <string name="discreet_body">Usa un avviso neutro e nascondi le notifiche di intrusione (disattivato, compaiono dopo lo sblocco e chi indovina il PIN può vederle).</string>
     <string name="restart_title">Avviso riavvio</string>
     <string name="restart_body">Dopo il riavvio e lo sblocco successivo, invia l\'avviso email/Telegram con l\'ultima posizione.</string>
     <string name="sim_title">Avviso cambio SIM</string>

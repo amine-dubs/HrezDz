@@ -367,7 +367,7 @@
     <string name="tg_alert_caption">Hrez-Eindringlingsalarm (%1$s)</string>
     <string name="extras_title">Zusatzschutz</string>
     <string name="discreet_title">Diskreter Modus</string>
-    <string name="discreet_body">Neutralen Hinweis nutzen und Eindringlingsmeldungen ausblenden.</string>
+    <string name="discreet_body">Neutralen Hinweis nutzen und Eindringlingsmeldungen ausblenden (ausgeschaltet erscheinen sie nach dem Entsperren, auch für jemanden, der die PIN errät).</string>
     <string name="restart_title">Neustart-Warnung</string>
     <string name="restart_body">Nach Neustart und nächstem Entsperren E-Mail/Telegram mit dem letzten Standort senden.</string>
     <string name="sim_title">SIM-Wechsel-Warnung</string>
