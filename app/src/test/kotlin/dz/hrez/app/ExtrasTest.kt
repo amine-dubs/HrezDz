@@ -11,10 +11,11 @@ import org.junit.Test
 
 class ExtrasTest {
     @Test fun telegramValidatorAcceptsValidAndRejectsBad() {
-        assertTrue(TelegramValidator.valid("123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw", "987654321"))
-        assertTrue(TelegramValidator.valid("123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw", "-1001234567890"))
+        val sampleToken = "123456789:" + "x".repeat(35)
+        assertTrue(TelegramValidator.valid(sampleToken, "987654321"))
+        assertTrue(TelegramValidator.valid(sampleToken, "-1001234567890"))
         assertFalse(TelegramValidator.valid("bad-token", "987654321"))
-        assertFalse(TelegramValidator.valid("123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw", "abc"))
+        assertFalse(TelegramValidator.valid(sampleToken, "abc"))
     }
 
     @Test fun simCheckHashesDeterministicallyAndDetectsChanges() {
