@@ -22,8 +22,8 @@ android {
         applicationId = "app.hrez"
         minSdk = 26
         targetSdk = 36  // Play requires 36 for new apps since 31 August 2026
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.3.1"
         resourceConfigurations += listOf("en", "fr", "ar", "es", "pt", "de", "it", "tr", "ur", "hi", "bn", "fil", "in", "zh", "ru", "ja", "ko", "vi", "fa", "th", "pl", "nl", "sw")  // "in" is Indonesian
 
         // Public by design (a publishable key is safe in an app). No secret ever goes here.
