@@ -115,7 +115,7 @@
     <string name="sheet_note">مسودة أُعدّت بواسطة Hrez. ليست نموذجاً رسمياً.</string>
     <string name="tab_catch">المتسلل</string>
     <string name="catch_title">صورة المتسلل</string>
-    <string name="catch_sub">بعد محاولات فتح فاشلة تلتقط الكاميرا الأمامية صورة وتسجّل الموقع. كل شيء يبقى على هذا الهاتف إلا إذا فعّلت التنبيه بالبريد الإلكتروني.</string>
+    <string name="catch_sub">بعد محاولات فتح فاشلة، تلتقط الكاميرا الأمامية صورة وتسجّل الموقع. يبقى كل شيء على الهاتف إلا إذا فعّلت البريد أو تيليغرام أو النسخ التلقائي إلى مجلد.</string>
     <string name="catch_enable">تفعيل التقاط المتسلل</string>
     <string name="catch_threshold">صورة بعد هذا العدد من المحاولات الفاشلة</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">تنبيه متسلل من حرز (%1$s)</string>
     <string name="extras_title">حماية إضافية</string>
     <string name="discreet_title">الوضع الخفي</string>
-    <string name="discreet_body">اعرض إشعار التقاط محايداً أثناء القفل؛ تظهر التنبيهات فقط بعد فتح القفل.</string>
+    <string name="discreet_body">اعرض إشعار التقاط محايداً وأخفِ إشعارات المتسلل.</string>
     <string name="restart_title">تنبيه إعادة التشغيل</string>
-    <string name="restart_body">يرسل تنبيهاً مع آخر موقع معروف بعد إعادة تشغيل الهاتف.</string>
+    <string name="restart_body">بعد إعادة التشغيل وأول فتح للقفل، أرسل تنبيه البريد أو تيليغرام بآخر موقع معروف.</string>
     <string name="sim_title">تنبيه تغيير شريحة SIM</string>
-    <string name="sim_body">ينبّهك إذا أُزيلت شريحة SIM النشطة أو استُبدلت بعد إعادة التشغيل.</string>
+    <string name="sim_body">أرسل تنبيهاً بعد إعادة التشغيل وأول فتح للقفل إذا تم تغيير أو إزالة شريحة SIM.</string>
     <string name="sim_perm_needed">صلاحية الهاتف مطلوبة لرصد تغيير شريحة SIM.</string>
     <string name="saf_title">نسخ احتياطي تلقائي لصور المتسلل</string>
     <string name="saf_body_off">اختر مجلداً متزامناً مع السحابة (مثل Google Drive أو Nextcloud أو Syncthing). المجلد المحلي على الهاتف لن يبقى بعد المسح. تُحفظ الصور هناك كملفات JPEG عادية غير مشفّرة.</string>

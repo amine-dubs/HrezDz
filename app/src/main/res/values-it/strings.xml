@@ -115,7 +115,7 @@
     <string name="sheet_note">Bozza preparata con Hrez. Non è un modulo ufficiale.</string>
     <string name="tab_catch">Intruso</string>
     <string name="catch_title">Foto dell\'intruso</string>
-    <string name="catch_sub">Dopo tentativi di sblocco errati, la fotocamera anteriore scatta una foto e annota la posizione. Tutto resta su questo telefono, a meno che tu non attivi l\'avviso via email.</string>
+    <string name="catch_sub">Dopo tentativi errati, la fotocamera frontale scatta una foto e salva la posizione. Tutto resta sul telefono a meno che attivi email, Telegram o backup in cartella.</string>
     <string name="catch_enable">Attiva la cattura dell\'intruso</string>
     <string name="catch_threshold">Foto dopo questo numero di tentativi errati</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Avviso intruso Hrez (%1$s)</string>
     <string name="extras_title">Protezione extra</string>
     <string name="discreet_title">Modalità discreta</string>
-    <string name="discreet_body">Usa un avviso neutro a schermo bloccato; gli avvisi appaiono solo dopo lo sblocco.</string>
+    <string name="discreet_body">Usa un avviso neutro e nascondi le notifiche di intrusione.</string>
     <string name="restart_title">Avviso riavvio</string>
-    <string name="restart_body">Invia avviso con ultima posizione dopo il riavvio.</string>
+    <string name="restart_body">Dopo il riavvio e lo sblocco successivo, invia l\'avviso email/Telegram con l\'ultima posizione.</string>
     <string name="sim_title">Avviso cambio SIM</string>
-    <string name="sim_body">Avvisa se la SIM attiva cambia o viene rimossa.</string>
+    <string name="sim_body">Avvisa dopo il riavvio e lo sblocco successivo se la SIM attiva è stata rimossa o cambiata.</string>
     <string name="sim_perm_needed">Serve il permesso Telefono per rilevare cambi SIM.</string>
     <string name="saf_title">Backup automatico foto intrusi</string>
     <string name="saf_body_off">Scegli una cartella sincronizzata nel cloud (Google Drive, Nextcloud o Syncthing). Una cartella locale non sopravvive al ripristino. Le foto vengono salvate come JPEG non crittografati.</string>

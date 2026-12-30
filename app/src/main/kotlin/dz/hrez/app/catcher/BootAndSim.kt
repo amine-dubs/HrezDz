@@ -122,6 +122,7 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         FoundNotice.sync(context)
         ExpiryReminder.sync(context)
+        dz.hrez.app.data.Billing.ensureSync(context)
         if ((Prefs.restartAlertEnabled(context) || Prefs.simAlertEnabled(context)) && Entitlement.isPremium(context)) {
             val req = OneTimeWorkRequestBuilder<BootWorker>()
                 .setInitialDelay(30, TimeUnit.SECONDS)

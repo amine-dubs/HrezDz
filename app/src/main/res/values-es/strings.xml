@@ -115,7 +115,7 @@
     <string name="sheet_note">Borrador preparado con Hrez. No es un formulario oficial.</string>
     <string name="tab_catch">Intruso</string>
     <string name="catch_title">Foto del intruso</string>
-    <string name="catch_sub">Tras intentos de desbloqueo fallidos, la cámara frontal hace una foto y anota la ubicación. Todo se queda en este teléfono salvo que actives la alerta por correo.</string>
+    <string name="catch_sub">Tras intentos fallidos, la cámara frontal toma una foto y guarda la ubicación. Todo queda en el teléfono salvo que actives correo, Telegram o copia en carpeta.</string>
     <string name="catch_enable">Activar la captura de intrusos</string>
     <string name="catch_threshold">Foto tras este número de intentos fallidos</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Alerta de intruso Hrez (%1$s)</string>
     <string name="extras_title">Protección extra</string>
     <string name="discreet_title">Modo discreto</string>
-    <string name="discreet_body">Usa un aviso neutro mientras esté bloqueado; las alertas aparecen solo al desbloquear.</string>
+    <string name="discreet_body">Usa un aviso neutro y oculta las notificaciones de intrusos.</string>
     <string name="restart_title">Alerta al reiniciar</string>
-    <string name="restart_body">Envía alerta con la última ubicación tras un reinicio.</string>
+    <string name="restart_body">Tras reiniciar y desbloquear, envía la alerta por correo/Telegram con la última ubicación conocida.</string>
     <string name="sim_title">Alerta de cambio de SIM</string>
-    <string name="sim_body">Avisa si la SIM activa se quita o cambia tras reiniciar.</string>
+    <string name="sim_body">Avisa tras reiniciar y desbloquear si se quitó o cambió la tarjeta SIM activa.</string>
     <string name="sim_perm_needed">Se necesita permiso de teléfono para detectar cambios de SIM.</string>
     <string name="saf_title">Copia automática de fotos de intrusos</string>
     <string name="saf_body_off">Elige una carpeta sincronizada en la nube (Google Drive, Nextcloud o Syncthing). Una carpeta local no sobrevivirá a un borrado. Las fotos se guardan como JPEG estándar sin cifrar.</string>

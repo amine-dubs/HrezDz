@@ -115,7 +115,7 @@
     <string name="sheet_note">Rascunho preparado com o Hrez. Não é um formulário oficial.</string>
     <string name="tab_catch">Intruso</string>
     <string name="catch_title">Foto do intruso</string>
-    <string name="catch_sub">Após tentativas erradas de desbloqueio, a câmera frontal tira uma foto e registra a localização. Tudo fica neste celular, a menos que você ative o alerta por e-mail.</string>
+    <string name="catch_sub">Após tentativas erradas, a câmera frontal tira uma foto e anota a localização. Tudo fica no celular, a menos que você ative e-mail, Telegram ou backup em pasta.</string>
     <string name="catch_enable">Ativar a captura de intrusos</string>
     <string name="catch_threshold">Foto após este número de tentativas erradas</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Alerta de invasor Hrez (%1$s)</string>
     <string name="extras_title">Proteção extra</string>
     <string name="discreet_title">Modo discreto</string>
-    <string name="discreet_body">Use um aviso neutro com a tela bloqueada; os alertas aparecem só após desbloquear.</string>
+    <string name="discreet_body">Use um aviso neutro e oculte as notificações de intruso.</string>
     <string name="restart_title">Alerta ao reiniciar</string>
-    <string name="restart_body">Envia alerta com a última localização após reiniciar.</string>
+    <string name="restart_body">Após reiniciar e desbloquear, envie o alerta por e-mail/Telegram com a última localização conhecida.</string>
     <string name="sim_title">Alerta de troca de chip</string>
-    <string name="sim_body">Avisa se o chip ativo for removido ou trocado após reiniciar.</string>
+    <string name="sim_body">Alerte após reiniciar e desbloquear se o chip SIM ativo for removido ou trocado.</string>
     <string name="sim_perm_needed">A permissão de telefone é necessária para detectar troca de chip.</string>
     <string name="saf_title">Backup automático de fotos de invasores</string>
     <string name="saf_body_off">Escolha uma pasta sincronizada na nuvem (Google Drive, Nextcloud ou Syncthing). Uma pasta local não sobrevive a uma limpeza. As fotos são salvas em JPEG comum sem criptografia.</string>

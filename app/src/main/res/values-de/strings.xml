@@ -115,7 +115,7 @@
     <string name="sheet_note">Entwurf, erstellt mit Hrez. Kein amtliches Formular.</string>
     <string name="tab_catch">Ertappt</string>
     <string name="catch_title">Foto des Eindringlings</string>
-    <string name="catch_sub">Nach falschen Entsperrversuchen macht die Frontkamera ein Foto und notiert den Standort. Alles bleibt auf diesem Handy, außer du schaltest den E-Mail-Alarm ein.</string>
+    <string name="catch_sub">Nach falschen Versuchen macht die Frontkamera ein Foto und speichert den Standort. Alles bleibt auf dem Handy, außer du aktivierst E-Mail, Telegram oder Ordner-Backup.</string>
     <string name="catch_enable">Eindringlinge fotografieren</string>
     <string name="catch_threshold">Foto nach so vielen Fehlversuchen</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Hrez-Eindringlingsalarm (%1$s)</string>
     <string name="extras_title">Zusatzschutz</string>
     <string name="discreet_title">Diskreter Modus</string>
-    <string name="discreet_body">Neutralen Hinweis bei gesperrtem Handy nutzen; Meldungen erscheinen erst nach dem Entsperren.</string>
+    <string name="discreet_body">Neutralen Hinweis nutzen und Eindringlingsmeldungen ausblenden.</string>
     <string name="restart_title">Neustart-Warnung</string>
-    <string name="restart_body">Sendet nach einem Neustart eine Warnung mit letztem Standort.</string>
+    <string name="restart_body">Nach Neustart und nächstem Entsperren E-Mail/Telegram mit dem letzten Standort senden.</string>
     <string name="sim_title">SIM-Wechsel-Warnung</string>
-    <string name="sim_body">Warnt, wenn die aktive SIM nach einem Neustart fehlt oder gewechselt wurde.</string>
+    <string name="sim_body">Warnung nach Neustart und nächstem Entsperren, falls die aktive SIM entfernt oder getauscht wurde.</string>
     <string name="sim_perm_needed">Telefonberechtigung wird für die SIM-Prüfung benötigt.</string>
     <string name="saf_title">Auto-Backup für Eindringlingsfotos</string>
     <string name="saf_body_off">Wähle einen cloud-synchronisierten Ordner (Google Drive, Nextcloud oder Syncthing). Ein lokaler Ordner übersteht kein Löschen. Fotos werden dort als normale, unverschlüsselte JPEGs gespeichert.</string>

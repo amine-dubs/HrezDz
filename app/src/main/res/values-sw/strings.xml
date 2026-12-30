@@ -115,7 +115,7 @@
     <string name="sheet_note">Rasimu iliyoandaliwa kwa Hrez. Si fomu rasmi.</string>
     <string name="tab_catch">Nasa</string>
     <string name="catch_title">Picha ya mvamizi</string>
-    <string name="catch_sub">Baada ya majaribio yasiyo sahihi ya kufungua, kamera ya mbele hupiga picha na kurekodi mahali. Kila kitu hubaki kwenye simu hii isipokuwa uwashe arifa ya barua pepe.</string>
+    <string name="catch_sub">Baada ya majaribio mabaya, kamera ya mbele hupiga picha na kuhifadhi eneo. Yote hubaki kwenye simu isipokuwa uwashe barua pepe, Telegram au nakala ya folda.</string>
     <string name="catch_enable">Washa kumpiga picha mvamizi</string>
     <string name="catch_threshold">Picha baada ya majaribio haya mangapi</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Arifa ya mvamizi Hrez (%1$s)</string>
     <string name="extras_title">Ulinzi wa ziada</string>
     <string name="discreet_title">Hali ya siri</string>
-    <string name="discreet_body">Tumia arifa ya kawaida ikiwa imefungwa; arifa zinaonekana tu baada ya kufungua.</string>
+    <string name="discreet_body">Tumia arifa ya kawaida na ufiche arifa za mvamizi.</string>
     <string name="restart_title">Arifa ya kuanzisha upya</string>
-    <string name="restart_body">Tuma eneo la mwisho baada ya simu kuwashwa upya.</string>
+    <string name="restart_body">Baada ya kuanzisha upya na kufungua tena, tuma barua pepe/Telegram yenye mahali pa mwisho.</string>
     <string name="sim_title">Arifa ya kubadilisha SIM</string>
-    <string name="sim_body">Onya ikiwa SIM imetolewa au kubadilishwa baada ya kuwashwa upya.</string>
+    <string name="sim_body">Arifu baada ya kuanzisha upya na kufungua tena ikiwa SIM kadi imetolewa au kubadilishwa.</string>
     <string name="sim_perm_needed">Ruhusa ya Simu inahitajika kutambua mabadiliko ya SIM.</string>
     <string name="saf_title">Hifadhi nakala ya picha kiotomatiki</string>
     <string name="saf_body_off">Chagua folda iliyosawazishwa na wingu (kama Google Drive, Nextcloud au Syncthing). Folda ya simu pekee itapotea simu ikifutwa. Picha huhifadhiwa kama JPEG ya kawaida isiyosimbwa.</string>

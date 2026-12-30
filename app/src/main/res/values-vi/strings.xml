@@ -115,7 +115,7 @@
     <string name="sheet_note">Bản nháp tạo bằng Hrez. Không phải mẫu chính thức.</string>
     <string name="tab_catch">Bắt gặp</string>
     <string name="catch_title">Ảnh kẻ xâm nhập</string>
-    <string name="catch_sub">Sau các lần mở khóa sai, camera trước chụp ảnh và ghi lại vị trí. Mọi thứ nằm trên điện thoại này trừ khi bạn bật cảnh báo qua email.</string>
+    <string name="catch_sub">Sau các lần nhập sai, camera trước chụp ảnh và ghi vị trí. Mọi thứ ở lại trên máy trừ khi bạn bật email, Telegram hoặc sao lưu thư mục.</string>
     <string name="catch_enable">Bật chụp kẻ xâm nhập</string>
     <string name="catch_threshold">Chụp sau số lần mở khóa sai này</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Cảnh báo kẻ xâm nhập Hrez (%1$s)</string>
     <string name="extras_title">Bảo vệ thêm</string>
     <string name="discreet_title">Chế độ kín đáo</string>
-    <string name="discreet_body">Dùng thông báo trung lập khi khóa; cảnh báo chỉ hiện sau khi bạn mở khóa.</string>
+    <string name="discreet_body">Dùng thông báo trung lập và ẩn thông báo xâm nhập.</string>
     <string name="restart_title">Cảnh báo khởi động lại</string>
-    <string name="restart_body">Gửi vị trí gần nhất sau khi máy khởi động lại.</string>
+    <string name="restart_body">Sau khi khởi động lại và mở khóa lần tiếp theo, gửi cảnh báo email/Telegram kèm vị trí gần nhất.</string>
     <string name="sim_title">Cảnh báo đổi SIM</string>
-    <string name="sim_body">Báo nếu SIM bị tháo hoặc thay sau khi khởi động lại.</string>
+    <string name="sim_body">Cảnh báo sau khi khởi động lại và mở khóa lần tiếp theo nếu SIM đang dùng bị tháo hoặc thay.</string>
     <string name="sim_perm_needed">Cần quyền Điện thoại để phát hiện đổi SIM.</string>
     <string name="saf_title">Tự sao lưu ảnh kẻ xâm nhập</string>
     <string name="saf_body_off">Hãy chọn thư mục đồng bộ đám mây (như Google Drive, Nextcloud hoặc Syncthing). Thư mục chỉ trên máy sẽ mất khi xóa sạch. Ảnh được lưu dạng JPEG thường không mã hóa.</string>

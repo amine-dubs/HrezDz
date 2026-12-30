@@ -115,7 +115,7 @@
     <string name="sheet_note">ร่างจัดทำด้วย Hrez ไม่ใช่แบบฟอร์มทางการ</string>
     <string name="tab_catch">จับภาพ</string>
     <string name="catch_title">รูปผู้บุกรุก</string>
-    <string name="catch_sub">เมื่อปลดล็อกผิด กล้องหน้าจะถ่ายรูปและบันทึกตำแหน่ง ทุกอย่างอยู่ในเครื่องนี้เว้นแต่คุณจะเปิดการแจ้งเตือนทางอีเมล</string>
+    <string name="catch_sub">หลังใส่รหัสผิด กล้องหน้าจะถ่ายรูปและบันทึกตำแหน่ง ทุกอย่างอยู่ในเครื่องเว้นแต่คุณเปิดใช้อีเมล Telegram หรือสำรองลงโฟลเดอร์</string>
     <string name="catch_enable">เปิดการถ่ายรูปผู้บุกรุก</string>
     <string name="catch_threshold">ถ่ายรูปหลังปลดล็อกผิดกี่ครั้ง</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">แจ้งเตือนผู้บุกรุก Hrez (%1$s)</string>
     <string name="extras_title">การป้องกันเพิ่มเติม</string>
     <string name="discreet_title">โหมดไม่เปิดเผย</string>
-    <string name="discreet_body">ใช้การแจ้งเตือนแบบปกติขณะล็อก และแสดงการแจ้งเตือนหลังปลดล็อกเท่านั้น</string>
+    <string name="discreet_body">ใช้การแจ้งเตือนแบบปกติและซ่อนการแจ้งเตือนผู้บุกรุก</string>
     <string name="restart_title">แจ้งเตือนเมื่อรีสตาร์ต</string>
-    <string name="restart_body">ส่งตำแหน่งล่าสุดหลังรีสตาร์ตเครื่อง</string>
+    <string name="restart_body">หลังรีสตาร์ตและปลดล็อกครั้งถัดไป ให้ส่งอีเมล/Telegram พร้อมตำแหน่งล่าสุด</string>
     <string name="sim_title">แจ้งเตือนเมื่อเปลี่ยนซิม</string>
-    <string name="sim_body">เตือนหากซิมถูกถอดหรือเปลี่ยนหลังรีสตาร์ต</string>
+    <string name="sim_body">แจ้งเตือนหลังรีสตาร์ตและปลดล็อกครั้งถัดไปหากซิมที่ใช้งานถูกถอดหรือเปลี่ยน</string>
     <string name="sim_perm_needed">ต้องใช้สิทธิ์โทรศัพท์เพื่อตรวจจับการเปลี่ยนซิม</string>
     <string name="saf_title">สำรองรูปผู้บุกรุกอัตโนมัติ</string>
     <string name="saf_body_off">เลือกโฟลเดอร์ที่ซิงก์กับคลาวด์ (เช่น Google Drive, Nextcloud หรือ Syncthing) โฟลเดอร์ในเครื่องจะหายหากล้างเครื่อง รูปจะบันทึกเป็น JPEG ปกติที่ไม่เข้ารหัส</string>

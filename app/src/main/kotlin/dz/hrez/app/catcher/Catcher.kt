@@ -57,16 +57,17 @@ object OwnerNotice {
     }
 
     fun recordPhoto(c: Context, ts: Long) {
+        // Never notify immediately (especially during a break-in unlock): wait until the owner opens Hrez.
         Prefs.setPendingPhotoTs(c, ts)
-        if (!isLocked(c)) flush(c)
     }
 
-    /** Shows any queued intruder photo or failed-unlock notice now that the owner unlocked the phone. */
+    /** Shows any queued intruder photo or failed-unlock notice once the owner opens Hrez (suppressed in discreet mode). */
     fun flush(c: Context) = runCatching {
         val photoTs = Prefs.pendingPhotoTs(c)
         val fails = Prefs.pendingFailCount(c)
         if (photoTs == 0L && fails <= 0) return@runCatching
         Prefs.clearPendingOwnerAlert(c)
+        if (Prefs.discreetMode(c)) return@runCatching
         if (!androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled()) return@runCatching
         val text = Locales.wrap(c)
         val nm = c.getSystemService(NotificationManager::class.java)
@@ -118,7 +119,17 @@ class AdminReceiver : DeviceAdminReceiver() {
         val wrong = (if (stale) 0 else Prefs.alarmFails(context)) + 1
         Prefs.setLastFail(context, wrong)  // shown on the Catch tab, so a silent alarm can be diagnosed
         Prefs.alarmLog(context, "wrong code #$wrong")
-        OwnerNotice.recordFail(context, wrong)
+        val premium = dz.hrez.app.data.Entitlement.isPremium(context)
+        val capOn = Prefs.captureEnabled(context)
+        val alarmOn = Prefs.alarmEnabled(context)
+        val minTrigger = minOf(
+            if (capOn) Prefs.threshold(context) else Int.MAX_VALUE,
+            if (alarmOn) Prefs.alarmThreshold(context) else Int.MAX_VALUE,
+        )
+        // Never notify free users, disabled setups, or a single typo (unless explicitly set to trigger at 1).
+        if (premium && (capOn || alarmOn) && wrong >= (if (minTrigger == 1) 1 else 2)) {
+            OwnerNotice.recordFail(context, wrong)
+        }
         // The alarm is Premium: from the chosen wrong attempt count it shouts "thief" until the phone is unlocked.
         Prefs.setAlarmFails(context, wrong)
         if (wrong >= Prefs.alarmThreshold(context)) {
@@ -154,7 +165,6 @@ class AdminReceiver : DeviceAdminReceiver() {
         Prefs.setFails(context, 0)
         Prefs.setAlarmFails(context, 0)
         AlarmService.stop(context)
-        OwnerNotice.flush(context)
         if (BreakInRule.shouldCapture(
                 dueAt = dueAt, now = now,
                 breakInOn = Prefs.breakInEnabled(context),

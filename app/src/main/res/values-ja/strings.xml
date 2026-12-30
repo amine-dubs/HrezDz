@@ -115,7 +115,7 @@
     <string name="sheet_note">Hrez で作成した下書きです。公式の用紙ではありません。</string>
     <string name="tab_catch">撮影</string>
     <string name="catch_title">侵入者の写真</string>
-    <string name="catch_sub">ロック解除に失敗すると、前面カメラが撮影し、場所を記録します。メール通知をオンにしない限り、すべてこのスマホの中に残ります。</string>
+    <string name="catch_sub">失敗後に前面カメラで撮影し位置を記録します。メール、Telegram、フォルダ保存を有効にしない限り端末内に保存されます。</string>
     <string name="catch_enable">侵入者の撮影をオンにする</string>
     <string name="catch_threshold">何回失敗したら撮影するか</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Hrez 侵入検知 (%1$s)</string>
     <string name="extras_title">追加の保護</string>
     <string name="discreet_title">ステルスモード</string>
-    <string name="discreet_body">ロック中は目立たない通知を使い、解除後にのみアラートを表示します。</string>
+    <string name="discreet_body">目立たない通知を使い、侵入通知を非表示にします。</string>
     <string name="restart_title">再起動アラート</string>
-    <string name="restart_body">再起動後に最後の位置情報を通知します。</string>
+    <string name="restart_body">再起動と次のロック解除の後に、最終位置をメール/Telegram で送信します。</string>
     <string name="sim_title">SIM 変更アラート</string>
-    <string name="sim_body">再起動後に SIM が抜かれたか変更されたら通知します。</string>
+    <string name="sim_body">再起動と次のロック解除の後に、SIM が変更・取り外されていたら通知します。</string>
     <string name="sim_perm_needed">SIM 変更の検知に電話の権限が必要です。</string>
     <string name="saf_title">侵入写真の自動バックアップ</string>
     <string name="saf_body_off">クラウド同期フォルダ（Google Drive、Nextcloud、Syncthing など）を選択してください。端末内のみのフォルダは初期化で消えます。写真は非暗号化 JPEG で保存されます。</string>

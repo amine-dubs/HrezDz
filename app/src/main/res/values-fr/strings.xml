@@ -115,7 +115,7 @@
     <string name="sheet_note">Brouillon préparé avec Hrez. Ce n\'est pas un formulaire officiel.</string>
     <string name="tab_catch">Intrus</string>
     <string name="catch_title">Photo d\'intrus</string>
-    <string name="catch_sub">Après des échecs de déverrouillage, la caméra avant prend une photo et note la position. Tout reste sur ce téléphone, sauf si vous activez l\'alerte par e-mail.</string>
+    <string name="catch_sub">Après des échecs de déverrouillage, la caméra avant prend une photo et note la position. Tout reste sur ce téléphone sauf si vous activez e-mail, Telegram ou la sauvegarde dans un dossier.</string>
     <string name="catch_enable">Activer la capture d\'intrus</string>
     <string name="catch_threshold">Photo après ce nombre d\'échecs</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Alerte d\'intrus Hrez (%1$s)</string>
     <string name="extras_title">Protection supplémentaire</string>
     <string name="discreet_title">Mode discret</string>
-    <string name="discreet_body">Affiche un avis discret pendant le verrouillage ; les alertes n\'apparaissent qu\'après déverrouillage.</string>
+    <string name="discreet_body">Utilise un avis neutre et masque les notifications d\'intrus.</string>
     <string name="restart_title">Alerte redémarrage</string>
-    <string name="restart_body">Envoie une alerte avec la dernière position connue après un redémarrage.</string>
+    <string name="restart_body">Après un redémarrage et le prochain déverrouillage, envoie l\'alerte e-mail/Telegram avec la dernière position.</string>
     <string name="sim_title">Alerte changement de SIM</string>
-    <string name="sim_body">Alerte si la carte SIM active est retirée ou remplacée après un redémarrage.</string>
+    <string name="sim_body">Alerte après un redémarrage et le prochain déverrouillage si la carte SIM active est retirée ou changée.</string>
     <string name="sim_perm_needed">L\'autorisation Téléphone est nécessaire pour détecter un changement de SIM.</string>
     <string name="saf_title">Sauvegarde auto des photos d\'intrus</string>
     <string name="saf_body_off">Choisissez un dossier synchronisé dans le cloud (Google Drive, Nextcloud ou Syncthing). Un dossier local ne survivra pas à un effacement. Les photos y sont enregistrées en JPEG standard non chiffré.</string>

@@ -115,7 +115,7 @@
     <string name="sheet_note">Hrez ile hazırlanmış taslaktır. Resmi form değildir.</string>
     <string name="tab_catch">Yakala</string>
     <string name="catch_title">Davetsiz misafir fotoğrafı</string>
-    <string name="catch_sub">Yanlış kilit açma denemelerinden sonra ön kamera fotoğraf çeker ve konumu kaydeder. E-posta uyarısını açmadıkça her şey bu telefonda kalır.</string>
+    <string name="catch_sub">Yanlış denemelerden sonra ön kamera fotoğraf çeker ve konumu kaydeder. E-posta, Telegram veya klasör yedeğini açmadıkça her şey telefonda kalır.</string>
     <string name="catch_enable">Davetsiz misafiri fotoğrafla</string>
     <string name="catch_threshold">Bu kadar yanlış denemeden sonra fotoğraf</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Hrez davetsiz misafir uyarısı (%1$s)</string>
     <string name="extras_title">Ek koruma</string>
     <string name="discreet_title">Gizli mod</string>
-    <string name="discreet_body">Kilitliyken sade bir bildirim göster; uyarılar yalnızca kilidi açtıktan sonra görünür.</string>
+    <string name="discreet_body">Sade bir yakalama bildirimi kullan ve izinsiz giriş bildirimlerini gizle.</string>
     <string name="restart_title">Yeniden başlatma uyarısı</string>
-    <string name="restart_body">Yeniden başlatma sonrası son konumla uyarı gönderir.</string>
+    <string name="restart_body">Yeniden başlatma ve bir sonraki kilit açmadan sonra son konumu e-posta/Telegram ile gönder.</string>
     <string name="sim_title">SIM değişikliği uyarısı</string>
-    <string name="sim_body">Yeniden başlatma sonrası SIM değişirse veya çıkarılırsa uyarır.</string>
+    <string name="sim_body">Etkin SIM kart çıkarıldı veya değiştirildiyse yeniden başlatma ve sonraki kilit açmada uyar.</string>
     <string name="sim_perm_needed">SIM değişikliğini algılamak için Telefon izni gerekir.</string>
     <string name="saf_title">Fotoğrafları otomatik yedekle</string>
     <string name="saf_body_off">Bulutla eşzamanlanan bir klasör seçin (Google Drive, Nextcloud veya Syncthing). Yalnızca telefonda olan klasör silinince kaybolur. Fotoğraflar şifresiz JPEG olarak kaydedilir.</string>

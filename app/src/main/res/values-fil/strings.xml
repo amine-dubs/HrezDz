@@ -115,7 +115,7 @@
     <string name="sheet_note">Draft na inihanda gamit ang Hrez. Hindi opisyal na form.</string>
     <string name="tab_catch">Hulihin</string>
     <string name="catch_title">Larawan ng nanghimasok</string>
-    <string name="catch_sub">Pagkatapos ng mga maling pagtatangkang mag-unlock, kukuha ng larawan ang front camera at itatala ang lokasyon. Mananatili ang lahat sa teleponong ito maliban kung i-on mo ang email alert.</string>
+    <string name="catch_sub">Pagkatapos ng maling subok, kukuha ng larawan ang front camera at itatala ang lokasyon. Mananatili ito sa telepono maliban kung paganahin ang email, Telegram, o folder backup.</string>
     <string name="catch_enable">I-on ang pagkuha sa nanghimasok</string>
     <string name="catch_threshold">Larawan pagkatapos ng ganito karaming maling pag-unlock</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Hrez alert sa nanghimasok (%1$s)</string>
     <string name="extras_title">Dagdag na proteksiyon</string>
     <string name="discreet_title">Discreet mode</string>
-    <string name="discreet_body">Gumamit ng neutral na abiso habang naka-lock; lalabas lang ang alerto pagkatapos mag-unlock.</string>
+    <string name="discreet_body">Gumamit ng neutral na abiso at itago ang mga abiso sa nanghihimasok.</string>
     <string name="restart_title">Alert sa pag-restart</string>
-    <string name="restart_body">Magpadala ng huling lokasyon matapos mag-restart.</string>
+    <string name="restart_body">Pagkatapos mag-reboot at susunod na mag-unlock, ipadala ang alerto sa email/Telegram gamit ang huling lokasyon.</string>
     <string name="sim_title">Alert sa palit ng SIM</string>
-    <string name="sim_body">Mag-alert kung inalis o pinalitan ang SIM matapos mag-restart.</string>
+    <string name="sim_body">Mag-alerto pagkatapos mag-reboot at susunod na mag-unlock kung inalis o pinalitan ang SIM.</string>
     <string name="sim_perm_needed">Kailangan ng Phone permission para sa SIM check.</string>
     <string name="saf_title">Auto-backup ng mga larawan</string>
     <string name="saf_body_off">Pumili ng folder na naka-sync sa cloud (tulad ng Google Drive, Nextcloud o Syncthing). Mawawala ang lokal na folder kapag na-wipe. Naka-save bilang karaniwang JPEG na hindi naka-encrypt.</string>

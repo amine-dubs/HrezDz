@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
         dz.hrez.app.data.Entitlement.load(this)
         dz.hrez.app.catcher.ExpiryReminder.sync(this)
         dz.hrez.app.catcher.FoundNotice.sync(this, force = false)
+        dz.hrez.app.data.Billing.ensureSync(this)
         dz.hrez.app.data.Billing.init(this)
         justCreated = true
         dz.hrez.app.ads.Ads.init(this)

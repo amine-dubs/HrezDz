@@ -115,7 +115,7 @@
     <string name="sheet_note">Draf dibuat dengan Hrez. Bukan formulir resmi.</string>
     <string name="tab_catch">Tangkap</string>
     <string name="catch_title">Foto penyusup</string>
-    <string name="catch_sub">Setelah percobaan buka kunci yang salah, kamera depan mengambil foto dan mencatat lokasi. Semuanya tetap di ponsel ini kecuali Anda mengaktifkan peringatan email.</string>
+    <string name="catch_sub">Setelah percobaan salah, kamera depan mengambil foto dan mencatat lokasi. Semuanya tetap di ponsel kecuali Anda mengaktifkan email, Telegram, atau cadangan folder.</string>
     <string name="catch_enable">Aktifkan foto penyusup</string>
     <string name="catch_threshold">Foto setelah percobaan gagal sebanyak ini</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Peringatan penyusup Hrez (%1$s)</string>
     <string name="extras_title">Perlindungan ekstra</string>
     <string name="discreet_title">Mode senyap</string>
-    <string name="discreet_body">Gunakan notifikasi netral saat terkunci; peringatan hanya muncul setelah Anda membuka kunci.</string>
+    <string name="discreet_body">Gunakan notifikasi netral dan sembunyikan notifikasi penyusup.</string>
     <string name="restart_title">Peringatan mulai ulang</string>
-    <string name="restart_body">Kirim lokasi terakhir setelah ponsel dinyalakan ulang.</string>
+    <string name="restart_body">Setelah mulai ulang dan buka kunci berikutnya, kirim peringatan email/Telegram dengan lokasi terakhir.</string>
     <string name="sim_title">Peringatan ganti SIM</string>
-    <string name="sim_body">Beri tahu jika SIM aktif dilepas atau diganti setelah reboot.</string>
+    <string name="sim_body">Beri peringatan setelah mulai ulang dan buka kunci berikutnya jika kartu SIM aktif dilepas atau diganti.</string>
     <string name="sim_perm_needed">Izin Telepon diperlukan untuk mendeteksi ganti SIM.</string>
     <string name="saf_title">Cadangan otomatis foto penyusup</string>
     <string name="saf_body_off">Pilih folder yang disinkronkan ke cloud (seperti Google Drive, Nextcloud, atau Syncthing). Folder lokal akan hilang jika ponsel direset. Foto disimpan sebagai JPEG biasa tanpa enkripsi.</string>

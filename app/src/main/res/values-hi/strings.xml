@@ -115,7 +115,7 @@
     <string name="sheet_note">Hrez से तैयार मसौदा। सरकारी फ़ॉर्म नहीं।</string>
     <string name="tab_catch">पकड़ें</string>
     <string name="catch_title">घुसपैठिए की तस्वीर</string>
-    <string name="catch_sub">ग़लत अनलॉक कोशिशों के बाद सामने वाला कैमरा तस्वीर लेता है और जगह नोट करता है। सब कुछ इसी फ़ोन में रहता है, जब तक आप ईमेल अलर्ट चालू न करें।</string>
+    <string name="catch_sub">ग़लत प्रयासों के बाद फ़्रंट कैमरा फ़ोटो लेता और लोकेशन दर्ज करता है। जब तक आप ईमेल, टेलीग्राम या फ़ोल्डर बैकअप चालू न करें, सब फ़ोन पर रहता है।</string>
     <string name="catch_enable">घुसपैठिए की तस्वीर लेना चालू करें</string>
     <string name="catch_threshold">इतनी ग़लत कोशिशों के बाद तस्वीर</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Hrez घुसपैठिया अलर्ट (%1$s)</string>
     <string name="extras_title">अतिरिक्त सुरक्षा</string>
     <string name="discreet_title">गोपनीय मोड</string>
-    <string name="discreet_body">लॉक होने पर सामान्य सूचना दिखाएँ; अलर्ट केवल अनलॉक करने के बाद दिखते हैं।</string>
+    <string name="discreet_body">सामान्य कैप्चर सूचना दिखाएँ और घुसपैठिया सूचनाएँ छिपाएँ।</string>
     <string name="restart_title">रीस्टार्ट अलर्ट</string>
-    <string name="restart_body">फ़ोन रीस्टार्ट होने पर पिछली लोकेशन के साथ अलर्ट भेजें।</string>
+    <string name="restart_body">रीस्टार्ट और अगली अनलॉक के बाद पिछली लोकेशन के साथ ईमेल/टेलीग्राम अलर्ट भेजें।</string>
     <string name="sim_title">SIM बदलाव अलर्ट</string>
-    <string name="sim_body">रीस्टार्ट के बाद SIM हटने या बदलने पर अलर्ट दें।</string>
+    <string name="sim_body">रीस्टार्ट और अगली अनलॉक के बाद यदि सक्रिय SIM बदला या हटाया गया हो तो अलर्ट भेजें।</string>
     <string name="sim_perm_needed">SIM बदलाव पहचानने के लिए फ़ोन अनुमति ज़रूरी है।</string>
     <string name="saf_title">फ़ोटो का ऑटो बैकअप</string>
     <string name="saf_body_off">क्लाउड-सिंक फ़ोल्डर चुनें (जैसे Google Drive, Nextcloud या Syncthing)। केवल फ़ोन का फ़ोल्डर वाइप के बाद नहीं बचेगा। फ़ोटो सामान्य बिना एन्क्रिप्टेड JPEG में सेव होंगी।</string>

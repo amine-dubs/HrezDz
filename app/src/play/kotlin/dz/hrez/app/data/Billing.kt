@@ -7,6 +7,14 @@ import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClient.BillingResponseCode
@@ -21,7 +29,11 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import dz.hrez.app.ads.Ads
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import java.lang.ref.WeakReference
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
 
 /** Google Play Billing wrapper (play flavor only). Direct builds use a no-op stub. */
 object Billing : PurchasesUpdatedListener {
@@ -29,6 +41,31 @@ object Billing : PurchasesUpdatedListener {
     private const val PLAN_MONTHLY = "monthly"
     private const val PLAN_YEARLY = "yearly"
     private const val OFFER_TRIAL = "trial-7d"
+    private const val WORK_SYNC = "sub-sync"
+    private const val SYNC_INTERVAL_DAYS = 25L
+
+    /** Keeps a background verification queued while subscribed so users who never open the app stay covered. */
+    fun ensureSync(context: Context) {
+        val c = context.applicationContext
+        Entitlement.load(c)
+        if (Rules.isSubActive(Entitlement.state, System.currentTimeMillis())) enqueueSync(c, ExistingWorkPolicy.KEEP)
+    }
+
+    /** Reschedules the next background check 25 days out after a successful Play verification. */
+    fun scheduleSync(context: Context) = enqueueSync(context.applicationContext, ExistingWorkPolicy.REPLACE)
+
+    fun cancelSync(context: Context) {
+        WorkManager.getInstance(context.applicationContext).cancelUniqueWork(WORK_SYNC)
+    }
+
+    private fun enqueueSync(c: Context, policy: ExistingWorkPolicy) {
+        val req = OneTimeWorkRequestBuilder<SubscriptionSyncWorker>()
+            .setInitialDelay(SYNC_INTERVAL_DAYS, TimeUnit.DAYS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.HOURS)
+            .build()
+        WorkManager.getInstance(c).enqueueUniqueWork(WORK_SYNC, policy, req)
+    }
 
     data class PlanOption(
         val basePlanId: String,
@@ -164,8 +201,6 @@ object Billing : PurchasesUpdatedListener {
         )
     }
 
-    private fun hasSub(purchase: Purchase): Boolean = purchase.productsList.any { it.productId == SUB_ID }
-
     private fun queryPurchases(bc: BillingClient) {
         val c = appCtx ?: return
         val params = QueryPurchasesParams.newBuilder().setProductType(ProductType.SUBS).build()
@@ -179,8 +214,10 @@ object Billing : PurchasesUpdatedListener {
                 pending = active.isEmpty() && hasPending
                 if (active.isNotEmpty()) {
                     Entitlement.setSubscription(c, active = true)
+                    scheduleSync(c)
                 } else {
                     val lapsed = Entitlement.setSubscription(c, active = false)
+                    cancelSync(c)
                     if (lapsed) {
                         activityRef?.get()?.let { act ->
                             if (!act.isFinishing && !act.isDestroyed) Ads.init(act)
@@ -203,14 +240,65 @@ object Billing : PurchasesUpdatedListener {
             if (active.isEmpty()) return@post  // PENDING purchases stay locked until Play transitions them to PURCHASED.
             active.forEach { acknowledgeIfNeeded(bc, it) }
             Entitlement.setSubscription(c, active = true)
+            scheduleSync(c)
         }
     }
 
-    private fun acknowledgeIfNeeded(bc: BillingClient, purchase: Purchase) {
+    internal fun acknowledgeIfNeeded(bc: BillingClient, purchase: Purchase) {
         if (purchase.isAcknowledged) return
         val params = AcknowledgePurchaseParams.newBuilder()
             .setPurchaseToken(purchase.purchaseToken)
             .build()
         bc.acknowledgePurchase(params) { /* Retry happens automatically on the next refresh() if transient. */ }
+    }
+
+    internal fun hasSub(purchase: Purchase): Boolean = purchase.productsList.any { it.productId == SUB_ID }
+}
+
+/** Re-verifies an active Play subscription around day 25 so users who rarely open Hrez are never cut off at day 35. */
+class SubscriptionSyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val c = applicationContext
+        Entitlement.load(c)
+        if (Entitlement.unreadable || !Entitlement.state.subActive) return Result.success()
+        val bc = BillingClient.newBuilder(c)
+            .setListener { _, _ -> }
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+            .build()
+        return try {
+            val outcome = withTimeoutOrNull(20_000L) {
+                val connected = suspendCancellableCoroutine<Boolean> { cont ->
+                    bc.startConnection(object : BillingClientStateListener {
+                        override fun onBillingSetupFinished(result: BillingResult) {
+                            if (cont.isActive) cont.resume(result.responseCode == BillingResponseCode.OK)
+                        }
+                        override fun onBillingServiceDisconnected() {
+                            if (cont.isActive) cont.resume(false)
+                        }
+                    })
+                }
+                if (!connected) return@withTimeoutOrNull null
+                suspendCancellableCoroutine<Pair<Int, List<Purchase>>> { cont ->
+                    bc.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(ProductType.SUBS).build()) { res, list ->
+                        if (cont.isActive) cont.resume(res.responseCode to list)
+                    }
+                }
+            } ?: return if (runAttemptCount < 12) Result.retry() else Result.success()
+
+            val (code, purchases) = outcome
+            if (code != BillingResponseCode.OK) return if (runAttemptCount < 12) Result.retry() else Result.success()
+            val active = purchases.filter { Billing.hasSub(it) && it.purchaseState == Purchase.PurchaseState.PURCHASED }
+            if (active.isNotEmpty()) {
+                active.forEach { Billing.acknowledgeIfNeeded(bc, it) }
+                Entitlement.setSubscription(c, active = true)
+                Billing.scheduleSync(c)
+            } else {
+                Entitlement.setSubscription(c, active = false)
+                Billing.cancelSync(c)
+            }
+            Result.success()
+        } finally {
+            runCatching { bc.endConnection() }
+        }
     }
 }

@@ -115,7 +115,7 @@
     <string name="sheet_note">由 Hrez 生成的草稿，非官方表格。</string>
     <string name="tab_catch">抓拍</string>
     <string name="catch_title">入侵者照片</string>
-    <string name="catch_sub">解锁失败后，前置摄像头会拍照并记录位置。除非您开启邮件提醒，否则所有内容都保存在本手机上。</string>
+    <string name="catch_sub">输错密码后前置摄像头会拍照并记录位置。除非您启用邮件、Telegram 或文件夹备份，否则数据都留在本机。</string>
     <string name="catch_enable">开启入侵者抓拍</string>
     <string name="catch_threshold">解锁失败几次后拍照</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Hrez 入侵提醒（%1$s）</string>
     <string name="extras_title">额外保护</string>
     <string name="discreet_title">隐蔽模式</string>
-    <string name="discreet_body">锁屏时使用中性提示；提醒仅在解锁后显示。</string>
+    <string name="discreet_body">使用中性提示并隐藏防盗入侵通知。</string>
     <string name="restart_title">重启提醒</string>
-    <string name="restart_body">手机重启后发送最后已知位置。</string>
+    <string name="restart_body">重启并在下次解锁后，通过邮件/Telegram 发送最后已知位置。</string>
     <string name="sim_title">换卡提醒</string>
-    <string name="sim_body">重启后若 SIM 卡被拔出或更换则提醒。</string>
+    <string name="sim_body">重启并在下次解锁后，如检测到当前 SIM 卡被更换或拔出则发送提醒。</string>
     <string name="sim_perm_needed">需要电话权限以检测 SIM 变化。</string>
     <string name="saf_title">入侵照片自动备份</string>
     <string name="saf_body_off">请选择云同步文件夹（如 Google Drive、Nextcloud 或 Syncthing）。仅本地文件夹在清空手机后会丢失。照片将以普通未加密 JPEG 保存。</string>

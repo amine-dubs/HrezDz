@@ -115,7 +115,7 @@
     <string name="sheet_note">Hrez سے تیار کردہ مسودہ۔ سرکاری فارم نہیں۔</string>
     <string name="tab_catch">پکڑیں</string>
     <string name="catch_title">گھسنے والے کی تصویر</string>
-    <string name="catch_sub">غلط ان لاک کوششوں کے بعد سامنے والا کیمرا تصویر لیتا ہے اور مقام نوٹ کرتا ہے۔ سب کچھ اسی فون میں رہتا ہے، سوائے اس کے کہ آپ ای میل الرٹ آن کریں۔</string>
+    <string name="catch_sub">غلط کوششوں کے بعد فرنٹ کیمرہ تصویر لیتا اور مقام محفوظ کرتا ہے۔ جب تک ای میل، ٹیلی گرام یا فولڈر بیک اپ فعال نہ کریں سب کچھ فون پر ہی رہتا ہے۔</string>
     <string name="catch_enable">گھسنے والے کی تصویر لینا آن کریں</string>
     <string name="catch_threshold">اتنی ناکام کوششوں کے بعد تصویر</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Hrez گھسنے والے کا الرٹ (%1$s)</string>
     <string name="extras_title">اضافی تحفظ</string>
     <string name="discreet_title">خفیہ موڈ</string>
-    <string name="discreet_body">لاک کے دوران سادہ اطلاع دکھائیں؛ الرٹس صرف ان لاک کرنے کے بعد ظاہر ہوں۔</string>
+    <string name="discreet_body">سادہ کیپچر نوٹس دکھائیں اور گھسنے والے کی اطلاعات چھپائیں۔</string>
     <string name="restart_title">ری اسٹارٹ الرٹ</string>
-    <string name="restart_body">فون دوبارہ چلنے پر آخری مقام کے ساتھ الرٹ بھیجیں۔</string>
+    <string name="restart_body">ری اسٹارٹ اور اگلی بار ان لاک ہونے پر آخری مقام ای میل/ٹیلی گرام پر بھیجیں۔</string>
     <string name="sim_title">سم تبدیلی الرٹ</string>
-    <string name="sim_body">دوبارہ چلنے پر سم ہٹنے یا بدلنے پر الرٹ دیں۔</string>
+    <string name="sim_body">اگر ری اسٹارٹ اور اگلی ان لاک پر سم کارڈ نکالا یا بدلا گیا ہو تو الرٹ بھیجیں۔</string>
     <string name="sim_perm_needed">سم تبدیلی جاننے کے لیے فون اجازت درکار ہے۔</string>
     <string name="saf_title">تصاویر کا خودکار بیک اپ</string>
     <string name="saf_body_off">کلاؤڈ سے ہم آہنگ فولڈر منتخب کریں (جیسے Google Drive، Nextcloud یا Syncthing)۔ صرف فون والا فولڈر وائپ کے بعد باقی نہیں رہے گا۔ تصاویر عام غیر خفیہ JPEG کے طور پر محفوظ ہوں گی۔</string>

@@ -115,7 +115,7 @@
     <string name="sheet_note">Szkic przygotowany w aplikacji Hrez. Nie jest to oficjalny formularz.</string>
     <string name="tab_catch">Intruz</string>
     <string name="catch_title">Zdjęcie intruza</string>
-    <string name="catch_sub">Po błędnych próbach odblokowania przedni aparat robi zdjęcie i zapisuje lokalizację. Wszystko zostaje w tym telefonie, chyba że włączysz alert e-mail.</string>
+    <string name="catch_sub">Po błędnych próbach przedni aparat robi zdjęcie i zapisuje lokalizację. Wszystko zostaje na telefonie, chyba że włączysz e-mail, Telegram lub kopię w folderze.</string>
     <string name="catch_enable">Włącz zdjęcia intruza</string>
     <string name="catch_threshold">Zdjęcie po tylu nieudanych próbach</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Alert intruza Hrez (%1$s)</string>
     <string name="extras_title">Dodatkowa ochrona</string>
     <string name="discreet_title">Tryb dyskretny</string>
-    <string name="discreet_body">Neutralne powiadomienie na blokadzie; alerty pojawiają się dopiero po odblokowaniu.</string>
+    <string name="discreet_body">Neutralne powiadomienie i ukrywanie alertów o włamaniu.</string>
     <string name="restart_title">Alert po restarcie</string>
-    <string name="restart_body">Wysyła ostatnią znaną lokalizację po restarcie.</string>
+    <string name="restart_body">Po restarcie i następnym odblokowaniu wyślij alert e-mail/Telegram z ostatnią lokalizacją.</string>
     <string name="sim_title">Alert zmiany SIM</string>
-    <string name="sim_body">Ostrzega po restarcie, jeśli karta SIM została wyjęta lub zmieniona.</string>
+    <string name="sim_body">Ostrzeż po restarcie i następnym odblokowaniu, jeśli aktywna karta SIM została wyjęta lub zmieniona.</string>
     <string name="sim_perm_needed">Do wykrywania zmiany SIM potrzebne jest uprawnienie Telefon.</string>
     <string name="saf_title">Auto-kopia zdjęć intruza</string>
     <string name="saf_body_off">Wybierz folder synchronizowany z chmurą (Google Drive, Nextcloud lub Syncthing). Lokalny folder zniknie po wymazaniu telefonu. Zdjęcia zapisywane są jako zwykły niezaszyfrowany JPEG.</string>

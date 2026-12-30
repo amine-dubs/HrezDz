@@ -115,7 +115,7 @@
     <string name="sheet_note">Draft prepared with Hrez. Not an official form.</string>
     <string name="tab_catch">Catch</string>
     <string name="catch_title">Intruder photo</string>
-    <string name="catch_sub">After wrong unlock attempts, the front camera takes a photo and notes the location. It all stays on this phone unless you turn on the email alert.</string>
+    <string name="catch_sub">After wrong unlock attempts, the front camera takes a photo and notes the location. It stays on this phone unless you enable email, Telegram, or folder auto-backup.</string>
     <string name="catch_enable">Turn on intruder capture</string>
     <string name="catch_threshold">Photo after this many failed unlocks</string>
     <string name="attempts_fmt">%1$d</string>
@@ -368,11 +368,11 @@
     <string name="tg_alert_caption">Hrez intruder alert (%1$s)</string>
     <string name="extras_title">Extra protection</string>
     <string name="discreet_title">Discreet mode</string>
-    <string name="discreet_body">Use a neutral capture notice while locked; alerts appear only after you unlock.</string>
+    <string name="discreet_body">Use a neutral capture notice and hide intruder notifications.</string>
     <string name="restart_title">Phone-restarted alert</string>
-    <string name="restart_body">Send your alert email/Telegram with the last known location after a reboot.</string>
+    <string name="restart_body">After a reboot and the next unlock, send your alert email/Telegram with the last known location.</string>
     <string name="sim_title">SIM-change alert</string>
-    <string name="sim_body">Alert if the active SIM card is removed or replaced after a reboot.</string>
+    <string name="sim_body">Alert after a reboot and the next unlock if the active SIM card was removed or replaced.</string>
     <string name="sim_perm_needed">Phone permission is needed to detect SIM changes.</string>
     <string name="saf_title">Auto-backup intruder photos</string>
     <string name="saf_body_off">Choose a cloud-synced folder (such as Google Drive, Nextcloud or Syncthing). A local-only folder on this phone will not survive a wipe. Photos are saved there as standard, unencrypted JPEGs.</string>

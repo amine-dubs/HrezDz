@@ -115,7 +115,7 @@
     <string name="sheet_note">Hrez দিয়ে তৈরি খসড়া। সরকারি ফর্ম নয়।</string>
     <string name="tab_catch">ধরুন</string>
     <string name="catch_title">অনুপ্রবেশকারীর ছবি</string>
-    <string name="catch_sub">ভুল আনলক চেষ্টার পর সামনের ক্যামেরা ছবি তোলে ও অবস্থান লিখে রাখে। ইমেইল সতর্কতা চালু না করলে সবকিছু এই ফোনেই থাকে।</string>
+    <string name="catch_sub">ভুল চেষ্টার পর সামনের ক্যামেরা ছবি তোলে ও অবস্থান রাখে। ইমেইল, টেলিগ্রাম বা ফোল্ডার ব্যাকআপ চালু না করা পর্যন্ত সব ফোনেই থাকে।</string>
     <string name="catch_enable">অনুপ্রবেশকারীর ছবি তোলা চালু করুন</string>
     <string name="catch_threshold">এতবার ভুল চেষ্টার পর ছবি</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">Hrez অনুপ্রবেশকারী সতর্কতা (%1$s)</string>
     <string name="extras_title">অতিরিক্ত সুরক্ষা</string>
     <string name="discreet_title">গোপন মোড</string>
-    <string name="discreet_body">লক থাকা অবস্থায় সাধারণ বিজ্ঞপ্তি দেখান; সতর্কবার্তা কেবল আনলক করার পর দেখা যায়।</string>
+    <string name="discreet_body">সাধারণ ক্যাপচার বিজ্ঞপ্তি ব্যবহার করুন এবং অনুপ্রবেশকারীর বিজ্ঞপ্তি লুকান।</string>
     <string name="restart_title">রিস্টার্ট সতর্কতা</string>
-    <string name="restart_body">ফোন রিস্টার্ট হলে শেষ জানা অবস্থানসহ সতর্কতা পাঠাবে।</string>
+    <string name="restart_body">রিস্টার্ট ও পরের আনলকের পর সর্বশেষ অবস্থানসহ ইমেইল/টেলিগ্রাম সতর্কবার্তা পাঠান।</string>
     <string name="sim_title">SIM পরিবর্তন সতর্কতা</string>
-    <string name="sim_body">রিস্টার্টের পর SIM সরানো বা বদলানো হলে সতর্ক করবে।</string>
+    <string name="sim_body">রিস্টার্ট ও পরের আনলকের পর সক্রিয় SIM সরানো বা বদলানো হলে সতর্ক করুন।</string>
     <string name="sim_perm_needed">SIM পরিবর্তন শনাক্ত করতে ফোনের অনুমতি দরকার।</string>
     <string name="saf_title">ছবির অটো-ব্যাকআপ</string>
     <string name="saf_body_off">ক্লাউড-সিঙ্ক করা ফোল্ডার বেছে নিন (যেমন Google Drive, Nextcloud বা Syncthing)। শুধু ফোনের ফোল্ডার ওয়াইপ হলে থাকবে না। ছবি সাধারণ আনএনক্রিপ্টেড JPEG হিসেবে সেভ হবে।</string>

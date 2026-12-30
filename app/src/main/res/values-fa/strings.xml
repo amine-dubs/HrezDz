@@ -115,7 +115,7 @@
     <string name="sheet_note">پیش‌نویس تهیه‌شده با Hrez. فرم رسمی نیست.</string>
     <string name="tab_catch">مچ‌گیری</string>
     <string name="catch_title">عکس مزاحم</string>
-    <string name="catch_sub">پس از تلاش‌های اشتباه برای باز کردن قفل، دوربین جلو عکس می‌گیرد و موقعیت را ثبت می‌کند. همه چیز در همین گوشی می‌ماند مگر اینکه هشدار ایمیلی را روشن کنید.</string>
+    <string name="catch_sub">پس از تلاش‌های اشتباه، دوربین جلو عکس می‌گیرد و مکان را ثبت می‌کند. مگر اینکه ایمیل، تلگرام یا پشتیبان‌گیری پوشه را فعال کنید، همه روی گوشی می‌ماند.</string>
     <string name="catch_enable">روشن کردن عکس‌برداری از مزاحم</string>
     <string name="catch_threshold">عکس پس از این تعداد تلاش ناموفق</string>
     <string name="attempts_fmt">%1$d</string>
@@ -367,11 +367,11 @@
     <string name="tg_alert_caption">هشدار متجاوز Hrez (%1$s)</string>
     <string name="extras_title">محافظت بیشتر</string>
     <string name="discreet_title">حالت مخفی</string>
-    <string name="discreet_body">هنگام قفل بودن اعلان خنثی نمایش بده؛ هشدارها فقط پس از باز کردن قفل ظاهر می‌شوند.</string>
+    <string name="discreet_body">از اعلان خنثی استفاده کن و اعلان‌های مزاحم را پنهان کن.</string>
     <string name="restart_title">هشدار راه‌اندازی مجدد</string>
-    <string name="restart_body">پس از ریستارت، آخرین مکان را ارسال می‌کند.</string>
+    <string name="restart_body">پس از راه‌اندازی مجدد و باز کردن بعدی قفل، هشدار ایمیل/تلگرام با آخرین مکان ارسال شود.</string>
     <string name="sim_title">هشدار تغییر سیم‌کارت</string>
-    <string name="sim_body">اگر سیم‌کارت پس از ریستارت خارج یا عوض شود هشدار می‌دهد.</string>
+    <string name="sim_body">اگر پس از راه‌اندازی مجدد و باز کردن بعدی قفل، سیم‌کارت فعال خارج یا عوض شده بود هشدار بده.</string>
     <string name="sim_perm_needed">برای بررسی سیم‌کارت مجوز تلفن لازم است.</string>
     <string name="saf_title">پشتیبان خودکار عکس متجاوز</string>
     <string name="saf_body_off">یک پوشه همگام با ابر انتخاب کنید (مثل Google Drive، Nextcloud یا Syncthing). پوشه محلی پس از پاک شدن گوشی از بین می‌رود. عکس‌ها به‌صورت JPEG عادی و رمزنشده ذخیره می‌شوند.</string>
